@@ -1,0 +1,354 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Login - ConnectSphere</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        body {
+            font-family: -apple-system, 'Segoe UI', Roboto, sans-serif;
+            background: #f3f2ef;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
+
+        /* ── NAV ── */
+        nav {
+            background: #fff;
+            padding: 12px 24px;
+            display: flex;
+            align-items: center;
+            border-bottom: 1px solid #d0ccc8;
+        }
+
+        .logo { display: flex; align-items: center; gap: 4px; }
+        .logo svg { width: 34px; height: 34px; }
+
+        .nav-links { margin-left: auto; display: flex; gap: 8px; align-items: center; }
+        .nav-links a {
+            font-size: 14px; color: #666; text-decoration: none;
+            padding: 6px 10px; border-radius: 4px; cursor: pointer;
+        }
+        .nav-links a:hover { color: #0a66c2; }
+
+        .nav-join {
+            font-size: 14px; font-weight: 600; color: #0a66c2;
+            padding: 6px 16px; border: 1.5px solid #0a66c2;
+            border-radius: 24px; text-decoration: none;
+        }
+        .nav-join:hover { background: #e8f3ff; }
+
+        /* ── MAIN ── */
+        main {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 40px 16px;
+        }
+
+        .hero { text-align: center; margin-bottom: 28px; }
+        .hero h1 {
+            font-size: 28px; font-weight: 400; color: #1d2226;
+            line-height: 1.35; max-width: 360px; margin: 0 auto;
+        }
+
+        /* ── CARD ── */
+        .card {
+            background: #fff;
+            border-radius: 8px;
+            padding: 28px 32px;
+            width: 100%;
+            max-width: 400px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.08);
+        }
+
+        .card h2 { font-size: 24px; font-weight: 600; color: #1d2226; margin-bottom: 22px; }
+
+        /* ── FORM FIELDS ── */
+        .form-group { margin-bottom: 16px; }
+
+        .form-group label {
+            display: block;
+            font-size: 13px;
+            font-weight: 600;
+            color: #1d2226;
+            margin-bottom: 5px;
+        }
+
+        .form-group input {
+            width: 100%;
+            padding: 10px 12px;
+            border: 1.5px solid #b0b0b0;
+            border-radius: 4px;
+            font-size: 15px;
+            color: #1d2226;
+            font-family: inherit;
+            outline: none;
+            transition: border-color 0.2s;
+        }
+
+        .form-group input:focus  { border-color: #0a66c2; }
+        .form-group input.valid  { border-color: #27ae60; }
+        .form-group input.invalid { border-color: #cc1016; }
+
+        .field-error {
+            display: none;
+            margin-top: 4px;
+            font-size: 12px;
+            color: #cc1016;
+        }
+        .field-error.visible { display: block; }
+
+        .hint {
+            display: block;
+            margin-top: 3px;
+            font-size: 11px;
+            color: #999;
+        }
+
+        /* ── BUTTON ── */
+        .btn-primary {
+            width: 100%;
+            padding: 13px;
+            border-radius: 28px;
+            background: #0a66c2;
+            border: none;
+            color: #fff;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            font-family: inherit;
+            transition: background 0.2s;
+            margin-top: 4px;
+        }
+        .btn-primary:hover { background: #004182; }
+        .btn-primary:active { background: #003272; }
+
+        /* ── MESSAGE ── */
+        .message {
+            padding: 12px;
+            border-radius: 5px;
+            margin-bottom: 18px;
+            font-size: 13px;
+            display: none;
+        }
+        .message.success { background: #d4edda; color: #155724; border: 1px solid #c3e6cb; display: block; }
+        .message.error   { background: #fdecea; color: #cc1016; border: 1px solid #f5c6c6; display: block; }
+
+        .loading { display: none; text-align: center; font-size: 13px; color: #0a66c2; margin-top: 12px; }
+        .loading.active { display: block; }
+
+        /* ── FOOTER LINK ── */
+        .bottom-link {
+            text-align: center;
+            margin-top: 20px;
+            font-size: 14px;
+            color: #666;
+        }
+        .bottom-link a { color: #0a66c2; font-weight: 600; text-decoration: none; }
+        .bottom-link a:hover { text-decoration: underline; }
+
+        /* ── SITE FOOTER ── */
+        footer {
+            background: #fff;
+            border-top: 1px solid #d0ccc8;
+            padding: 14px 24px;
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 10px 18px;
+        }
+        footer a { font-size: 12px; color: #666; text-decoration: none; }
+        footer a:hover { text-decoration: underline; color: #0a66c2; }
+    </style>
+</head>
+<body>
+
+<nav>
+    <div class="logo">
+        <svg viewBox="0 0 34 34" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <rect width="34" height="34" rx="4" fill="#0A66C2"/>
+            <path d="M7 12h5v15H7V12zm2.5-7a2.5 2.5 0 1 1 0 5 2.5 2.5 0 0 1 0-5zM15 12h4.8v2h.07C20.6 12.6 22 12 24 12c4.4 0 5 2.9 5 6.6V27h-5v-7.5c0-1.8 0-4-2.5-4S19 17.5 19 19.5V27h-4V12z" fill="#fff"/>
+        </svg>
+    </div>
+    <div class="nav-links">
+        <a href="#">Articles</a>
+        <a href="#">People</a>
+        <a href="#">Learning</a>
+        <a href="#">Jobs</a>
+        <a href="register.html" class="nav-join">Join now</a>
+    </div>
+</nav>
+
+<main>
+    <div class="hero">
+        <h1>Welcome to your professional community</h1>
+    </div>
+
+    <div class="card">
+        <h2>Sign in</h2>
+
+        <div id="message" class="message"></div>
+
+        <form id="loginForm" novalidate>
+
+            <!-- USERNAME -->
+            <div class="form-group">
+                <label for="username">Username</label>
+                <input type="text" id="username" name="username"
+                       placeholder="e.g. johnsmith"
+                       maxlength="30" autocomplete="username">
+                <span class="hint">Letters, numbers, underscores and hyphens only</span>
+                <div class="field-error" id="err-username"></div>
+            </div>
+
+            <!-- PASSWORD -->
+            <div class="form-group">
+                <label for="password">Password</label>
+                <input type="password" id="password" name="password"
+                       placeholder="Enter your password"
+                       maxlength="128" autocomplete="current-password">
+                <div class="field-error" id="err-password"></div>
+            </div>
+
+            <button type="submit" class="btn-primary">Sign in</button>
+            <div class="loading" id="loading">Signing you in...</div>
+        </form>
+
+        <div class="bottom-link" style="margin-top:16px">
+            Don't have an account? <a href="register.html">Join now</a>
+        </div>
+    </div>
+</main>
+
+<footer>
+    <a href="#">ConnectSphere © 2024</a>
+    <a href="#">About</a>
+    <a href="#">Accessibility</a>
+    <a href="#">User Agreement</a>
+    <a href="#">Privacy Policy</a>
+    <a href="#">Cookie Policy</a>
+    <a href="#">Help Center</a>
+</footer>
+
+<script>
+    const form       = document.getElementById('loginForm');
+    const messageDiv = document.getElementById('message');
+    const loadingDiv = document.getElementById('loading');
+
+    const rules = {
+        username: {
+            validate(v) {
+                if (!v)           return 'Username is required.';
+                if (v.length < 3) return 'Must be at least 3 characters.';
+                if (v.length > 30) return 'Must be 30 characters or fewer.';
+                if (!/^[a-zA-Z0-9_-]+$/.test(v))
+                    return 'Only letters, numbers, underscores ( _ ) and hyphens ( - ) allowed.';
+                return null;
+            },
+            filter(e) {
+                if (e.key.length === 1 && !/[a-zA-Z0-9_-]/.test(e.key)) e.preventDefault();
+            }
+        },
+        password: {
+            validate(v) {
+                if (!v)           return 'Password is required.';
+                if (v.length < 8) return 'Must be at least 8 characters.';
+                return null;
+            }
+        }
+    };
+
+    function showFieldError(id, msg) {
+        const input = document.getElementById(id);
+        const errEl = document.getElementById('err-' + id);
+        if (!errEl) return;
+        if (msg) {
+            input.classList.add('invalid'); input.classList.remove('valid');
+            errEl.textContent = msg; errEl.classList.add('visible');
+        } else {
+            input.classList.remove('invalid'); input.classList.add('valid');
+            errEl.textContent = ''; errEl.classList.remove('visible');
+        }
+    }
+
+    function validateField(id) {
+        const input = document.getElementById(id);
+        const error = rules[id].validate(input.value.trim());
+        showFieldError(id, error);
+        return error === null;
+    }
+
+    Object.keys(rules).forEach(id => {
+        const input = document.getElementById(id);
+        if (rules[id].filter) input.addEventListener('keydown', rules[id].filter);
+        input.addEventListener('blur', () => validateField(id));
+        input.addEventListener('input', () => {
+            const errEl = document.getElementById('err-' + id);
+            if (errEl && errEl.classList.contains('visible')) validateField(id);
+        });
+    });
+
+    form.addEventListener('submit', async (e) => {
+        e.preventDefault();
+
+        const allValid = Object.keys(rules).map(id => validateField(id)).every(Boolean);
+        if (!allValid) {
+            showMessage('Please fix the highlighted errors before submitting.', 'error');
+            const firstInvalid = form.querySelector('input.invalid');
+            if (firstInvalid) firstInvalid.focus();
+            return;
+        }
+
+        const username = document.getElementById('username').value.trim();
+        const password = document.getElementById('password').value;
+
+        showLoading(true);
+        messageDiv.style.display = 'none';
+
+        try {
+            const response = await fetch('/api/auth/login', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ username, password })
+            });
+            const data = await response.json();
+            if (response.ok) {
+                showMessage('Login successful! Redirecting...', 'success');
+                localStorage.setItem('authToken', data.token);
+                localStorage.setItem('token', data.token);
+                localStorage.setItem('user', JSON.stringify(data.user));
+                
+                // Check if there's a redirect URL stored
+                const redirectUrl = sessionStorage.getItem('redirectAfterLogin');
+                sessionStorage.removeItem('redirectAfterLogin');
+                const destination = redirectUrl || '/home.html';
+                
+                setTimeout(() => { window.location.href = destination; }, 2000);
+            } else {
+                showMessage(data.error || 'Login failed. Please check your credentials.', 'error');
+            }
+        } catch (err) {
+            console.error('Login error:', err);
+            showMessage('Network error: ' + err.message + '. Make sure the server is running.', 'error');
+        } finally {
+            showLoading(false);
+        }
+    });
+
+    function showMessage(msg, type) {
+        messageDiv.textContent = msg;
+        messageDiv.className = 'message ' + type;
+        messageDiv.style.display = 'block';
+    }
+    function showLoading(show) {
+        loadingDiv.classList.toggle('active', show);
+    }
+</script>
+</body>
+</html>

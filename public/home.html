@@ -1,0 +1,3427 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ConnectSphere â€” Home</title>
+<link href="https://fonts.googleapis.com/css2?family=Source+Sans+3:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<style>
+*, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+
+:root {
+  --li-blue: #0a66c2;
+  --li-blue-hover: #004182;
+  --li-blue-light: #e8f3ff;
+  --li-green: #057642;
+  --li-green-light: #e7f3ee;
+  --li-bg: #f3f2ef;
+  --li-white: #ffffff;
+  --li-border: #e0dfdc;
+  --li-text-primary: rgba(0,0,0,0.9);
+  --li-text-secondary: rgba(0,0,0,0.6);
+  --li-text-tertiary: rgba(0,0,0,0.45);
+  --li-shadow: 0 0 0 1px var(--li-border);
+  --li-shadow-hover: 0 0 0 1px rgba(0,0,0,0.3);
+  --nav-height: 52px;
+  --font: 'Source Sans 3', sans-serif;
+}
+
+body {
+  font-family: var(--font);
+  background: var(--li-bg);
+  color: var(--li-text-primary);
+  font-size: 14px;
+  line-height: 1.4;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* â”€â”€ NAVBAR â”€â”€ */
+.nav {
+  position: sticky;
+  top: 0;
+  z-index: 200;
+  background: var(--li-white);
+  border-bottom: 1px solid var(--li-border);
+  height: var(--nav-height);
+}
+.nav-inner {
+  max-width: 1128px;
+  margin: 0 auto;
+  padding: 0 16px;
+  height: 100%;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.nav-logo {
+  flex-shrink: 0;
+  width: 34px;
+  height: 34px;
+  background: var(--li-blue);
+  border-radius: 4px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin-right: 4px;
+}
+.nav-logo svg { width: 22px; height: 22px; fill: white; }
+.nav-search {
+  display: flex;
+  align-items: center;
+  background: #eef3f8;
+  border: 1px solid transparent;
+  border-radius: 4px;
+  padding: 6px 10px;
+  gap: 8px;
+  width: 280px;
+  transition: border-color 0.15s, background 0.15s;
+  cursor: text;
+  position: relative;
+}
+.nav-search:hover { border-color: var(--li-blue); }
+.nav-search svg { width: 16px; height: 16px; flex-shrink: 0; fill: var(--li-text-secondary); }
+.nav-search input {
+  border: none;
+  background: transparent;
+  font-family: var(--font);
+  font-size: 14px;
+  color: var(--li-text-primary);
+  outline: none;
+  width: 100%;
+}
+.nav-search input::placeholder { color: var(--li-text-secondary); }
+.search-results {
+  position: absolute;
+  top: calc(100% + 6px);
+  left: 0;
+  right: 0;
+  background: var(--li-white);
+  border: 1px solid var(--li-border);
+  border-radius: 6px;
+  box-shadow: 0 8px 24px rgba(0,0,0,0.14);
+  display: none;
+  max-height: 360px;
+  overflow-y: auto;
+  z-index: 300;
+}
+.search-results.open { display: block; }
+.search-result-row {
+  display: flex;
+  gap: 10px;
+  padding: 10px;
+  cursor: pointer;
+  border-bottom: 1px solid var(--li-border);
+}
+.search-result-row:last-child { border-bottom: none; }
+.search-result-row:hover { background: #f7f9fb; }
+.search-result-name { font-weight: 600; color: var(--li-text-primary); }
+.search-result-meta { font-size: 12px; color: var(--li-text-secondary); }
+.person-name-link {
+  border: none;
+  background: transparent;
+  color: var(--li-text-primary);
+  cursor: pointer;
+  font: inherit;
+  font-weight: 600;
+  padding: 0;
+  text-align: left;
+}
+.person-name-link:hover { color: var(--li-blue); text-decoration: underline; }
+.nav-divider { width: 1px; height: 32px; background: var(--li-border); margin: 0 4px; }
+.nav-items {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  margin-left: auto;
+}
+.nav-item {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 0 12px;
+  height: var(--nav-height);
+  justify-content: center;
+  gap: 3px;
+  color: var(--li-text-secondary);
+  text-decoration: none;
+  font-size: 11px;
+  font-weight: 400;
+  border-bottom: 2px solid transparent;
+  cursor: pointer;
+  transition: color 0.1s, border-color 0.1s;
+  white-space: nowrap;
+  background: none;
+  border-left: none;
+  border-right: none;
+  border-top: none;
+  font-family: var(--font);
+}
+.nav-item svg { width: 20px; height: 20px; fill: currentColor; }
+.nav-item:hover, .nav-item.active { color: var(--li-text-primary); border-bottom-color: var(--li-text-primary); }
+.nav-item.active { color: var(--li-text-primary); font-weight: 600; }
+.nav-avatar {
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  background: var(--li-blue);
+  color: white;
+  font-size: 11px;
+  font-weight: 700;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-family: var(--font);
+}
+
+/* â”€â”€ PAGE LAYOUT â”€â”€ */
+.page {
+  max-width: 1128px;
+  margin: 0 auto;
+  padding: 24px 16px;
+  display: grid;
+  grid-template-columns: 225px 1fr 300px;
+  gap: 24px;
+  align-items: start;
+}
+
+/* â”€â”€ CARDS â”€â”€ */
+.card {
+  background: var(--li-white);
+  border-radius: 8px;
+  box-shadow: var(--li-shadow);
+  overflow: hidden;
+}
+.card + .card { margin-top: 8px; }
+
+/* â”€â”€ LEFT SIDEBAR: PROFILE CARD â”€â”€ */
+.profile-card {
+  position: sticky;
+  top: calc(var(--nav-height) + 16px);
+}
+#leftJobsCol {
+  position: sticky;
+  top: calc(var(--nav-height) + 16px);
+}
+.profile-banner {
+  height: 56px;
+  background: linear-gradient(135deg, #1b4f72 0%, #0a66c2 60%, #1a8fd1 100%);
+}
+.profile-body {
+  padding: 0 16px 16px;
+  position: relative;
+}
+.profile-avi-wrap {
+  position: relative;
+  margin-top: -28px;
+  margin-bottom: 8px;
+  width: fit-content;
+}
+.profile-avi {
+  width: 56px;
+  height: 56px;
+  border-radius: 50%;
+  background: var(--li-blue);
+  border: 2px solid var(--li-white);
+  color: white;
+  font-family: var(--font);
+  font-size: 22px;
+  font-weight: 700;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.profile-name {
+  font-size: 16px;
+  font-weight: 600;
+  color: var(--li-text-primary);
+  line-height: 1.3;
+}
+.profile-headline {
+  font-size: 12px;
+  color: var(--li-text-secondary);
+  margin-top: 2px;
+}
+.profile-divider {
+  height: 1px;
+  background: var(--li-border);
+  margin: 12px 0;
+}
+.profile-stat {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 4px 0;
+  font-size: 12px;
+  color: var(--li-text-secondary);
+  cursor: pointer;
+}
+.profile-stat:hover .profile-stat-label { color: var(--li-blue); text-decoration: underline; }
+.profile-stat-num {
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--li-blue);
+}
+.social-stats-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 10px;
+  margin-top: 10px;
+}
+.social-stat {
+  background: #f7f9fb;
+  border: 1px solid var(--li-border);
+  border-radius: 6px;
+  text-align: center;
+  padding: 10px 8px;
+}
+.social-stat-num {
+  display: block;
+  font-size: 16px;
+  font-weight: 700;
+  color: var(--li-blue);
+}
+.social-stat-label {
+  display: block;
+  font-size: 11px;
+  color: var(--li-text-secondary);
+  margin-top: 3px;
+}
+.profile-edit-cta {
+  width: 100%;
+  margin-top: 12px;
+}
+.profile-clickable {
+  cursor: pointer;
+}
+.profile-clickable:hover {
+  color: var(--li-blue);
+}
+.premium-banner {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 12px;
+  background: linear-gradient(90deg, #f8f0db 0%, #fdf6e7 100%);
+  border-radius: 6px;
+  margin-top: 12px;
+  cursor: pointer;
+  border: 1px solid #e8d88a;
+  transition: border-color 0.15s;
+}
+.premium-banner:hover { border-color: #c8a800; }
+.premium-icon { font-size: 16px; }
+.premium-text { font-size: 12px; font-weight: 600; color: #6b4c00; }
+
+/* â”€â”€ LEFT SIDEBAR: RECENT â”€â”€ */
+.sidebar-section { padding: 12px 16px; }
+.sidebar-title {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--li-text-secondary);
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  margin-bottom: 8px;
+}
+.recent-item {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 5px 0;
+  font-size: 13px;
+  color: var(--li-text-secondary);
+  cursor: pointer;
+  border-radius: 4px;
+  transition: color 0.1s;
+}
+.recent-item:hover { color: var(--li-text-primary); }
+.recent-icon {
+  width: 16px;
+  height: 16px;
+  fill: var(--li-text-tertiary);
+  flex-shrink: 0;
+}
+
+/* â”€â”€ MIDDLE: FEED â”€â”€ */
+.feed { display: flex; flex-direction: column; gap: 8px; }
+
+/* Create post box */
+.create-post {
+  padding: 12px 16px;
+}
+.create-post-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.post-avi {
+  width: 48px;
+  height: 48px;
+  border-radius: 50%;
+  background: var(--li-blue);
+  color: white;
+  font-size: 18px;
+  font-weight: 700;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  font-family: var(--font);
+}
+.post-input-btn {
+  flex: 1;
+  border: 1px solid rgba(0,0,0,0.4);
+  border-radius: 35px;
+  padding: 11px 16px;
+  font-family: var(--font);
+  font-size: 14px;
+  color: var(--li-text-secondary);
+  font-weight: 600;
+  background: transparent;
+  cursor: pointer;
+  text-align: left;
+  transition: background 0.1s, border-color 0.1s;
+}
+.post-input-btn:hover { background: rgba(0,0,0,0.04); border-color: var(--li-text-primary); }
+.post-actions {
+  display: flex;
+  justify-content: space-around;
+  padding-top: 8px;
+  border-top: 1px solid var(--li-border);
+  margin-top: 8px;
+}
+.post-action {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 8px 12px;
+  border-radius: 4px;
+  cursor: pointer;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--li-text-secondary);
+  transition: background 0.1s;
+  border: none;
+  background: transparent;
+  font-family: var(--font);
+}
+.post-action:hover { background: rgba(0,0,0,0.05); color: var(--li-text-primary); }
+.post-action svg { width: 20px; height: 20px; fill: currentColor; }
+
+/* Post menu */
+.post-menu-btn {
+  padding: 4px 8px !important;
+}
+.post-menu {
+  position: absolute;
+  top: 24px;
+  right: 0;
+  background: var(--li-white);
+  border: 1px solid var(--li-border);
+  border-radius: 4px;
+  box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+  min-width: 160px;
+  display: none;
+  z-index: 1001;
+}
+.post-menu.open {
+  display: block;
+}
+.post-menu button {
+  display: block !important;
+  width: 100% !important;
+  padding: 8px 16px !important;
+  border: none !important;
+  background: transparent !important;
+  color: var(--li-text-primary) !important;
+  text-align: left !important;
+  font-size: 14px !important;
+  cursor: pointer !important;
+  font-family: var(--font) !important;
+  transition: background 0.1s;
+}
+.post-menu button:hover {
+  background: var(--li-bg) !important;
+}
+.post-menu button:last-child:hover {
+  background: #ffebee !important;
+  color: #d32f2f !important;
+}
+
+/* Section Divider */
+.feed-section-label {
+  padding: 0 16px 12px;
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--li-text-primary);
+  border-bottom: 1px solid var(--li-border);
+}
+
+/* Job Card */
+.job-card {
+  padding: 16px;
+  cursor: pointer;
+  transition: background 0.1s;
+  border-bottom: 1px solid var(--li-border);
+}
+.job-card:last-child { border-bottom: none; }
+.job-card:hover { background: rgba(0,0,0,0.02); }
+.job-card-top {
+  display: flex;
+  gap: 12px;
+  margin-bottom: 10px;
+}
+.job-company-logo {
+  width: 48px;
+  height: 48px;
+  border: 1px solid var(--li-border);
+  border-radius: 4px;
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 18px;
+  font-weight: 800;
+  color: var(--li-blue);
+  background: var(--li-blue-light);
+  font-family: var(--font);
+}
+.job-info { flex: 1; min-width: 0; }
+.job-title-text {
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--li-blue);
+  cursor: pointer;
+  line-height: 1.3;
+}
+.job-title-text:hover { color: var(--li-blue-hover); text-decoration: underline; }
+.job-company-name {
+  font-size: 13px;
+  color: var(--li-text-primary);
+  margin-top: 2px;
+}
+.job-meta-row {
+  font-size: 12px;
+  color: var(--li-text-secondary);
+  margin-top: 2px;
+}
+.match-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  background: var(--li-green-light);
+  color: var(--li-green);
+  font-size: 11px;
+  font-weight: 700;
+  padding: 2px 8px;
+  border-radius: 2px;
+  margin-top: 4px;
+}
+.match-pill::before {
+  content: '';
+  width: 6px;
+  height: 6px;
+  background: var(--li-green);
+  border-radius: 50%;
+}
+.job-skills-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 8px;
+}
+.skill-tag {
+  background: transparent;
+  border: 1px solid rgba(0,0,0,0.3);
+  color: var(--li-text-secondary);
+  font-size: 11px;
+  font-weight: 600;
+  padding: 3px 9px;
+  border-radius: 12px;
+}
+.job-card-actions {
+  display: flex;
+  gap: 8px;
+  margin-top: 12px;
+  align-items: center;
+}
+.btn-primary {
+  padding: 7px 18px;
+  background: var(--li-blue);
+  color: white;
+  border: none;
+  border-radius: 20px;
+  font-family: var(--font);
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 0.15s;
+}
+.btn-primary:hover { background: var(--li-blue-hover); }
+.btn-secondary {
+  padding: 6px 18px;
+  background: transparent;
+  color: var(--li-blue);
+  border: 1.5px solid var(--li-blue);
+  border-radius: 20px;
+  font-family: var(--font);
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 0.15s;
+}
+.btn-secondary:hover { background: var(--li-blue-light); }
+.btn-ghost {
+  padding: 6px 14px;
+  background: transparent;
+  color: var(--li-text-secondary);
+  border: none;
+  font-family: var(--font);
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+.btn-ghost:hover { color: var(--li-text-primary); }
+
+/* People you may know */
+.people-scroller {
+  padding: 16px;
+}
+.people-scroller-title {
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--li-text-primary);
+  margin-bottom: 12px;
+}
+.people-list { display: flex; flex-direction: column; gap: 12px; }
+.person-row {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  padding-bottom: 12px;
+  border-bottom: 1px solid var(--li-border);
+}
+.person-row:last-child { border-bottom: none; padding-bottom: 0; }
+.person-avi {
+  width: 48px;
+  height: 48px;
+  border-radius: 50%;
+  background: var(--li-blue);
+  color: white;
+  font-size: 17px;
+  font-weight: 700;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  font-family: var(--font);
+}
+.person-info { flex: 1; min-width: 0; }
+.person-name {
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--li-text-primary);
+  line-height: 1.3;
+}
+.person-headline {
+  font-size: 12px;
+  color: var(--li-text-secondary);
+  margin-top: 1px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.person-mutual {
+  font-size: 11px;
+  color: var(--li-text-tertiary);
+  margin-top: 3px;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+.person-mutual svg { width: 12px; height: 12px; fill: currentColor; }
+.connect-btn {
+  margin-top: 6px;
+  padding: 5px 14px;
+  background: transparent;
+  color: var(--li-blue);
+  border: 1.5px solid var(--li-blue);
+  border-radius: 20px;
+  font-family: var(--font);
+  font-size: 13px;
+  font-weight: 700;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  white-space: nowrap;
+  transition: background 0.15s;
+}
+.connect-btn:hover { background: var(--li-blue-light); }
+.connect-btn svg { width: 14px; height: 14px; fill: currentColor; }
+
+/* â”€â”€ RIGHT SIDEBAR â”€â”€ */
+.right-sidebar { display: flex; flex-direction: column; gap: 8px; }
+
+/* Profile form */
+.profile-form-card { padding: 16px; }
+.profile-form-header {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 12px;
+  padding-bottom: 12px;
+  border-bottom: 1px solid var(--li-border);
+}
+.pf-avi {
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  background: var(--li-blue);
+  color: white;
+  font-size: 17px;
+  font-weight: 700;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-family: var(--font);
+  flex-shrink: 0;
+}
+.pf-name { font-size: 14px; font-weight: 600; }
+.pf-email { font-size: 12px; color: var(--li-text-secondary); }
+.form-group { margin-bottom: 12px; }
+.form-group label {
+  display: block;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--li-text-secondary);
+  margin-bottom: 5px;
+}
+.form-group input,
+.form-group select,
+.form-group textarea {
+  width: 100%;
+  border: 1px solid rgba(0,0,0,0.35);
+  border-radius: 4px;
+  padding: 8px 10px;
+  font-family: var(--font);
+  font-size: 13px;
+  color: var(--li-text-primary);
+  background: transparent;
+  outline: none;
+  transition: border-color 0.15s, box-shadow 0.15s;
+}
+.form-group input:focus,
+.form-group select:focus,
+.form-group textarea:focus {
+  border-color: var(--li-blue);
+  box-shadow: 0 0 0 1px var(--li-blue);
+}
+.form-group textarea { resize: vertical; min-height: 72px; }
+.save-btn-full {
+  width: 100%;
+  padding: 9px;
+  background: var(--li-blue);
+  color: white;
+  border: none;
+  border-radius: 20px;
+  font-family: var(--font);
+  font-size: 14px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: background 0.15s;
+}
+.save-btn-full:hover { background: var(--li-blue-hover); }
+.form-msg { font-size: 12px; padding: 8px 10px; border-radius: 4px; margin-bottom: 10px; }
+.form-msg.success { background: var(--li-green-light); color: var(--li-green); }
+.form-msg.error { background: #fdecea; color: #c62828; }
+
+/* Entrepreneur section */
+.entrepreneur-card { padding: 16px; }
+.entrepreneur-banner {
+  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  border-radius: 8px;
+  padding: 24px 16px;
+  text-align: center;
+  color: white;
+  margin-bottom: 12px;
+}
+.entrepreneur-icon { font-size: 32px; margin-bottom: 8px; }
+.entrepreneur-title { font-size: 16px; font-weight: 700; margin-bottom: 6px; }
+.entrepreneur-desc { font-size: 12px; opacity: 0.9; line-height: 1.4; margin-bottom: 12px; }
+.entrepreneur-btn {
+  width: 100%;
+  padding: 10px;
+  background: white;
+  color: #667eea;
+  border: none;
+  border-radius: 20px;
+  font-family: var(--font);
+  font-size: 14px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: background 0.15s;
+}
+.entrepreneur-btn:hover { background: #f0f0f0; }
+
+/* Companies section */
+.companies-section {
+  margin-top: 24px;
+  grid-column: 1 / -1;
+}
+.companies-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 12px;
+}
+.companies-header h2 {
+  font-size: 18px;
+  font-weight: 600;
+  color: var(--li-text-primary);
+}
+.companies-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+  gap: 8px;
+}
+.company-card {
+  background: var(--li-white);
+  border-radius: 8px;
+  box-shadow: var(--li-shadow);
+  padding: 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  cursor: pointer;
+  transition: box-shadow 0.15s;
+}
+.company-card:hover { box-shadow: var(--li-shadow-hover); }
+.company-logo-box {
+  width: 52px;
+  height: 52px;
+  border: 1px solid var(--li-border);
+  border-radius: 4px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 22px;
+  font-weight: 800;
+  color: var(--li-blue);
+  background: var(--li-blue-light);
+  font-family: var(--font);
+  flex-shrink: 0;
+}
+.company-name-text {
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--li-text-primary);
+  line-height: 1.3;
+}
+.company-industry-text { font-size: 12px; color: var(--li-text-secondary); }
+.company-desc {
+  font-size: 12px;
+  color: var(--li-text-secondary);
+  line-height: 1.4;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+.company-btns { display: flex; gap: 6px; margin-top: auto; }
+.company-btn-primary {
+  flex: 1;
+  padding: 6px 10px;
+  background: var(--li-blue);
+  color: white;
+  border: none;
+  border-radius: 16px;
+  font-family: var(--font);
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: background 0.15s;
+}
+.company-btn-primary:hover { background: var(--li-blue-hover); }
+.company-btn-secondary {
+  flex: 1;
+  padding: 5px 10px;
+  background: transparent;
+  color: var(--li-text-secondary);
+  border: 1px solid rgba(0,0,0,0.35);
+  border-radius: 16px;
+  font-family: var(--font);
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: background 0.15s, border-color 0.15s;
+}
+.company-btn-secondary:hover { background: rgba(0,0,0,0.04); border-color: var(--li-text-primary); }
+
+/* Trending / News widget */
+.news-card { padding: 14px 16px; }
+.news-card-title {
+  font-size: 15px;
+  font-weight: 700;
+  margin-bottom: 12px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.news-item {
+  display: flex;
+  gap: 8px;
+  padding: 6px 0;
+  cursor: pointer;
+}
+.news-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--li-text-primary);
+  flex-shrink: 0;
+  margin-top: 5px;
+}
+.news-text { font-size: 13px; font-weight: 600; line-height: 1.3; }
+.news-text:hover { text-decoration: underline; }
+.news-count { font-size: 11px; color: var(--li-text-tertiary); margin-top: 2px; }
+.show-more-link {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--li-text-secondary);
+  cursor: pointer;
+  margin-top: 8px;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+.show-more-link:hover { color: var(--li-text-primary); }
+
+/* Empty / loading */
+.state-msg {
+  padding: 24px 16px;
+  text-align: center;
+  color: var(--li-text-secondary);
+  font-size: 14px;
+}
+
+/* Modal */
+.modal-backdrop {
+  display: none;
+  position: fixed;
+  inset: 0;
+  background: rgba(0,0,0,0.6);
+  z-index: 500;
+  align-items: center;
+  justify-content: center;
+}
+.modal-backdrop.open { display: flex; }
+.modal-box {
+  background: var(--li-white);
+  border-radius: 8px;
+  width: 560px;
+  max-width: 95vw;
+  max-height: 90vh;
+  overflow-y: auto;
+  position: relative;
+  box-shadow: 0 8px 32px rgba(0,0,0,0.25);
+}
+.modal-header {
+  padding: 20px 24px 16px;
+  border-bottom: 1px solid var(--li-border);
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+}
+.modal-title { font-size: 20px; font-weight: 600; }
+.modal-close-btn {
+  width: 32px;
+  height: 32px;
+  background: transparent;
+  border: none;
+  cursor: pointer;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--li-text-secondary);
+  font-size: 20px;
+  transition: background 0.1s;
+  font-family: var(--font);
+}
+.modal-close-btn:hover { background: rgba(0,0,0,0.08); }
+.modal-body { padding: 20px 24px 24px; }
+.modal-company { font-size: 15px; font-weight: 600; color: var(--li-blue); margin-bottom: 12px; }
+.modal-row { display: flex; gap: 24px; margin-bottom: 16px; }
+.modal-field { font-size: 14px; color: var(--li-text-secondary); }
+.modal-field strong { color: var(--li-text-primary); }
+.modal-desc { font-size: 14px; line-height: 1.6; color: var(--li-text-secondary); margin-bottom: 16px; }
+
+/* Animations */
+@keyframes fadeUp {
+  from { opacity: 0; transform: translateY(8px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+.card, .company-card {
+  animation: fadeUp 0.3s ease both;
+}
+
+@media (max-width: 1100px) {
+  .page { grid-template-columns: 225px 1fr; }
+  .right-sidebar { display: none; }
+}
+@media (max-width: 768px) {
+  .page { grid-template-columns: 1fr; }
+  .profile-card { display: none; }
+  .nav-search { width: 160px; }
+}
+
+/* Tab Content */
+.tab-content {
+  display: none;
+}
+.tab-content.active {
+  display: block;
+}
+
+/* Modal */
+.modal-overlay {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  background: rgba(0,0,0,0.5);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 1000;
+}
+.modal-content {
+  background: white;
+  border-radius: 8px;
+  max-width: 90%;
+  max-height: 90%;
+  overflow: hidden;
+  box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+}
+.modal-header {
+  padding: 16px 20px;
+  border-bottom: 1px solid var(--li-border);
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-weight: 600;
+}
+.modal-close {
+  background: none;
+  border: none;
+  font-size: 24px;
+  cursor: pointer;
+  color: var(--li-text-secondary);
+}
+.modal-body {
+  padding: 20px;
+}
+.me-dropdown-container:hover .me-dropdown,
+.me-dropdown-container:focus-within .me-dropdown {
+  display: block;
+}
+.me-dropdown {
+  display: none;
+  position: absolute;
+  top: 100%;
+  right: 0;
+  background: white;
+  border: 1px solid var(--li-border);
+  border-radius: 4px;
+  box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+  min-width: 150px;
+  z-index: 1000;
+  padding: 8px 0;
+}
+.me-dropdown a {
+  display: block;
+  padding: 8px 16px;
+  color: var(--li-text-primary);
+  text-decoration: none;
+  font-size: 14px;
+  text-align: left;
+}
+.me-dropdown a:hover {
+  background: var(--li-bg);
+}
+
+/* --- NETWORK PAGE SKELETON & ANIMATIONS --- */
+@keyframes shimmer {
+    0%   { background-position: -600px 0; }
+    100% { background-position:  600px 0; }
+}
+
+.skeleton {
+    background: linear-gradient(90deg, #e8e8e8 25%, #f5f5f5 50%, #e8e8e8 75%);
+    background-size: 1200px 100%;
+    animation: shimmer 1.4s infinite linear;
+    border-radius: 4px;
+}
+
+.invite-skeleton {
+    display: flex; gap: 10px; padding: 12px; border-bottom: 1px solid var(--li-border);
+}
+.invite-sk-avi  { width: 48px; height: 48px; border-radius: 50%; flex-shrink: 0; }
+.invite-sk-body { flex: 1; display: flex; flex-direction: column; gap: 8px; }
+.invite-sk-line { height: 12px; }
+.invite-sk-line.w80 { width: 80%; }
+.invite-sk-line.w50 { width: 50%; }
+.invite-sk-btns { display: flex; gap: 8px; margin-top: 4px; }
+.invite-sk-btn  { height: 28px; width: 80px; border-radius: 20px; }
+
+.suggestion-sk {
+    width: 180px; flex-shrink: 0; padding: 12px;
+    border: 1px solid var(--li-border); border-radius: 8px;
+}
+.suggestion-sk-avi  { width: 64px; height: 64px; border-radius: 50%; margin: 0 auto 10px; }
+.suggestion-sk-line { height: 11px; margin-bottom: 8px; }
+.suggestion-sk-btn  { height: 28px; border-radius: 20px; margin-top: 8px; }
+
+.connection-card { animation: fadeUp 0.25s ease both; }
+.connection-card:nth-child(1) { animation-delay: 0.00s; }
+.connection-card:nth-child(2) { animation-delay: 0.04s; }
+.connection-card:nth-child(3) { animation-delay: 0.08s; }
+.connection-card:nth-child(4) { animation-delay: 0.12s; }
+.connection-card:nth-child(n+5) { animation-delay: 0.16s; }
+
+@keyframes slideInLeft {
+    from { opacity: 0; transform: translateX(-12px); }
+    to   { opacity: 1; transform: translateX(0); }
+}
+.milestone-item { animation: slideInLeft 0.3s ease both; }
+.connect-btn:active { transform: scale(0.95); }
+
+@keyframes toastIn {
+    from { opacity: 0; transform: translateY(16px); }
+    to   { opacity: 1; transform: translateY(0); }
+}
+.toast {
+    position: fixed; bottom: 24px; left: 50%; transform: translateX(-50%);
+    background: rgba(0,0,0,0.85); color: white; padding: 10px 20px;
+    border-radius: 20px; font-size: 13px; font-weight: 600; z-index: 9999;
+    animation: toastIn 0.25s ease;
+    font-family: var(--font);
+}
+.toast.error { background: #c62828; }
+</style>
+</head>
+<body>
+
+<!-- NAV -->
+<nav class="nav">
+  <div class="nav-inner">
+    <!-- Logo -->
+    <div class="nav-logo">
+      <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path d="M20.447 20.452h-3.554v-5.569c0-1.328-.027-3.037-1.852-3.037-1.853 0-2.136 1.445-2.136 2.939v5.667H9.351V9h3.414v1.561h.046c.477-.9 1.637-1.85 3.37-1.85 3.601 0 4.267 2.37 4.267 5.455v6.286zM5.337 7.433c-1.144 0-2.063-.926-2.063-2.065 0-1.138.92-2.063 2.063-2.063 1.14 0 2.064.925 2.064 2.063 0 1.139-.925 2.065-2.064 2.065zm1.782 13.019H3.555V9h3.564v11.452zM22.225 0H1.771C.792 0 0 .774 0 1.729v20.542C0 23.227.792 24 1.771 24h20.451C23.2 24 24 23.227 24 22.271V1.729C24 .774 23.2 0 22.222 0h.003z"/></svg>
+    </div>
+
+    <!-- Search Bar -->
+    <div class="nav-search">
+      <svg viewBox="0 0 24 24"><path d="M21.7 20.3l-4.5-4.5c1.2-1.5 2-3.4 2-5.3C19.2 6 15.2 2 10.2 2S1.2 6 1.2 10.5s4 8.5 9 8.5c1.9 0 3.7-.6 5.1-1.7l4.5 4.5c.2.2.4.2.6.2s.4-.1.6-.2c.3-.4.3-.9-.3-1.5zm-11.5-3.8c-3.4 0-6.2-2.8-6.2-6.1s2.8-6.1 6.2-6.1 6.2 2.8 6.2 6.1-2.8 6.1-6.2 6.1z"/></svg>
+      <input id="globalSearchInput" type="text" placeholder="Search ConnectSphere">
+      <div id="globalSearchResults" class="search-results"></div>
+    </div>
+
+    <!-- Spacer -->
+    <div style="flex:1"></div>
+
+    <!-- Nav Items -->
+    <div class="nav-items">
+      <button id="navBtnHome" class="nav-item active" onclick="switchTab('home')">
+        <svg viewBox="0 0 24 24"><path d="M23 9.01l-11-9-11 9V10h2v11h7v-5h4v5h7V10h2V9.01z"/></svg>
+        Home
+      </button>
+      <button id="navBtnJobs" class="nav-item" onclick="switchTab('jobs')">
+        <svg viewBox="0 0 24 24"><path d="M20 6h-2.18c.07-.44.18-.88.18-1.36 0-2.57-2.1-4.64-4.67-4.64-2.57 0-4.67 2.07-4.67 4.64C8.66 5.12 8.77 5.56 8.84 6H7C5.9 6 5 6.9 5 8v12c0 1.1.9 2 2 2h12c1.1 0 2-.9 2-2V8c0-1.1-.9-2-2-2zm-6.67-4c1.47 0 2.67 1.19 2.67 2.64 0 .48-.13.93-.35 1.36H11.35c-.22-.43-.35-.88-.35-1.36C11 3.19 12.2 2 13.67 2z"/></svg>
+        Jobs
+      </button>
+      <button id="navBtnNetwork" class="nav-item" onclick="switchTab('network')">
+        <svg viewBox="0 0 24 24"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-2 14.5v-9l6 4.5-6 4.5z"/></svg>
+        My Network
+      </button>
+    </div>
+
+    <!-- Vertical Divider -->
+    <div class="nav-divider"></div>
+
+    <!-- Avatar Dropdown -->
+    <div class="nav-item me-dropdown-container" style="position:relative;">
+      <div id="navAvatar" class="nav-avatar">U</div>
+      <!-- JS populates navAvatar with DP image -->
+      <span>Me â–¾</span>
+      <div class="me-dropdown">
+        <a href="/edit-profile.html">Edit Profile</a>
+        <a href="#" onclick="logout(); return false;">Sign Out</a>
+      </div>
+    </div>
+  </div>
+</nav>
+
+<!-- TAB CONTENT -->
+<div id="homeTab" class="tab-content active">
+  <div class="page">
+    <!-- LEFT -->
+    <aside id="leftJobsCol">
+      <div class="card" style="overflow:hidden;">
+        <div style="padding: 14px 16px; border-bottom: 1px solid var(--li-border);">
+          <span style="font-size:15px; font-weight:600; color:var(--li-text-primary);">Job Openings</span>
+        </div>
+        <div id="leftJobsFeed" style="padding:16px; text-align:center; color:var(--li-text-secondary); font-size:13px;">
+          <!-- JS will inject job cards here in a future step -->
+          Job listings will appear here.
+        </div>
+      </div>
+    </aside>
+
+    <!-- MIDDLE -->
+    <main class="feed">
+      <!-- Create post -->
+      <div class="card">
+        <div class="create-post">
+          <div class="create-post-row">
+            <div class="post-avi" id="postAvi">U</div>
+            <button class="post-input-btn" onclick="openPostModal()">What's on your mind?</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Feed Filter Toggle -->
+      <div class="card" style="padding: 0;">
+        <div style="display:flex; border-bottom: 1px solid var(--li-border);">
+          <button id="filterAll" onclick="setFeedFilter('all')"
+            style="flex:1; padding:12px; border:none; background:none; font-family:var(--font); font-size:14px; font-weight:600; color:var(--li-blue); border-bottom: 2px solid var(--li-blue); cursor:pointer;">
+            All
+          </button>
+          <button id="filterFollowing" onclick="setFeedFilter('following')"
+            style="flex:1; padding:12px; border:none; background:none; font-family:var(--font); font-size:14px; font-weight:600; color:var(--li-text-secondary); border-bottom: 2px solid transparent; cursor:pointer;">
+            My Following
+          </button>
+        </div>
+      </div>
+
+      <!-- Feed posts -->
+      <div id="feedPosts">
+        <!-- Posts will be loaded here -->
+      </div>
+    </main>
+
+    <!-- RIGHT -->
+    <aside>
+      <div class="card profile-card" id="rightProfileCard">
+        <div class="profile-banner"></div>
+        <div class="profile-body">
+          <div class="profile-avi-wrap">
+            <div class="profile-avi" id="rightProfileAvi" onclick="goToProfileEdit()" style="cursor:pointer;">U</div>
+            <span id="rightOTWBadge" style="display:none; position:absolute; bottom:2px; left:50%; transform:translateX(-50%); background:#057642; color:white; font-size:9px; font-weight:700; padding:2px 5px; border-radius:3px; white-space:nowrap;">#OpenToWork</span>
+          </div>
+          <div class="profile-name profile-clickable" id="rightProfileName" onclick="goToProfileEdit()">User Name</div>
+          <div class="profile-headline" id="rightProfileHeadline">Professional Â· ConnectSphere</div>
+          <div class="profile-divider"></div>
+          <div class="social-stats-grid">
+            <div class="social-stat" onclick="openSocialModal('followers')" style="cursor:pointer;" title="View Followers">
+              <span class="social-stat-num" id="followersCount">0</span>
+              <span class="social-stat-label">Followers</span>
+            </div>
+            <div class="social-stat" onclick="openSocialModal('following')" style="cursor:pointer;" title="View Following">
+              <span class="social-stat-num" id="followingCount">0</span>
+              <span class="social-stat-label">Following</span>
+            </div>
+            <div class="social-stat" onclick="openSocialModal('connections')" style="cursor:pointer;" title="View Connections">
+              <span class="social-stat-num" id="connectionsCount">0</span>
+              <span class="social-stat-label">Connections</span>
+            </div>
+          </div>
+          <button class="btn-secondary profile-edit-cta" onclick="goToProfileEdit()">Edit Profile</button>
+        </div>
+      </div>
+      <div class="card" style="margin-top:8px;">
+        <div style="padding:14px 16px; border-bottom:1px solid var(--li-border);">
+          <span style="font-size:15px; font-weight:600; color:var(--li-text-primary);">People you may know</span>
+        </div>
+        <div id="recommendationsContainer" style="padding:8px 0;">
+          <!-- JS populates this -->
+        </div>
+      </div>
+    </aside>
+  </div>
+</div>
+
+<div id="networkTab" class="tab-content">
+  <div class="page">
+    <main style="grid-column: 1 / -1;">
+      <div class="card">
+        <div class="card-header">My Network</div>
+        <div class="card-body">
+          <div id="networkContent">
+            <!-- Network content will be loaded here -->
+          </div>
+        </div>
+      </div>
+    </main>
+  </div>
+</div>
+
+<div id="jobsTab" class="tab-content">
+  <div class="page">
+    <main style="grid-column: 1 / -1;">
+      <div class="card">
+        <div class="card-header">Job Search</div>
+        <div class="card-body">
+          <div id="jobsContent">
+            <!-- Jobs content will be loaded here -->
+          </div>
+        </div>
+      </div>
+    </main>
+  </div>
+</div>
+
+<div id="messagingTab" class="tab-content">
+  <div class="page" style="grid-template-columns: 300px 1fr;">
+    <aside>
+      <div class="card" style="height: 600px;">
+        <div class="card-header">Messages</div>
+        <div class="card-body" style="padding: 0;">
+          <div id="messageThreads" style="height: 100%; overflow-y: auto;">
+            <!-- Message threads will be loaded here -->
+          </div>
+        </div>
+      </div>
+    </aside>
+    <main>
+      <div class="card" style="height: 600px;">
+        <div class="card-header">Chat</div>
+        <div class="card-body" style="padding: 0; display: flex; flex-direction: column; height: calc(100% - 52px);">
+          <div id="chatMessages" style="flex: 1; overflow-y: auto; padding: 16px;">
+            <!-- Chat messages will be loaded here -->
+          </div>
+          <div style="border-top: 1px solid var(--li-border); padding: 16px;">
+            <div style="display: flex; gap: 8px;">
+              <input type="text" id="messageInput" placeholder="Type a message..." style="flex: 1; padding: 8px; border: 1px solid var(--li-border); border-radius: 4px;">
+              <button onclick="sendMessage()" class="btn btn-primary">Send</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </main>
+  </div>
+</div>
+
+<!-- CREATE POST MODAL -->
+<div class="modal-backdrop" id="createPostModal">
+  <div class="modal-box">
+    <div class="modal-header">
+      <div class="modal-title">Create a post</div>
+      <button class="modal-close-btn" onclick="closeCreatePostModal()">Ã—</button>
+    </div>
+    <div class="modal-body">
+      <div id="postMsg"></div>
+      <form id="createPostForm">
+        <!-- Post Content -->
+        <div class="form-group">
+          <label>What's on your mind?</label>
+          <textarea id="postContent" placeholder="Share your thoughts, ideas, or updates..." style="width: 100%; min-height: 120px; padding: 12px; border: 1px solid var(--li-border); border-radius: 4px; font-family: var(--font); font-size: 14px; resize: vertical;" required></textarea>
+          <div style="font-size: 11px; color: var(--li-text-tertiary); margin-top: 4px;" id="charCount">0 / 3000</div>
+        </div>
+
+        <!-- Visibility -->
+        <div class="form-group">
+          <label>Who can see this?</label>
+          <select id="postVisibility" style="width: 100%; padding: 8px; border: 1px solid var(--li-border); border-radius: 4px; font-family: var(--font); font-size: 14px;">
+            <option value="public">ðŸŒ Public</option>
+            <option value="private">ðŸ”’ Private (followers only)</option>
+            <option value="archived">ðŸ“ Archived (only you)</option>
+          </select>
+        </div>
+
+        <!-- Link URL -->
+        <div class="form-group">
+          <label>Embed a link (optional)</label>
+          <input type="url" id="postLinkUrl" placeholder="https://example.com" style="width: 100%; padding: 8px; border: 1px solid var(--li-border); border-radius: 4px; font-family: var(--font); font-size: 14px;">
+        </div>
+
+        <!-- Media Upload -->
+        <div class="form-group">
+          <label>Add media (optional)</label>
+          <div style="display: flex; gap: 8px; align-items: center; padding: 12px; background: var(--li-bg); border: 1px dashed var(--li-border); border-radius: 4px; cursor: pointer;" id="mediaUploadArea">
+            <svg width="20" height="20" fill="var(--li-text-secondary)" viewBox="0 0 24 24"><path d="M21 19V5c0-1.1-.9-2-2-2H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2zM8.5 13.5l2.5 3.01L14.5 12l4.5 6H5l3.5-4.5z"/></svg>
+            <span style="color: var(--li-text-secondary); font-size: 13px;">Click to upload or drag images</span>
+            <input type="file" id="mediaFiles" accept="image/*" multiple style="display: none;">
+          </div>
+          <div id="mediaPreview" style="display: flex; gap: 8px; margin-top: 8px; flex-wrap: wrap;"></div>
+        </div>
+
+        <!-- Action Buttons -->
+        <div style="display: flex; gap: 10px; margin-top: 20px; padding-top: 16px; border-top: 1px solid var(--li-border);">
+          <button type="submit" class="btn-primary" style="flex: 1; padding: 12px;">Post</button>
+          <button type="button" class="btn-secondary" style="flex: 1; padding: 11px;" onclick="closeCreatePostModal()">Cancel</button>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+
+<!-- CREATE COMPANY MODAL -->
+<div class="modal-backdrop" id="createCompanyModal">
+  <div class="modal-box">
+    <div class="modal-header">
+      <div>
+        <div class="modal-title">ðŸ¢ Create a Company</div>
+        <div style="font-size: 13px; color: var(--li-text-secondary); margin-top: 4px;">Become an admin and manage your business</div>
+      </div>
+      <button class="modal-close-btn" onclick="closeCreateCompanyModal()">Ã—</button>
+    </div>
+    <div class="modal-body">
+      <div id="companyMsg"></div>
+      <form id="createCompanyForm">
+        <div class="form-group">
+          <label>Company Name *</label>
+          <input type="text" id="companyName" placeholder="Your Company Name" required>
+        </div>
+        <div class="form-group">
+          <label>Company Handle *</label>
+          <input type="text" id="companyHandle" placeholder="your-company" pattern="[a-z0-9-]+" title="Lowercase letters, numbers, hyphens only" required>
+          <div style="font-size: 11px; color: var(--li-text-tertiary); margin-top: 4px;">e.g., my-startup (3-30 chars, lowercase, numbers, hyphens only)</div>
+        </div>
+        <div class="form-group">
+          <label>Industry</label>
+          <select id="companyIndustry">
+            <option value="">Select Industry</option>
+            <option value="Technology">Technology</option>
+            <option value="Finance">Finance</option>
+            <option value="Healthcare">Healthcare</option>
+            <option value="Education">Education</option>
+            <option value="Manufacturing">Manufacturing</option>
+            <option value="Retail">Retail</option>
+            <option value="Other">Other</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label>Company Size</label>
+          <select id="companySize">
+            <option value="">Select Company Size</option>
+            <option value="1-10">1-10 employees</option>
+            <option value="11-50">11-50 employees</option>
+            <option value="51-200">51-200 employees</option>
+            <option value="201-500">201-500 employees</option>
+            <option value="500+">500+ employees</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label>Website</label>
+          <input type="url" id="companyWebsite" placeholder="https://yourcompany.com">
+        </div>
+        <div class="form-group">
+          <label>Summary</label>
+          <textarea id="companySummary" placeholder="Tell people about your companyâ€¦" style="min-height: 60px;"></textarea>
+        </div>
+        <div style="display: flex; gap: 10px; margin-top: 20px;">
+          <button type="submit" class="btn-primary" style="flex: 1; padding: 12px;">Create Company</button>
+          <button type="button" class="btn-secondary" style="flex: 1; padding: 11px;" onclick="closeCreateCompanyModal()">Cancel</button>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+
+<!-- LIKERS MODAL -->
+<div class="modal-backdrop" id="likersModal">
+  <div class="modal-box" style="max-width: 420px;">
+    <div class="modal-header">
+      <div class="modal-title">People who liked this</div>
+      <button class="modal-close-btn" onclick="closeLikersModal()">Ã—</button>
+    </div>
+    <div class="modal-body" style="padding: 0;">
+      <div id="likersList" style="max-height: 400px; overflow-y: auto;">
+        <div style="padding: 20px; text-align: center; color: var(--li-text-secondary);">Loading...</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- JOB MODAL -->
+<div class="modal-backdrop" id="jobModal">
+  <div class="modal-box" style="max-width: 650px; max-height: 85vh; overflow-y: auto;">
+    <div class="modal-header">
+      <div>
+        <div class="modal-title" id="modalTitle">Job Title</div>
+        <div class="modal-company" id="modalCompany">Company</div>
+      </div>
+      <button class="modal-close-btn" onclick="closeModal()">Ã—</button>
+    </div>
+    <div class="modal-body">
+      <!-- Header Info -->
+      <div style="background: var(--li-bg); padding: 16px; border-radius: 8px; margin-bottom: 16px;">
+        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-bottom: 12px;">
+          <div>
+            <div style="font-size: 12px; color: var(--li-text-tertiary); margin-bottom: 4px;">ðŸ“ Location</div>
+            <div style="font-weight: 600; color: var(--li-text-primary);" id="modalLocation">Remote</div>
+          </div>
+          <div>
+            <div style="font-size: 12px; color: var(--li-text-tertiary); margin-bottom: 4px;">ðŸ’¼ Industry</div>
+            <div style="font-weight: 600; color: var(--li-text-primary);" id="modalIndustry">Tech</div>
+          </div>
+          <div>
+            <div style="font-size: 12px; color: var(--li-text-tertiary); margin-bottom: 4px;">ðŸ’° Salary</div>
+            <div style="font-weight: 600; color: var(--li-text-primary);" id="modalSalary">Competitive</div>
+          </div>
+          <div>
+            <div style="font-size: 12px; color: var(--li-text-tertiary); margin-bottom: 4px;">â° Posted</div>
+            <div style="font-weight: 600; color: var(--li-text-primary);" id="modalPosted">Recently</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Description -->
+      <div style="margin-bottom: 20px;">
+        <div style="font-weight: 600; color: var(--li-text-primary); margin-bottom: 12px; font-size: 15px;">About this job</div>
+        <div style="font-size: 14px; line-height: 1.6; color: var(--li-text-secondary); white-space: pre-wrap;" id="modalDesc"></div>
+      </div>
+
+      <!-- Skills -->
+      <div style="margin-bottom: 20px;">
+        <div style="font-weight: 600; color: var(--li-text-primary); margin-bottom: 12px; font-size: 15px;">Skills</div>
+        <div id="modalSkills" style="display: flex; flex-wrap: wrap; gap: 8px;">
+          <span class="skill-badge" style="background: #e7f3ff; color: var(--li-blue); padding: 8px 12px; border-radius: 20px; font-size: 13px;">Loading skills...</span>
+        </div>
+      </div>
+
+      <!-- Action Buttons -->
+      <div style="display: flex; gap: 10px; margin-top: 24px; padding-top: 16px; border-top: 1px solid var(--li-border);">
+        <button class="btn-primary" style="padding: 12px 28px; flex: 1;" id="modalApplyBtn">Apply Now</button>
+        <button class="btn-secondary" style="padding: 12px 28px; flex: 1;" onclick="closeModal()">Close</button>
+        <button class="btn-secondary" style="padding: 12px 28px;" onclick="saveJob(currentModalJobId)" title="Save job">ðŸ’¾</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+let currentUser = null;
+let currentTab = 'home';
+let searchDebounce = null;
+
+// Feed pagination state
+let feedOffset = 0;
+let feedIsLoading = false;
+let feedHasMore = true;
+const FEED_LIMIT = 20;
+
+// Feed filter state
+let activeFeedFilter = 'all';
+
+function setFeedFilter(filter) {
+  activeFeedFilter = filter;
+  const allBtn = document.getElementById('filterAll');
+  const followBtn = document.getElementById('filterFollowing');
+  if (filter === 'all') {
+    allBtn.style.color = 'var(--li-blue)';
+    allBtn.style.borderBottomColor = 'var(--li-blue)';
+    followBtn.style.color = 'var(--li-text-secondary)';
+    followBtn.style.borderBottomColor = 'transparent';
+  } else {
+    followBtn.style.color = 'var(--li-blue)';
+    followBtn.style.borderBottomColor = 'var(--li-blue)';
+    allBtn.style.color = 'var(--li-text-secondary)';
+    allBtn.style.borderBottomColor = 'transparent';
+  }
+  // Reset pagination and reload feed
+  feedOffset = 0;
+  feedHasMore = true;
+  loadFeedPosts(false);
+}
+
+function authHeaders(extra = {}) {
+  const token = localStorage.getItem('authToken') || localStorage.getItem('token');
+  return token ? { ...extra, 'Authorization': `Bearer ${token}` } : extra;
+}
+
+
+function renderAvatarHtml(url, name, className = 'post-avi', extraStyle = '', extraAttrs = '') {
+  if (url) {
+    return `<div class="${className}" style="${extraStyle}; padding:0; overflow:hidden;" ${extraAttrs}><img src="${escapeHtml(url)}" alt="DP" style="width:100%;height:100%;object-fit:cover;border-radius:50%;"></div>`;
+  }
+  const init = (name || 'U').charAt(0).toUpperCase();
+  return `<div class="${className}" style="${extraStyle}" ${extraAttrs}>${escapeHtml(init)}</div>`;
+}
+
+function escapeHtml(value) {
+  return String(value ?? '').replace(/[&<>"']/g, ch => ({
+    '&': '&amp;',
+    '<': '&lt;',
+    '>': '&gt;',
+    '"': '&quot;',
+    "'": '&#39;'
+  }[ch]));
+}
+
+function viewUserProfile(userId) {
+  if (!userId) return;
+  window.location.href = `/user-profile-dashboard.html?user_id=${encodeURIComponent(userId)}`;
+}
+
+// Tab switching
+function switchTab(tabName) {
+  // Update nav items
+  document.querySelectorAll('.nav-item').forEach(item => {
+    item.classList.remove('active');
+  });
+  if (window.event && window.event.target) {
+    const navItem = window.event.target.closest('.nav-item');
+    if (navItem) navItem.classList.add('active');
+  } else {
+    const navButtons = Array.from(document.querySelectorAll('.nav-item'));
+    const matchingButton = navButtons.find(item => (item.textContent || '').trim().toLowerCase().includes(tabName));
+    if (matchingButton) matchingButton.classList.add('active');
+  }
+
+  // Update tab content
+  document.querySelectorAll('.tab-content').forEach(content => {
+    content.classList.remove('active');
+  });
+  document.getElementById(tabName + 'Tab').classList.add('active');
+
+  currentTab = tabName;
+
+  // Load content for the tab
+  switch(tabName) {
+    case 'home':
+      loadFeedPosts();
+      break;
+    case 'network':
+      loadNetwork();
+      break;
+    case 'jobs':
+      loadJobsTab();
+      break;
+    case 'messaging':
+      loadMessageThreads();
+      break;
+  }
+}
+
+// Post modal
+function openPostModal() {
+  const modal = document.getElementById('createPostModal');
+  modal.classList.add('open');
+  document.getElementById('createPostForm').reset();
+  document.getElementById('postMsg').innerHTML = '';
+  document.getElementById('charCount').textContent = '0 / 3000';
+  document.getElementById('mediaPreview').innerHTML = '';
+  document.getElementById('mediaFiles').value = '';
+}
+
+function closeCreatePostModal() {
+  const modal = document.getElementById('createPostModal');
+  modal.classList.remove('open');
+}
+
+// Setup post form
+document.addEventListener('DOMContentLoaded', () => {
+  // Char counter
+  const postContentTextarea = document.getElementById('postContent');
+  if (postContentTextarea) {
+    postContentTextarea.addEventListener('input', () => {
+      const count = postContentTextarea.value.length;
+      document.getElementById('charCount').textContent = `${count} / 3000`;
+      if (count > 3000) {
+        postContentTextarea.value = postContentTextarea.value.slice(0, 3000);
+        document.getElementById('charCount').textContent = '3000 / 3000';
+      }
+    });
+  }
+
+  // Media upload
+  const mediaUploadArea = document.getElementById('mediaUploadArea');
+  const mediaFiles = document.getElementById('mediaFiles');
+  if (mediaUploadArea && mediaFiles) {
+    mediaUploadArea.addEventListener('click', () => mediaFiles.click());
+    mediaFiles.addEventListener('change', handleMediaSelect);
+    // Drag and drop
+    mediaUploadArea.addEventListener('dragover', (e) => {
+      e.preventDefault();
+      mediaUploadArea.style.background = 'rgba(10, 102, 194, 0.05)';
+    });
+    mediaUploadArea.addEventListener('dragleave', () => {
+      mediaUploadArea.style.background = 'var(--li-bg)';
+    });
+    mediaUploadArea.addEventListener('drop', (e) => {
+      e.preventDefault();
+      mediaUploadArea.style.background = 'var(--li-bg)';
+      mediaFiles.files = e.dataTransfer.files;
+      handleMediaSelect();
+    });
+  }
+
+  // Form submission
+  const createPostForm = document.getElementById('createPostForm');
+  if (createPostForm) {
+    createPostForm.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      await submitCreatePost();
+    });
+  }
+});
+
+function handleMediaSelect() {
+  const mediaFiles = document.getElementById('mediaFiles');
+  const mediaPreview = document.getElementById('mediaPreview');
+  mediaPreview.innerHTML = '';
+
+  if (mediaFiles.files.length > 0) {
+    Array.from(mediaFiles.files).forEach((file, index) => {
+      const reader = new FileReader();
+      reader.onload = (e) => {
+        const preview = document.createElement('div');
+        preview.style.cssText = 'position: relative; width: 80px; height: 80px; border-radius: 4px; overflow: hidden;';
+        preview.innerHTML = `
+          <img src="${e.target.result}" style="width: 100%; height: 100%; object-fit: cover;" alt="Preview">
+          <button type="button" style="position: absolute; top: 2px; right: 2px; background: rgba(0,0,0,0.6); color: white; border: none; border-radius: 50%; width: 24px; height: 24px; cursor: pointer; font-size: 16px;" onclick="removeMediaPreview(${index})">Ã—</button>
+        `;
+        mediaPreview.appendChild(preview);
+      };
+      reader.readAsDataURL(file);
+    });
+  }
+}
+
+function removeMediaPreview(index) {
+  const mediaFiles = document.getElementById('mediaFiles');
+  const dataTransfer = new DataTransfer();
+  Array.from(mediaFiles.files).forEach((file, i) => {
+    if (i !== index) {
+      dataTransfer.items.add(file);
+    }
+  });
+  mediaFiles.files = dataTransfer.files;
+  handleMediaSelect();
+}
+
+async function submitCreatePost() {
+  const postContent = document.getElementById('postContent').value.trim();
+  const postVisibility = document.getElementById('postVisibility').value;
+  const postLinkUrl = document.getElementById('postLinkUrl').value.trim();
+  const mediaFiles = document.getElementById('mediaFiles');
+  const postMsg = document.getElementById('postMsg');
+
+  if (!postContent) {
+    postMsg.innerHTML = '<div style="color: #d32f2f; padding: 10px; background: #ffebee; border-radius: 4px;">Please write something to post</div>';
+    return;
+  }
+
+  try {
+    // Upload media if present
+    let media_urls = [];
+    if (mediaFiles.files.length > 0) {
+      const formData = new FormData();
+      Array.from(mediaFiles.files).forEach(file => {
+        formData.append('media', file);
+      });
+
+      const mediaRes = await fetch('/api/media/upload-post-media', {
+        method: 'POST',
+        headers: authHeaders(),
+        body: formData
+      });
+
+      if (!mediaRes.ok) {
+        throw new Error('Failed to upload media');
+      }
+
+      const mediaData = await mediaRes.json();
+      media_urls = mediaData.media_urls || [];
+    }
+
+    // Create post
+    const postData = {
+      content: postContent,
+      visibility: postVisibility,
+      link_url: postLinkUrl || undefined,
+      media_urls
+    };
+
+    const res = await fetch('/api/posts', {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        ...authHeaders()
+      },
+      body: JSON.stringify(postData)
+    });
+
+    if (!res.ok) {
+      const errorData = await res.json();
+      throw new Error(errorData.error || 'Failed to create post');
+    }
+
+    const result = await res.json();
+    const newPost = result.post;
+    
+    postMsg.innerHTML = '<div style="color: #057642; padding: 10px; background: #e7f3ee; border-radius: 4px;">âœ“ Post created successfully</div>';
+    
+    setTimeout(() => {
+      closeCreatePostModal();
+      // Prepend new post to feed (no full reload)
+      if (newPost && currentTab === 'home') {
+        prependPostToFeed(newPost);
+      }
+    }, 800);
+  } catch (err) {
+    console.error('Error creating post:', err);
+    postMsg.innerHTML = `<div style="color: #d32f2f; padding: 10px; background: #ffebee; border-radius: 4px;">Error: ${err.message}</div>`;
+  }
+}
+
+
+function renderPostCard(post) {
+  return `
+    <div class="card" data-post-id="${post.post_id}">
+      <div style="padding: 16px;">
+        <div style="display: flex; align-items: center; margin-bottom: 12px; justify-content: space-between;">
+          <div style="display: flex; align-items: center; gap: 8px;">
+            ${renderAvatarHtml(post.author?.dp_url, post.author?.full_name, 'post-avi')}
+            <div>
+              <div style="font-weight: 600; font-size: 14px; cursor: pointer;" onclick="viewUserProfile('${post.author?.user_id}')">${post.author?.full_name || 'User'}</div>
+              <div style="font-size: 12px; color: var(--li-text-secondary);">
+                ${new Date(post.created_at).toLocaleDateString()}
+                <span style="margin-left: 8px;">${getVisibilityBadge(post.visibility)}</span>
+              </div>
+            </div>
+          </div>
+          ${post.author_id === (currentUser?.user_id || '') ? `
+            <div style="position: relative;">
+              <button class="post-menu-btn" onclick="this.nextElementSibling.classList.toggle('open')" title="More options" style="background: none; border: none; color: var(--li-text-secondary); cursor: pointer; font-size: 20px; padding: 0;">â‹¯</button>
+              <div class="post-menu" onclick="this.classList.remove('open')">
+                <button onclick="editPostVisibility('${post.post_id}', '${post.visibility}')" style="display: block; width: 100%; padding: 8px 16px; border: none; background: none; color: var(--li-text-primary); text-align: left; font-size: 14px; cursor: pointer; font-family: var(--font);" onmouseover="this.style.background='var(--li-bg)'" onmouseout="this.style.background='transparent'">Edit visibility</button>
+                <button onclick="archivePost('${post.post_id}')" style="display: block; width: 100%; padding: 8px 16px; border: none; background: none; color: var(--li-text-primary); text-align: left; font-size: 14px; cursor: pointer; font-family: var(--font);" onmouseover="this.style.background='var(--li-bg)'" onmouseout="this.style.background='transparent'">Archive</button>
+                <button onclick="deletePost('${post.post_id}')" style="display: block; width: 100%; padding: 8px 16px; border: none; background: none; color: #d32f2f; text-align: left; font-size: 14px; cursor: pointer; font-family: var(--font);" onmouseover="this.style.background='#ffebee'" onmouseout="this.style.background='transparent'">Delete</button>
+              </div>
+            </div>
+          ` : ''}
+        </div>
+        <div style="margin-bottom: 12px; font-size: 14px; line-height: 1.5;">${post.content}</div>
+        ${post.media_urls && post.media_urls.length > 0 ? `
+          <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 8px; margin-bottom: 12px;">
+            ${post.media_urls.map(url => `<img src="${escapeHtml(url)}" style="width: 100%; height: auto; border-radius: 4px; object-fit: cover;" alt="Post media">`).join('')}
+          </div>
+        ` : ''}
+        ${post.link_url ? `
+          <div style="padding: 8px; background: var(--li-bg); border-radius: 4px; margin-bottom: 12px; font-size: 12px;">
+            <a href="${escapeHtml(post.link_url)}" target="_blank" style="color: var(--li-blue); text-decoration: none;">ðŸ”— ${escapeHtml(post.link_url)}</a>
+          </div>
+        ` : ''}
+        <div style="display: flex; gap: 16px; font-size: 12px; color: var(--li-text-secondary); padding-top: 12px; border-top: 1px solid var(--li-border);">
+          <button id="likeBtn-${post.post_id}" onclick="toggleLike('${post.post_id}')" style="background: none; border: none; color: var(--li-text-secondary); cursor: pointer; font-size: 13px; padding: 0; font-family: var(--font);">
+            <span id="likeEmoji-${post.post_id}">ðŸ‘</span> <span id="likeCount-${post.post_id}" style="cursor: pointer; text-decoration: underline;" onclick="event.stopPropagation(); openLikersModal('${post.post_id}')">${post.likes_count || 0}</span> Likes
+          </button>
+        </div>
+      </div>
+    </div>
+  `;
+}
+
+function loadFeedPosts(append = false) {
+  if (feedIsLoading) return;
+  feedIsLoading = true;
+
+  const feed = document.getElementById('feedPosts');
+  
+  // Show loading on first load
+  if (!append) {
+    feedOffset = 0;
+    feedHasMore = true;
+    feed.innerHTML = '<div class="state-msg">Loading posts...</div>';
+  }
+
+  fetch(`/api/feed?limit=${FEED_LIMIT}&offset=${feedOffset}${activeFeedFilter === 'following' ? '&filter=following' : ''}`, {
+    headers: authHeaders()
+  })
+    .then(r => {
+      if (!r.ok) throw new Error(`HTTP ${r.status}`);
+      return r.json();
+    })
+    .then(data => {
+      const posts = Array.isArray(data.posts) ? data.posts : [];
+      feedIsLoading = false;
+
+      if (!append) {
+        // First load
+        if (posts.length === 0) {
+          feed.innerHTML = '<div class="card"><div style="padding: 24px; text-align: center; color: var(--li-text-secondary);">No posts yet. Be the first to share something!</div></div>';
+          feedHasMore = false;
+          return;
+        }
+        feed.innerHTML = posts.map(post => renderPostCard(post)).join('');
+      } else {
+        // Append mode (infinite scroll)
+        const html = posts.map(post => renderPostCard(post)).join('');
+        feed.insertAdjacentHTML('beforeend', html);
+      }
+
+      // Update pagination state
+      feedOffset += posts.length;
+      feedHasMore = posts.length === FEED_LIMIT;
+
+      // Setup infinite scroll if not already done
+      if (!append) {
+        setupInfiniteScroll();
+      }
+    })
+    .catch(err => {
+      console.error('Error loading posts:', err);
+      feedIsLoading = false;
+      if (!append) {
+        feed.innerHTML = '<div class="card"><div style="padding: 24px; text-align: center; color: #d32f2f;">Failed to load posts</div></div>';
+      }
+    });
+}
+
+function setupInfiniteScroll() {
+  // Remove old sentinel if it exists
+  const oldSentinel = document.getElementById('feedSentinel');
+  if (oldSentinel) oldSentinel.remove();
+
+  // Create sentinel element
+  const feed = document.getElementById('feedPosts');
+  const sentinel = document.createElement('div');
+  sentinel.id = 'feedSentinel';
+  sentinel.style.height = '20px';
+  feed.appendChild(sentinel);
+
+  // Setup IntersectionObserver for infinite scroll
+  const observer = new IntersectionObserver(entries => {
+    entries.forEach(entry => {
+      if (entry.isIntersecting && feedHasMore && !feedIsLoading) {
+        loadFeedPosts(true); // append mode
+      }
+    });
+  }, { threshold: 0.1 });
+
+  observer.observe(sentinel);
+}
+
+function prependPostToFeed(post) {
+  const feed = document.getElementById('feedPosts');
+  
+  // Check if feed is empty or has placeholder
+  if (feed.innerHTML.includes('No posts yet') || feed.innerHTML.includes('Failed to load')) {
+    feed.innerHTML = renderPostCard(post);
+  } else {
+    feed.insertAdjacentHTML('afterbegin', renderPostCard(post));
+  }
+  
+  // Re-setup infinite scroll
+  setupInfiniteScroll();
+}
+
+function getVisibilityBadge(visibility) {
+  const badges = {
+    'public': 'ðŸŒ Public',
+    'private': 'ðŸ”’ Private',
+    'archived': 'ðŸ“ Archived'
+  };
+  return badges[visibility] || visibility;
+}
+
+async function toggleLike(postId) {
+  try {
+    const likeBtn = document.getElementById(`likeBtn-${postId}`);
+    const likeCountEl = document.getElementById(`likeCount-${postId}`);
+    const emoji = document.getElementById(`likeEmoji-${postId}`);
+    
+    // Store original state for rollback
+    const originalCount = parseInt(likeCountEl.textContent) || 0;
+    const originalEmoji = emoji.textContent;
+    
+    // Check if already liked (visual indicator)
+    const isCurrentlyLiked = emoji.textContent === 'â¤ï¸';
+    
+    // Optimistic update
+    emoji.textContent = isCurrentlyLiked ? 'ðŸ‘' : 'â¤ï¸';
+    if (!isCurrentlyLiked) {
+      likeCountEl.textContent = originalCount + 1;
+    } else {
+      likeCountEl.textContent = Math.max(0, originalCount - 1);
+    }
+
+    // Make API call
+    const method = isCurrentlyLiked ? 'DELETE' : 'POST';
+    const res = await fetch(`/api/posts/${postId}/like`, {
+      method: method,
+      headers: {
+        'Content-Type': 'application/json',
+        ...authHeaders()
+      },
+      body: method === 'POST' ? JSON.stringify({ reaction: 'like' }) : undefined
+    });
+
+    if (!res.ok) {
+      // Rollback on error
+      emoji.textContent = originalEmoji;
+      likeCountEl.textContent = originalCount;
+      throw new Error(`HTTP ${res.status}`);
+    }
+
+    const data = await res.json();
+    // Sync with server response
+    likeCountEl.textContent = data.likes_count || originalCount;
+  } catch (err) {
+    console.error('Error toggling like:', err);
+  }
+}
+
+async function openLikersModal(postId) {
+  const modal = document.getElementById('likersModal');
+  const likersList = document.getElementById('likersList');
+  
+  modal.classList.add('open');
+  likersList.innerHTML = '<div style="padding: 20px; text-align: center; color: var(--li-text-secondary);">Loading likers...</div>';
+
+  try {
+    const res = await fetch(`/api/posts/${postId}/likes`, {
+      headers: authHeaders()
+    });
+
+    if (!res.ok) throw new Error(`HTTP ${res.status}`);
+    
+    const data = await res.json();
+    const likes = data.likes || [];
+
+    if (likes.length === 0) {
+      likersList.innerHTML = '<div style="padding: 20px; text-align: center; color: var(--li-text-secondary);">No likes yet</div>';
+      return;
+    }
+
+    likersList.innerHTML = likes.map(like => `
+      <div style="display: flex; align-items: center; justify-content: space-between; padding: 12px 16px; border-bottom: 1px solid var(--li-border); cursor: pointer;" onclick="viewUserProfile('${like.liker.user_id}')">
+        <div style="display: flex; align-items: center; gap: 12px;">
+          ${renderAvatarHtml(like.liker.dp_url, like.liker.full_name, 'post-avi', 'width: 40px; height: 40px;')}
+          <div>
+            <div style="font-weight: 600; font-size: 14px;">${like.liker.full_name}</div>
+            <div style="font-size: 12px; color: var(--li-text-secondary);">${like.liker.industry || 'Professional'}</div>
+          </div>
+        </div>
+        <span style="font-size: 18px;">${like.reaction === 'like' ? 'ðŸ‘' : like.reaction === 'celebrate' ? 'ðŸŽ‰' : like.reaction === 'support' ? 'ðŸ’ª' : like.reaction === 'love' ? 'â¤ï¸' : like.reaction === 'insightful' ? 'ðŸ’¡' : like.reaction === 'funny' ? 'ðŸ˜‚' : 'ðŸ‘'}</span>
+      </div>
+    `).join('');
+  } catch (err) {
+    console.error('Error fetching likers:', err);
+    likersList.innerHTML = '<div style="padding: 20px; text-align: center; color: #d32f2f;">Failed to load likers</div>';
+  }
+}
+
+function closeLikersModal() {
+  const modal = document.getElementById('likersModal');
+  modal.classList.remove('open');
+}
+
+async function deletePost(postId) {
+  if (!confirm('Are you sure you want to delete this post?')) return;
+
+  try {
+    const res = await fetch(`/api/posts/${postId}`, {
+      method: 'DELETE',
+      headers: authHeaders()
+    });
+
+    if (res.ok) {
+      // Remove post card from DOM
+      const postCard = document.querySelector(`[data-post-id="${postId}"]`);
+      if (postCard) {
+        postCard.remove();
+      }
+    } else {
+      alert('Failed to delete post');
+    }
+  } catch (err) {
+    console.error('Error deleting post:', err);
+    alert('Error deleting post');
+  }
+}
+
+async function editPostVisibility(postId, currentVisibility) {
+  const newVisibility = prompt('Change visibility to:\npublic - Everyone can see this post\nprivate - Only your followers can see this\narchived - Hidden from your feed', currentVisibility);
+  
+  if (!newVisibility || !['public', 'private', 'archived'].includes(newVisibility)) {
+    return;
+  }
+
+  try {
+    const res = await fetch(`/api/posts/${postId}`, {
+      method: 'PATCH',
+      headers: {
+        'Content-Type': 'application/json',
+        ...authHeaders()
+      },
+      body: JSON.stringify({ visibility: newVisibility })
+    });
+
+    if (res.ok) {
+      // Remove post card since it may no longer be visible
+      const postCard = document.querySelector(`[data-post-id="${postId}"]`);
+      if (postCard) {
+        postCard.remove();
+      }
+    } else {
+      alert('Failed to update post visibility');
+    }
+  } catch (err) {
+    console.error('Error updating post visibility:', err);
+    alert('Error updating post visibility');
+  }
+}
+
+async function archivePost(postId) {
+  if (!confirm('Archive this post? It will be hidden from your feed.')) return;
+
+  try {
+    const res = await fetch(`/api/posts/${postId}`, {
+      method: 'PATCH',
+      headers: {
+        'Content-Type': 'application/json',
+        ...authHeaders()
+      },
+      body: JSON.stringify({ visibility: 'archived' })
+    });
+
+    if (res.ok) {
+      // Remove post card from DOM (archived posts are hidden)
+      const postCard = document.querySelector(`[data-post-id="${postId}"]`);
+      if (postCard) {
+        postCard.remove();
+      }
+    } else {
+      alert('Failed to archive post');
+    }
+  } catch (err) {
+    console.error('Error archiving post:', err);
+    alert('Error archiving post');
+  }
+}
+
+function editPost(postId) {
+  alert('Edit functionality will be implemented in a future update');
+}
+
+// --- My Network Page State & Logic ---
+const NetworkState = {
+    connectionState: new Map(),
+    suggestionCursor: null,
+    suggestionLoading: false,
+    rosterConnections: [],
+    rosterSearchQuery: '',
+    milestoneCursor: null,
+    milestoneItems: [],
+
+    setConnectionState(userId, state) {
+        this.connectionState.set(userId, state)
+    },
+    getConnectionState(userId) {
+        return this.connectionState.get(userId) ?? 'none'
+    }
+}
+
+async function loadNetwork() {
+    const container = document.getElementById('networkContent');
+    container.innerHTML = renderNetworkShell();
+
+    const [invites, suggestions, roster, milestones] = await Promise.allSettled([
+        fetchPendingInvitations(),
+        fetchSuggestions(),
+        fetchConnectionRoster(),
+        fetchMilestones()
+    ]);
+
+    withErrorBoundary('invitationSection', 'Invitations', (el) => renderInvitationManager(el, invites.value ?? []));
+    
+    withErrorBoundary('suggestionsList', 'Suggestions', (el) => {
+        const val = suggestions.value ?? { suggestions: [], next_cursor: null };
+        NetworkState.suggestionCursor = val.next_cursor;
+        renderDiscoveryCarousel(el, val.suggestions);
+        const sent = document.getElementById('suggestionSentinel');
+        if (sent) attachInfiniteScroll(sent, loadMoreSuggestions);
+    });
+
+    withErrorBoundary('rosterSection', 'Connections', (el) => {
+        const data = roster.value ?? { connections: [] };
+        NetworkState.rosterConnections = data.connections;
+        renderConnectionRoster(el, NetworkState.rosterConnections);
+    });
+
+    withErrorBoundary('milestoneSection', 'Milestones', (el) => {
+        const val = milestones.value ?? { milestones: [], next_cursor: null };
+        NetworkState.milestoneCursor = val.next_cursor;
+        NetworkState.milestoneItems = val.milestones;
+        renderMilestoneFeed(el, val.milestones);
+        const sent = document.getElementById('milestoneSentinel');
+        if (sent) attachInfiniteScroll(sent, loadMoreMilestones);
+    });
+
+    const searchInput = document.getElementById('rosterSearch');
+    if (searchInput) {
+        let debounceTimer;
+        searchInput.addEventListener('input', (e) => {
+            clearTimeout(debounceTimer);
+            NetworkState.rosterSearchQuery = e.target.value;
+            debounceTimer = setTimeout(() => {
+                const filtered = NetworkState.rosterConnections.filter(c => {
+                    const name = c.peer_user && c.peer_user.full_name ? c.peer_user.full_name.toLowerCase() : '';
+                    return name.includes(NetworkState.rosterSearchQuery.toLowerCase());
+                });
+                renderConnectionRoster(document.getElementById('rosterSection'), filtered);
+            }, 300);
+        });
+    }
+}
+
+// --- Fetch Helpers ---
+async function fetchPendingInvitations() {
+    const r = await fetch('/api/relationships/requests/received', { headers: authHeaders() });
+    if(!r.ok) throw new Error('API failed');
+    const d = await r.json();
+    return d.requests || [];
+}
+
+async function fetchSuggestions(cursor = null) {
+    const url = cursor ? `/api/discover/people?cursor=${encodeURIComponent(cursor)}` : '/api/discover/people';
+    const r = await fetch(url, { headers: authHeaders() });
+    if(!r.ok) throw new Error('API failed');
+    return await r.json(); // expected { suggestions: [], next_cursor }
+}
+
+async function fetchConnectionRoster() {
+    const r = await fetch('/api/relationships/connections', { headers: authHeaders() });
+    if(!r.ok) throw new Error('API failed');
+    return await r.json(); // expected { connections: [] }
+}
+
+async function fetchMilestones(cursor = null) {
+    const url = cursor ? `/api/network/milestones?cursor=${encodeURIComponent(cursor)}` : '/api/network/milestones';
+    const r = await fetch(url, { headers: authHeaders() });
+    if(!r.ok) throw new Error('API failed');
+    return await r.json(); // expected { milestones: [], next_cursor, has_more }
+}
+
+
+// --- API Handlers ---
+async function handleConnect(userId, buttonEl) {
+    const prev = NetworkState.getConnectionState(userId);
+    NetworkState.setConnectionState(userId, 'pending');
+    renderConnectButton(buttonEl, 'pending');
+
+    try {
+        const res = await fetch(`/api/relationships/connections/request/${userId}`, {
+            method: 'POST', headers: authHeaders()
+        });
+        if (!res.ok) throw new Error('API failed');
+    } catch (err) {
+        NetworkState.setConnectionState(userId, prev);
+        renderConnectButton(buttonEl, prev);
+        showToast('Could not send request. Try again.', 'error');
+    }
+}
+
+async function handleAcceptInvite(requestId, cardEl) {
+    cardEl.style.transition = 'opacity 0.25s, max-height 0.3s';
+    cardEl.style.opacity = '0';
+    cardEl.style.maxHeight = '0';
+    cardEl.style.overflow = 'hidden';
+
+    try {
+        const res = await fetch(`/api/relationships/connections/${requestId}/accept`, {
+            method: 'POST', headers: authHeaders()
+        });
+        if (!res.ok) throw new Error('API failed');
+        setTimeout(() => cardEl.remove(), 300);
+        updateNetworkStatsCount('connections', +1);
+    } catch (err) {
+        cardEl.style.opacity = '1';
+        cardEl.style.maxHeight = '';
+        showToast('Failed to accept. Try again.', 'error');
+    }
+}
+
+async function handleIgnoreInvite(requestId, cardEl) {
+    cardEl.style.transition = 'opacity 0.25s, max-height 0.3s';
+    cardEl.style.opacity = '0';
+    cardEl.style.maxHeight = '0';
+    cardEl.style.overflow = 'hidden';
+
+    try {
+        const res = await fetch(`/api/relationships/requests/${requestId}`, {
+            method: 'DELETE', headers: authHeaders()
+        });
+        if (!res.ok) throw new Error('API failed');
+        setTimeout(() => cardEl.remove(), 300);
+    } catch (err) {
+        cardEl.style.opacity = '1';
+        cardEl.style.maxHeight = '';
+        showToast('Failed to ignore. Try again.', 'error');
+    }
+}
+
+// --- Rendering & Skeletons ---
+function renderConnectButton(el, state) {
+    const configs = {
+        none:     { label: '+ Connect',  cls: 'connect-btn',          disabled: false },
+        pending:  { label: 'âœ“ Pending',  cls: 'connect-btn pending',  disabled: true  },
+        accepted: { label: 'âœ“ Connected',cls: 'connect-btn connected', disabled: true  }
+    };
+    const { label, cls, disabled } = configs[state] || configs.none;
+    el.className = cls;
+    el.textContent = label;
+    el.disabled = disabled;
+}
+
+const renderInviteSkeleton = (count = 3) => Array.from({ length: count }, () => `
+    <div class="invite-skeleton">
+      <div class="skeleton invite-sk-avi"></div>
+      <div class="invite-sk-body">
+        <div class="skeleton invite-sk-line w80"></div>
+        <div class="skeleton invite-sk-line w50"></div>
+        <div class="invite-sk-btns">
+          <div class="skeleton invite-sk-btn"></div>
+          <div class="skeleton invite-sk-btn"></div>
+        </div>
+      </div>
+    </div>`).join('');
+
+const renderSuggestionSkeleton = (count = 4) => Array.from({ length: count }, () => `
+    <div class="suggestion-sk">
+      <div class="skeleton suggestion-sk-avi"></div>
+      <div class="skeleton suggestion-sk-line" style="width:80%"></div>
+      <div class="skeleton suggestion-sk-line" style="width:55%"></div>
+      <div class="skeleton suggestion-sk-btn" style="width:100%"></div>
+    </div>`).join('');
+
+function updateNetworkStatsCount(type, delta) {
+    const el = document.getElementById('inviteCount');
+    if (el) {
+        // we can update generic text here or stats header
+    }
+}
+
+function withErrorBoundary(containerId, sectionName, renderFn) {
+    const container = document.getElementById(containerId);
+    if (!container) return;
+    try {
+        renderFn(container);
+    } catch (err) {
+        console.error(`[${sectionName}] render error`, err);
+        container.innerHTML = `
+            <div class="state-msg" style="padding:20px 16px;">
+              <div style="font-size:20px;margin-bottom:8px;">âš ï¸</div>
+              <div style="font-weight:600;color:var(--li-text-primary);">Couldn't load ${sectionName}</div>
+              <div style="font-size:12px;color:var(--li-text-secondary);margin-top:4px;">
+                  <button onclick="loadNetwork()" style="color:var(--li-blue);background:none;border:none;cursor:pointer;font:inherit;font-size:12px;">
+                    Try again
+                  </button>
+              </div>
+            </div>`;
+    }
+}
+
+function showToast(message, type = 'default', durationMs = 3000) {
+    const existing = document.querySelector('.toast');
+    if (existing) existing.remove();
+    const toast = document.createElement('div');
+    toast.className = `toast${type === 'error' ? ' error' : ''}`;
+    toast.textContent = message;
+    document.body.appendChild(toast);
+    setTimeout(() => toast.remove(), durationMs);
+}
+
+function attachInfiniteScroll(sentinelEl, onIntersect) {
+    const observer = new IntersectionObserver((entries) => {
+        if (entries[0].isIntersecting) onIntersect();
+    }, { rootMargin: '0px 0px 200px 0px' });
+    observer.observe(sentinelEl);
+    return observer;
+}
+
+async function loadMoreSuggestions() {
+    if (NetworkState.suggestionLoading || !NetworkState.suggestionCursor) return;
+    NetworkState.suggestionLoading = true;
+    const carouselEl = document.getElementById('suggestionsList');
+    carouselEl.insertAdjacentHTML('beforeend', renderSuggestionSkeleton(2));
+
+    try {
+        const data = await fetchSuggestions(NetworkState.suggestionCursor);
+        carouselEl.querySelectorAll('.suggestion-sk').forEach(el => el.remove());
+        NetworkState.suggestionCursor = data.next_cursor;
+        renderDiscoveryCarousel(carouselEl, data.suggestions, true); // append true
+    } catch (e) {
+        carouselEl.querySelectorAll('.suggestion-sk').forEach(el => el.remove());
+    } finally {
+        NetworkState.suggestionLoading = false;
+    }
+}
+
+async function loadMoreMilestones() {
+    if (!NetworkState.milestoneCursor) return;
+    const feedEl = document.getElementById('milestoneSection');
+    feedEl.insertAdjacentHTML('beforeend', renderInviteSkeleton(2));
+
+    try {
+        const data = await fetchMilestones(NetworkState.milestoneCursor);
+        feedEl.querySelectorAll('.invite-skeleton').forEach(el => el.remove());
+        NetworkState.milestoneCursor = data.next_cursor;
+        renderMilestoneFeed(feedEl, data.milestones, true);
+    } catch(e) {
+        feedEl.querySelectorAll('.invite-skeleton').forEach(el => el.remove());
+    }
+}
+
+function getMilestoneLabel(event) {
+    const name = event.actor ? event.actor.full_name : 'Someone';
+    const p    = event.payload || {};
+    const labels = {
+        new_project:      `${name} launched a new project: ${p.title} ðŸš€`,
+        contest_win:      `${name} won ${p.position} place at ${p.contest_name} ðŸ†`,
+        skill_added:      `${name} added ${p.skill_name} to their skillset`,
+        new_role:         `${name} started a new role as ${p.title} at ${p.company}`,
+        education_update: `${name} updated their education`,
+        open_to_work:     `${name} is open to new opportunities ðŸŸ¢`
+    }
+    return labels[event.event_type] ?? `${name} has an update`;
+}
+
+// --- Component Renderers ---
+function renderNetworkShell() {
+    return `
+    <div id="networkPage" style="display:flex;flex-direction:column;gap:8px;">
+      <!-- Invitation Manager -->
+      <div class="card">
+        <div style="padding:12px 16px;border-bottom:1px solid var(--li-border);">
+          <span style="font-size:15px;font-weight:600;">Invitations</span>
+          <span id="inviteCount" style="font-size:13px;color:var(--li-text-secondary);margin-left:6px;"></span>
+        </div>
+        <div id="invitationSection">${renderInviteSkeleton(3)}</div>
+      </div>
+      <!-- Discovery Carousel -->
+      <div class="card">
+        <div style="padding:12px 16px 8px;border-bottom:1px solid var(--li-border);">
+          <span style="font-size:15px;font-weight:600;">People You May Know</span>
+        </div>
+        <div style="overflow-x:auto;padding:12px 16px;">
+          <div id="suggestionsList" style="display:flex;gap:12px;min-width:max-content;">
+            ${renderSuggestionSkeleton(4)}
+          </div>
+          <div id="suggestionSentinel" style="width:1px;height:1px;flex-shrink:0;"></div>
+        </div>
+      </div>
+      <!-- Connection Roster -->
+      <div class="card">
+        <div style="padding:12px 16px;border-bottom:1px solid var(--li-border); display:flex;align-items:center;justify-content:space-between;">
+          <span style="font-size:15px;font-weight:600;">My Connections</span>
+          <input id="rosterSearch" type="text" placeholder="Search connectionsâ€¦" style="border:1px solid var(--li-border);border-radius:20px; padding:5px 12px;font-family:var(--font);font-size:13px; outline:none;width:180px;" />
+        </div>
+        <div id="rosterSection">${renderInviteSkeleton(4)}</div>
+      </div>
+      <!-- Milestone Feed -->
+      <div class="card">
+        <div style="padding:12px 16px;border-bottom:1px solid var(--li-border);">
+          <span style="font-size:15px;font-weight:600;">Network Catch-up</span>
+        </div>
+        <div id="milestoneSection">${renderInviteSkeleton(3)}</div>
+        <div id="milestoneSentinel" style="height:1px;"></div>
+      </div>
+    </div>`;
+}
+
+function renderInvitationManager(el, invites) {
+    const inviteCountEl = document.getElementById('inviteCount');
+    if (inviteCountEl) inviteCountEl.textContent = invites.length > 0 ? `(${invites.length})` : '';
+
+    if (!invites || !invites.length) {
+        el.innerHTML = '<div style="padding:16px; color:var(--li-text-secondary); text-align:center;">No pending invitations</div>';
+        return;
+    }
+    
+    el.innerHTML = invites.map(req => {
+        const u = req.requester || {};
+        const uid = escapeHtml(u.user_id || '');
+        const name = escapeHtml(u.full_name || uid);
+        const ind = escapeHtml(u.industry || '');
+        return `
+        <div class="connection-item invite-card" style="display:flex; padding:12px; border-bottom:1px solid var(--li-border);">
+            ${renderAvatarHtml(u.dp_url, name, 'post-avi')}
+            <div style="margin-left:12px; flex:1; display:flex; flex-direction:column;">
+                <span class="person-name-link" style="font-weight:600;" onclick="viewUserProfile('${uid}')">${name}</span>
+                <span style="font-size:13px; color:var(--li-text-secondary);">${ind}</span>
+                <div style="margin-top:8px; display:flex; gap:8px;">
+                    <button class="btn-primary" onclick="handleAcceptInvite('${req.request_id}', this.closest('.invite-card'))" style="border-radius:20px; padding:4px 16px;">Accept</button>
+                    <button class="btn-secondary" onclick="handleIgnoreInvite('${req.request_id}', this.closest('.invite-card'))" style="border-radius:20px; padding:4px 16px;">Ignore</button>
+                </div>
+            </div>
+        </div>`;
+    }).join('');
+}
+
+function renderDiscoveryCarousel(el, items, append = false) {
+    if (!items || !items.length) {
+        if (!append) el.innerHTML = '<div style="padding:16px; color:var(--li-text-secondary);">No suggestions right now</div>';
+        return;
+    }
+    
+    const html = items.map(s => {
+        const u = s; // based on discovery route
+        const uid = escapeHtml(u.user_id || u.id || '');
+        const name = escapeHtml(u.full_name || uid);
+        const ind = escapeHtml(u.industry || '');
+        const btnState = NetworkState.getConnectionState(uid);
+        const idStr = `sugg-btn-${uid}`;
+        return `
+        <div class="suggestion-card" style="width:140px; flex-shrink:0; padding:12px; border:1px solid var(--li-border); border-radius:8px; text-align:center;">
+            <div style="display:flex; justify-content:center; margin-bottom:8px;">${renderAvatarHtml(u.dp_url, name, 'post-avi')}</div>
+            <div class="person-name-link" style="font-weight:600; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;" onclick="viewUserProfile('${uid}')">${name}</div>
+            <div style="font-size:12px; color:var(--li-text-secondary); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; margin-bottom:12px;">${ind}</div>
+            <button id="${idStr}" class="connect-btn ${btnState === 'pending' ? 'pending' : ''}" onclick="handleConnect('${uid}', this)" style="width:100%; border-radius:20px; padding:4px 0;">${btnState === 'pending' ? 'âœ“ Pending' : '+ Connect'}</button>
+        </div>`;
+    }).join('');
+
+    if (append) el.insertAdjacentHTML('beforeend', html);
+    else el.innerHTML = html;
+}
+
+function renderConnectionRoster(el, connections) {
+    if (!connections || !connections.length) {
+        el.innerHTML = '<div style="padding:16px; text-align:center; color:var(--li-text-secondary);">No connections found</div>';
+        return;
+    }
+    el.innerHTML = connections.map(conn => {
+        const u = conn.peer_user || {};
+        const uid = escapeHtml(u.user_id || '');
+        const name = escapeHtml(u.full_name || uid);
+        const ind = escapeHtml(u.industry || '');
+        return `
+        <div class="connection-card connection-item" style="display:flex; padding:12px; border-bottom:1px solid var(--li-border); align-items:center;">
+            ${renderAvatarHtml(u.dp_url, name, 'post-avi')}
+            <div style="margin-left:12px; flex:1;">
+                <div class="person-name-link" style="font-weight:600;" onclick="viewUserProfile('${uid}')">${name}</div>
+                <div style="font-size:13px; color:var(--li-text-secondary);">${ind}</div>
+            </div>
+            <button class="btn-secondary" onclick="messageUser('${uid}')" style="border-radius:20px; padding:4px 16px;">Message</button>
+        </div>`;
+    }).join('');
+}
+
+function renderMilestoneFeed(el, milestones, append = false) {
+    if (!milestones || !milestones.length) {
+        if (!append) el.innerHTML = '<div style="padding:16px; text-align:center; color:var(--li-text-secondary);">All caught up!</div>';
+        return;
+    }
+    const html = milestones.map(m => {
+        const act = m.actor || {};
+        const title = escapeHtml(m.label || getMilestoneLabel(m));
+        const dt = new Date(m.created_at).toLocaleDateString();
+        return `
+        <div class="milestone-item" style="display:flex; padding:12px 16px; border-bottom:1px solid var(--li-border);">
+            ${renderAvatarHtml(act.dp_url, act.full_name || 'U', 'post-avi')}
+            <div style="margin-left:12px; flex:1;">
+                <div style="font-weight:400; font-size:14px; line-height:1.4;">${title}</div>
+                <div style="font-size:12px; color:var(--li-text-secondary); margin-top:2px;">${dt}</div>
+            </div>
+        </div>`;
+    }).join('');
+
+    if (append) el.insertAdjacentHTML('beforeend', html);
+    else el.innerHTML = html;
+}
+
+function loadJobsTab() {
+  const jobs = document.getElementById('jobsContent');
+  fetch('/api/jobs?limit=10')
+    .then(r => r.json())
+    .then(data => {
+      const jobList = data.jobs || [];
+      if (jobList.length === 0) {
+        jobs.innerHTML = '<div style="text-align: center; color: var(--li-text-secondary);">No jobs available</div>';
+        return;
+      }
+      
+      jobs.innerHTML = jobList.map(job => `
+        <div class="card" style="margin-bottom: 16px;">
+          <div class="card-body">
+            <div style="display: flex; align-items: center; margin-bottom: 12px;">
+              ${renderAvatarHtml(job.company?.logo_url, job.company?.full_name || 'C', 'post-avi')}
+              <div style="margin-left: 8px;">
+                <div style="font-weight: 600;">${job.title}</div>
+                <div style="font-size: 12px; color: var(--li-text-secondary);">${job.company?.full_name || 'Company'} Â· ${job.location || 'Remote'}</div>
+              </div>
+            </div>
+            <div style="margin-bottom: 12px;">${job.summary}</div>
+            <button onclick="applyForJob('${job.job_id}')" class="btn btn-primary" style="float: right;">Apply Now</button>
+          </div>
+        </div>
+      `).join('');
+    })
+    .catch(() => {
+      jobs.innerHTML = '<div style="text-align: center; color: var(--li-text-secondary);">Error loading jobs</div>';
+    });
+}
+
+async function applyForJob(jobId) {
+  try {
+    const token = localStorage.getItem('authToken');
+    const response = await fetch('/api/jobs/apply', {
+      method: 'POST',
+      headers: {
+        'Authorization': `Bearer ${token}`,
+        'Content-Type': 'application/json'
+      },
+      body: JSON.stringify({ job_id: jobId })
+    });
+    
+    if (response.ok) {
+      alert('Application submitted successfully!');
+    } else {
+      const err = await response.json();
+      alert('Application failed: ' + (err.error || 'Unknown error'));
+    }
+  } catch (error) {
+    alert('Network error: ' + error.message);
+  }
+}
+
+function loadMessageThreads() {
+  const threads = document.getElementById('messageThreads');
+  const messages = JSON.parse(localStorage.getItem('messages') || '{}');
+  const threadList = Object.keys(messages).map(userId => {
+    const userMessages = messages[userId];
+    const lastMessage = userMessages[userMessages.length - 1];
+    return {
+      userId,
+      userName: lastMessage?.user_name || 'User',
+      lastMessage: lastMessage?.content || '',
+      timestamp: lastMessage?.timestamp || 0
+    };
+  }).sort((a, b) => b.timestamp - a.timestamp);
+
+  if (threadList.length === 0) {
+    threads.innerHTML = '<div style="padding: 16px; text-align: center; color: var(--li-text-secondary);">No messages yet</div>';
+    return;
+  }
+
+  threads.innerHTML = threadList.map(thread => `
+    <div class="message-thread" onclick="openChat('${thread.userId}')" style="padding: 12px; border-bottom: 1px solid var(--li-border); cursor: pointer;">
+      <div style="font-weight: 600; margin-bottom: 4px;">${thread.userName}</div>
+      <div style="font-size: 12px; color: var(--li-text-secondary);">${thread.lastMessage}</div>
+    </div>
+  `).join('');
+}
+
+function openChat(userId) {
+  // Load chat messages for this user
+  const messages = JSON.parse(localStorage.getItem('messages') || '{}');
+  const userMessages = messages[userId] || [];
+  
+  const chatMessages = document.getElementById('chatMessages');
+  chatMessages.innerHTML = userMessages.map(msg => `
+    <div style="margin-bottom: 12px; ${msg.sender === currentUser.user_id ? 'text-align: right;' : ''}">
+      <div style="display: inline-block; padding: 8px 12px; background: ${msg.sender === currentUser.user_id ? 'var(--li-blue)' : 'var(--li-bg)'}; color: ${msg.sender === currentUser.user_id ? 'white' : 'var(--li-text-primary)'}; border-radius: 16px; max-width: 70%;">
+        ${msg.content}
+      </div>
+    </div>
+  `).join('');
+  
+  // Store current chat user
+  window.currentChatUser = userId;
+}
+
+function sendMessage() {
+  const input = document.getElementById('messageInput');
+  const content = input.value.trim();
+  if (!content || !window.currentChatUser) return;
+
+  const messages = JSON.parse(localStorage.getItem('messages') || '{}');
+  if (!messages[window.currentChatUser]) messages[window.currentChatUser] = [];
+  
+  const newMessage = {
+    sender: currentUser.user_id,
+    user_name: currentUser.full_name,
+    content: content,
+    timestamp: Date.now()
+  };
+  
+  messages[window.currentChatUser].push(newMessage);
+  localStorage.setItem('messages', JSON.stringify(messages));
+  
+  input.value = '';
+  openChat(window.currentChatUser);
+  loadMessageThreads();
+}
+
+function messageUser(userId) {
+  switchTab('messaging');
+  openChat(userId);
+}
+
+function openSocialModal(type) {
+  const modal = document.getElementById('socialModal');
+  const title = document.getElementById('socialModalTitle');
+  const list = document.getElementById('socialModalList');
+  modal.style.display = 'flex';
+  list.innerHTML = '<div style="padding:24px;text-align:center;color:var(--li-text-secondary);">Loading...</div>';
+
+  const endpoints = {
+    followers: '/api/relationships/followers',
+    following: '/api/relationships/following',
+    connections: '/api/relationships/connections'
+  };
+  const titles = { followers: 'Followers', following: 'Following', connections: 'Connections' };
+  title.textContent = titles[type];
+
+  fetch(endpoints[type], { headers: authHeaders() })
+    .then(r => r.json())
+    .then(data => {
+      const items = data.followers || data.following || data.connections || [];
+      if (!items.length) {
+        list.innerHTML = '<div style="padding:20px;text-align:center;color:var(--li-text-secondary);">No ' + titles[type].toLowerCase() + ' yet.</div>';
+        return;
+      }
+      list.innerHTML = items.map(item => {
+        const user = item.follower || item.followee || item.user || item;
+        const uid = escapeHtml(user.user_id || '');
+        const name = escapeHtml(user.full_name || user.user_id || 'User');
+        const industry = escapeHtml(user.industry || 'ConnectSphere member');
+        const otw = user.is_open_to_work
+          ? '<span style="background:#057642;color:white;font-size:9px;font-weight:700;padding:2px 5px;border-radius:3px;margin-left:6px;">#OpenToWork</span>' : '';
+        let actionBtn = '';
+        if (type === 'followers') {
+          actionBtn = `<button onclick="removeFollower('${uid}')" style="padding:5px 12px;border:1.5px solid #d32f2f;border-radius:16px;background:transparent;color:#d32f2f;font-size:12px;font-weight:600;cursor:pointer;font-family:var(--font);">Remove</button>`;
+        } else if (type === 'following') {
+          actionBtn = `<button onclick="unfollowUser('${uid}')" style="padding:5px 12px;border:1.5px solid var(--li-blue);border-radius:16px;background:transparent;color:var(--li-blue);font-size:12px;font-weight:600;cursor:pointer;font-family:var(--font);">Unfollow</button>`;
+        } else {
+          actionBtn = `<button onclick="removeConnection('${uid}')" style="padding:5px 12px;border:1.5px solid rgba(0,0,0,0.4);border-radius:16px;background:transparent;color:var(--li-text-secondary);font-size:12px;font-weight:600;cursor:pointer;font-family:var(--font);">Remove</button>`;
+        }
+        return `<div style="display:flex;align-items:center;justify-content:space-between;padding:10px 16px;border-bottom:1px solid var(--li-border);">
+          <div style="display:flex;align-items:center;gap:10px;cursor:pointer;" onclick="viewUserProfile('${uid}')">
+            ${renderAvatarHtml(user.dp_url, user.full_name || user.user_id, 'person-avi', 'width:40px;height:40px;font-size:14px;flex-shrink:0;')}
+            <div><div style="font-weight:600;font-size:14px;">${name}${otw}</div><div style="font-size:12px;color:var(--li-text-secondary);">${industry}</div></div>
+          </div>
+          ${actionBtn}
+        </div>`;
+      }).join('');
+    })
+    .catch(() => { list.innerHTML = '<div style="padding:20px;text-align:center;color:#d32f2f;">Failed to load.</div>'; });
+}
+
+function closeSocialModal() {
+  document.getElementById('socialModal').style.display = 'none';
+}
+
+async function removeFollower(userId) {
+  const res = await fetch(`/api/relationships/followers/${encodeURIComponent(userId)}`, { method: 'DELETE', headers: authHeaders() });
+  if (res.ok) { initializeSocialStats(); openSocialModal('followers'); }
+  else alert('Could not remove follower.');
+}
+
+async function unfollowUser(userId) {
+  const res = await fetch(`/api/relationships/follow/${encodeURIComponent(userId)}`, { method: 'DELETE', headers: authHeaders() });
+  if (res.ok) { initializeSocialStats(); openSocialModal('following'); }
+  else alert('Could not unfollow.');
+}
+
+async function removeConnection(userId) {
+  const res = await fetch(`/api/relationships/connections/user/${encodeURIComponent(userId)}`, { method: 'DELETE', headers: authHeaders() });
+  if (res.ok) { initializeSocialStats(); openSocialModal('connections'); }
+  else alert('Could not remove connection.');
+}
+
+async function init() {
+  const userStore = localStorage.getItem('user');
+  const authToken = localStorage.getItem('authToken') || localStorage.getItem('token');
+  if (!authToken) { window.location.href = '/login.html'; return; }
+  // Use whatever we have from localStorage to render immediately
+  currentUser = userStore ? JSON.parse(userStore) : {};
+  setupGlobalSearch();
+  updateUI(); // first pass with cached data
+
+  // Fetch fresh profile from backend to get dp_url, industry, is_open_to_work etc.
+  try {
+    const res = await fetch('/api/auth/profile', {
+      headers: { 'Authorization': `Bearer ${authToken}` }
+    });
+    if (res.status === 401) { window.location.href = '/login.html'; return; }
+    if (res.ok) {
+      const data = await res.json();
+      const freshUser = data.user || data;
+      // Merge fresh data into currentUser (keep token fields)
+      currentUser = { ...currentUser, ...freshUser };
+      localStorage.setItem('user', JSON.stringify(currentUser));
+      updateUI(); // second pass with fresh data
+    }
+  } catch (e) {
+    console.warn('Could not refresh profile from backend:', e);
+  }
+
+  initializeSocialStats();
+  loadFeedPosts();
+  loadMyApplications();
+  loadPeople();
+  loadUserCompanies();
+}
+
+function updateUI() {
+  const initial = (currentUser.full_name || currentUser.user_id || 'U').charAt(0).toUpperCase();
+  // Update all avatar elements with the current user's dp_url or initials
+  ['navAvatar', 'postAvi', 'rightProfileAvi'].forEach(id => {
+    const el = document.getElementById(id);
+    if (!el) return;
+    if (currentUser.dp_url) {
+      el.innerHTML = `<img src="${currentUser.dp_url}" alt="DP" style="width:100%;height:100%;object-fit:cover;border-radius:50%;">`;
+      el.style.padding = '0';
+      el.style.overflow = 'hidden';
+    } else {
+      el.innerHTML = '';
+      el.textContent = initial;
+      el.style.padding = '';
+      el.style.overflow = '';
+    }
+  });
+
+  // #OpenToWork badge in navbar
+  if (currentUser.is_open_to_work === true) {
+    const navAvatarEl = document.getElementById('navAvatar');
+    if (navAvatarEl) {
+      const existingBadge = document.getElementById('navOTWBadge');
+      if (!existingBadge) {
+        const badge = document.createElement('span');
+        badge.id = 'navOTWBadge';
+        badge.textContent = '#OTW';
+        badge.style.cssText = 'position:absolute;bottom:-4px;right:-4px;background:#057642;color:white;font-size:8px;font-weight:700;padding:1px 3px;border-radius:4px;white-space:nowrap;';
+        navAvatarEl.parentElement.style.position = 'relative';
+        navAvatarEl.parentElement.appendChild(badge);
+      }
+    }
+  } else {
+    const existingBadge = document.getElementById('navOTWBadge');
+    if (existingBadge) existingBadge.remove();
+  }
+
+  // Right profile card â€” name and headline
+  const displayName = currentUser.full_name || currentUser.user_id || 'User';
+  const displayHeadline = (currentUser.industry || 'Professional') + ' Â· ConnectSphere';
+  const rightProfileName = document.getElementById('rightProfileName');
+  const rightProfileHeadline = document.getElementById('rightProfileHeadline');
+  if (rightProfileName) rightProfileName.textContent = displayName;
+  if (rightProfileHeadline) rightProfileHeadline.textContent = displayHeadline;
+
+  // #OpenToWork badge on right profile card
+  const otwBadge = document.getElementById('rightOTWBadge');
+  if (otwBadge) otwBadge.style.display = currentUser.is_open_to_work ? 'inline-block' : 'none';
+}
+
+function initializeSocialStats() {
+  const followersEl = document.getElementById('followersCount');
+  const followingEl = document.getElementById('followingCount');
+  const connectionsEl = document.getElementById('connectionsCount');
+
+  Promise.all([
+    fetch('/api/relationships/followers', { headers: authHeaders() }).then(r => r.ok ? r.json() : {}),
+    fetch('/api/relationships/following', { headers: authHeaders() }).then(r => r.ok ? r.json() : {}),
+    fetch('/api/relationships/connections', { headers: authHeaders() }).then(r => r.ok ? r.json() : {})
+  ]).then(([followers, following, connections]) => {
+    // API may return count directly, or an array of items â€” handle both
+    const getCount = (d, keys) => {
+      for (const k of keys) if (typeof d[k] === 'number') return d[k];
+      for (const k of keys) if (Array.isArray(d[k])) return d[k].length;
+      return 0;
+    };
+    if (followersEl) followersEl.textContent = getCount(followers, ['count', 'total', 'followers']);
+    if (followingEl) followingEl.textContent = getCount(following, ['count', 'total', 'following']);
+    if (connectionsEl) connectionsEl.textContent = getCount(connections, ['count', 'total', 'connections']);
+  }).catch(() => {
+    if (followersEl) followersEl.textContent = '0';
+    if (followingEl) followingEl.textContent = '0';
+    if (connectionsEl) connectionsEl.textContent = '0';
+  });
+}
+
+function goToProfileEdit() {
+  window.location.href = '/edit-profile';
+}
+
+function setupGlobalSearch() {
+  const input = document.getElementById('globalSearchInput');
+  const results = document.getElementById('globalSearchResults');
+  if (!input || !results) return;
+
+  input.addEventListener('input', () => {
+    clearTimeout(searchDebounce);
+    searchDebounce = setTimeout(() => runGlobalSearch(input.value), 400);
+  });
+
+  input.addEventListener('focus', () => {
+    if (input.value.trim()) runGlobalSearch(input.value);
+  });
+
+  document.addEventListener('click', (event) => {
+    if (!event.target.closest('.nav-search')) {
+      results.classList.remove('open');
+    }
+  });
+}
+
+async function runGlobalSearch(query) {
+  const results = document.getElementById('globalSearchResults');
+  const trimmed = query.trim();
+  if (!trimmed) {
+    results.classList.remove('open');
+    results.innerHTML = '';
+    return;
+  }
+
+  try {
+    // Search both posts and people in parallel
+    const [postsRes, usersRes] = await Promise.all([
+      fetch(`/api/posts/search?q=${encodeURIComponent(trimmed)}&limit=5`, {
+        headers: authHeaders()
+      }),
+      fetch(`/api/relationships/users/search?q=${encodeURIComponent(trimmed)}&limit=5`, {
+        headers: authHeaders()
+      })
+    ]);
+
+    const postsData = await postsRes.json();
+    const usersData = await usersRes.json();
+    const posts = postsData.posts || [];
+    const users = usersData.users || [];
+
+    if (!posts.length && !users.length) {
+      results.innerHTML = '<div class="state-msg">No posts or people found.</div>';
+      results.classList.add('open');
+      return;
+    }
+
+    let html = '';
+
+    // Render posts
+    if (posts.length > 0) {
+      html += posts.map(post => `
+        <div class="search-result-row" style="flex-direction: column; cursor: pointer; padding: 12px;" onclick="document.getElementById('globalSearchInput').value = ''; document.getElementById('globalSearchResults').classList.remove('open'); location.hash = '#post-${post.post_id}'">
+          <div style="display: flex; gap: 10px; width: 100%; align-items: flex-start;">
+            ${renderAvatarHtml(post.author?.dp_url, post.author?.full_name, 'person-avi', 'width: 32px; height: 32px; font-size: 12px; flex-shrink: 0;')}
+            <div style="flex: 1; min-width: 0;">
+              <div style="font-weight: 600; font-size: 13px; color: var(--li-text-primary);">${escapeHtml(post.author?.full_name || 'User')}</div>
+              <div style="font-size: 12px; color: var(--li-text-secondary); margin-top: 2px; line-height: 1.4; overflow: hidden; text-overflow: ellipsis; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical;">${escapeHtml(post.content.substring(0, 120))}</div>
+              <div style="font-size: 11px; color: var(--li-text-tertiary); margin-top: 4px;">${new Date(post.created_at).toLocaleDateString()} ${getVisibilityBadge(post.visibility)}</div>
+            </div>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    // Render people
+    if (users.length > 0) {
+      if (posts.length > 0) {
+        html += '<div style="border-top: 1px solid var(--li-border); padding: 8px 0;"></div>';
+      }
+      html += users.map(user => {
+        const relationship = user.relationship || {};
+        const action = relationship.is_connected
+          ? '<span class="search-result-meta">Connected</span>'
+          : relationship.pending_direction === 'outgoing'
+            ? '<span class="search-result-meta">Request sent</span>'
+            : relationship.pending_direction === 'incoming'
+              ? '<span class="search-result-meta">Request received</span>'
+              : `<button class="connect-btn" onclick="event.stopPropagation(); connectUser('${escapeHtml(user.user_id)}')">Connect</button>`;
+
+        return `
+          <div class="search-result-row" onclick="viewUserProfile('${escapeHtml(user.user_id)}')">
+            ${renderAvatarHtml(user.dp_url, user.full_name || user.user_id, 'person-avi', 'width: 36px; height: 36px; font-size: 14px;')}
+            <div style="flex: 1; min-width: 0;">
+              <div class="search-result-name">${escapeHtml(user.full_name || user.user_id)}</div>
+              <div class="search-result-meta">${escapeHtml(user.industry || user.location || user.user_id)}</div>
+            </div>
+            ${action}
+          </div>
+        `;
+      }).join('');
+    }
+
+    results.innerHTML = html;
+    results.classList.add('open');
+  } catch (err) {
+    console.error('Search error:', err);
+    results.innerHTML = '<div class="state-msg">Search failed.</div>';
+    results.classList.add('open');
+  }
+}
+
+// loadProfile is no longer needed â€” fresh data is fetched in init() via /api/auth/profile.
+// Kept as a no-op to avoid reference errors from any lingering call sites.
+function loadProfile() {}
+
+// The inline profile edit form was removed from the home page in the layout refactor.
+// Profile editing is now handled via /edit-profile.html.
+// This block is intentionally left empty to avoid runtime errors.
+
+function loadJobs() {
+  const c = document.getElementById('jobsContainer');
+  fetch('/api/jobs?limit=10')
+    .then(r => r.json())
+    .then(data => {
+      const jobs = data.jobs || [];
+      if (!jobs.length) { c.innerHTML = '<div class="state-msg">No jobs available right now.</div>'; return; }
+      c.innerHTML = jobs.map(job => {
+        const match = (currentUser.industry && job.industry === currentUser.industry) ? 80 : 0;
+        const skills = (job.required_skills || []).slice(0, 3).map(s => `<span class="skill-tag">${s}</span>`).join('');
+        const co = job.company?.full_name || 'Company';
+        const coInit = co.charAt(0).toUpperCase();
+        return `
+        <div class="job-card" onclick="openJobDetails(${job.job_id})">
+          <div class="job-card-top">
+            ${renderAvatarHtml(job.company?.logo_url, co, 'job-company-logo')}
+            <div class="job-info">
+              <div class="job-title-text">${job.title}</div>
+              <div class="job-company-name">${co}</div>
+              <div class="job-meta-row">${job.location || 'Remote'} Â· ${job.industry || 'General'}</div>
+              ${match ? `<div class="match-pill">${match}% match</div>` : ''}
+            </div>
+          </div>
+          ${skills ? `<div class="job-skills-row">${skills}</div>` : ''}
+          <div class="job-card-actions">
+            <button class="btn-primary" onclick="event.stopPropagation(); applyJob(${job.job_id})">Apply</button>
+            <button class="btn-secondary" onclick="event.stopPropagation(); saveJob(${job.job_id})">Save</button>
+          </div>
+        </div>`;
+      }).join('');
+    })
+    .catch(() => { c.innerHTML = '<div class="state-msg">Failed to load jobs.</div>'; });
+}
+
+async function loadMyApplications() {
+  const c = document.getElementById('myApplicationsContainer');
+  if (!c) return; // element removed in new layout
+  try {
+    const response = await fetch('/api/jobs/my-applications', {
+      headers: authHeaders()
+    });
+    if (!response.ok) throw new Error('Failed to load');
+    const data = await response.json();
+    const applications = data.data || data.applications || [];
+    updateApplicationStats(applications);
+
+    if (!applications.length) {
+      c.innerHTML = '<div class="state-msg">You haven\'t applied to any jobs yet. Start applying now! ðŸš€</div>';
+      return;
+    }
+
+    c.innerHTML = applications.slice(0, 5).map(app => {
+      const statusColor = app.status === 'Selected' ? '#31a24c' : app.status === 'Rejected' ? '#d32f2f' : '#0a66c2';
+      const statusBg = app.status === 'Selected' ? '#d4edda' : app.status === 'Rejected' ? '#f8d7da' : '#e7f3ff';
+      return `
+        <div style="background: white; padding: 12px; border-radius: 6px; border-left: 4px solid ${statusColor}; cursor: pointer; transition: all 0.2s;" onclick="openJobDetails('${app.job?.job_id || app.job_id}')">
+          <div style="display: flex; justify-content: space-between; align-items: start;">
+            <div style="flex: 1;">
+              <div style="font-weight: 600; color: var(--li-text-primary); margin-bottom: 4px;">${app.job?.title || 'Job'}</div>
+              <div style="font-size: 13px; color: var(--li-text-tertiary); margin-bottom: 6px;">${app.job?.company?.full_name || 'Unknown Company'}</div>
+              <div style="font-size: 12px; color: var(--li-text-secondary);">Applied: ${app.applied_at ? new Date(app.applied_at).toLocaleDateString() : 'Recently'}</div>
+            </div>
+            <span style="background: ${statusBg}; color: ${statusColor}; padding: 4px 10px; border-radius: 12px; font-size: 12px; font-weight: 600; white-space: nowrap;">${app.status}</span>
+          </div>
+        </div>
+      `;
+    }).join('');
+  } catch (error) {
+    if (c) c.innerHTML = '<div class="state-msg" style="color: #d32f2f;">Failed to load applications</div>';
+  }
+}
+
+function updateApplicationStats(applications) {
+  const stats = {
+    total: applications.length,
+    selected: applications.filter(a => a.status === 'Selected').length,
+    rejected: applications.filter(a => a.status === 'Rejected').length
+  };
+  // Safely set stat elements (may not exist in all layouts)
+  const setEl = (id, val) => { const e = document.getElementById(id); if (e) e.textContent = val; };
+  setEl('statsApplications', stats.total);
+  setEl('statsSelected', stats.selected);
+  setEl('statsRejected', stats.rejected);
+
+  fetch('/corporate/api/companies/my-companies', { headers: authHeaders() })
+    .then(r => r.ok ? r.json() : {})
+    .then(data => setEl('statsCompanies', (data.companies || []).length))
+    .catch(() => {});
+}
+
+function loadPeople() {
+  const c = document.getElementById('recommendationsContainer');
+  if (!c) return;
+  c.innerHTML = '<div style="padding:16px;text-align:center;color:var(--li-text-secondary);font-size:13px;">Loading...</div>';
+
+  fetch('/api/relationships/users/search?limit=8', { headers: authHeaders() })
+    .then(r => r.json())
+    .then(data => {
+      const allUsers = (data.users || []);
+      // Show only users the current user is NOT already following
+      const users = allUsers.filter(u =>
+        u.user_id !== currentUser.user_id &&
+        !(u.relationship && u.relationship.is_following)
+      ).slice(0, 6);
+
+      if (!users.length) {
+        c.innerHTML = '<div style="padding:16px;text-align:center;color:var(--li-text-secondary);font-size:13px;">No new suggestions right now.</div>';
+        return;
+      }
+
+      c.innerHTML = users.map(u => {
+        const uid = escapeHtml(u.user_id || '');
+        const name = escapeHtml(u.full_name || u.user_id || 'User');
+        const industry = escapeHtml(u.industry || 'ConnectSphere member');
+        const otwBadge = u.is_open_to_work
+          ? '<span style="display:inline-block;background:#057642;color:white;font-size:9px;font-weight:700;padding:2px 5px;border-radius:3px;margin-left:4px;vertical-align:middle;">#OpenToWork</span>'
+          : '';
+
+        // Mutual connection text â€” backend currently returns summary; mutuals not yet in API response.
+        // Placeholder: show first 40 chars of summary as a stand-in until mutuals endpoint is available.
+        const mutualText = u.mutual_connection_name
+          ? `<div style="font-size:11px;color:var(--li-text-tertiary);margin-top:2px;">Followed by ${escapeHtml(u.mutual_connection_name)}</div>`
+          : (u.summary
+            ? `<div style="font-size:11px;color:var(--li-text-tertiary);margin-top:2px;">${escapeHtml(u.summary.slice(0,40))}${u.summary.length > 40 ? 'â€¦' : ''}</div>`
+            : '');
+
+        let followBtn = '';
+        if (u.relationship && u.relationship.pending_direction === 'outgoing') {
+          followBtn = '<button disabled style="margin-top:6px;padding:5px 14px;border:1.5px solid var(--li-border);border-radius:16px;background:transparent;color:var(--li-text-secondary);font-size:12px;font-weight:600;font-family:var(--font);cursor:default;">Requested</button>';
+        } else {
+          followBtn = `<button id="followBtn-${uid}" onclick="followUserFromRec('${uid}')" style="margin-top:6px;padding:5px 14px;border:1.5px solid var(--li-blue);border-radius:16px;background:transparent;color:var(--li-blue);font-size:12px;font-weight:600;font-family:var(--font);cursor:pointer;transition:background 0.15s;" onmouseover="this.style.background='var(--li-blue-light)'" onmouseout="this.style.background='transparent'">Follow</button>`;
+        }
+
+        return `<div style="display:flex;align-items:flex-start;gap:10px;padding:10px 14px;border-bottom:1px solid var(--li-border);">
+          <div style="position:relative;flex-shrink:0;cursor:pointer;" onclick="viewUserProfile('${uid}')">
+            ${renderAvatarHtml(u.dp_url, u.full_name || u.user_id, 'person-avi', 'width:44px;height:44px;font-size:16px;')}
+          </div>
+          <div style="flex:1;min-width:0;">
+            <div style="font-size:13px;font-weight:600;color:var(--li-text-primary);cursor:pointer;line-height:1.3;" onclick="viewUserProfile('${uid}')">${name}${otwBadge}</div>
+            <div style="font-size:12px;color:var(--li-text-secondary);margin-top:1px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${industry}</div>
+            ${mutualText}
+            ${followBtn}
+          </div>
+        </div>`;
+      }).join('');
+    })
+    .catch(() => {
+      c.innerHTML = '<div style="padding:16px;text-align:center;color:#d32f2f;font-size:13px;">Failed to load suggestions.</div>';
+    });
+}
+
+async function followUserFromRec(userId) {
+  const btn = document.getElementById('followBtn-' + userId);
+  if (btn) { btn.disabled = true; btn.textContent = 'Following...'; }
+  try {
+    const res = await fetch(`/api/relationships/follow/${encodeURIComponent(userId)}`, {
+      method: 'POST',
+      headers: authHeaders({ 'Content-Type': 'application/json' })
+    });
+    const data = await res.json().catch(() => ({}));
+    if (res.ok) {
+      if (btn) { btn.textContent = 'Following'; btn.style.borderColor = 'var(--li-border)'; btn.style.color = 'var(--li-text-secondary)'; }
+      initializeSocialStats();
+    } else {
+      if (btn) { btn.disabled = false; btn.textContent = 'Follow'; }
+      alert(data.error || 'Could not follow user.');
+    }
+  } catch {
+    if (btn) { btn.disabled = false; btn.textContent = 'Follow'; }
+    alert('Network error.');
+  }
+}
+
+function loadUserCompanies() {
+  const c = document.getElementById('companiesContainer');
+  fetch('/corporate/api/companies/my-companies', {
+    headers: { 'Authorization': `Bearer ${localStorage.getItem('authToken')}` }
+  })
+    .then(r => r.json())
+    .then(data => {
+      const companies = (data.companies || []);
+      if (!companies.length) { c.innerHTML = '<div class="state-msg">No companies yet. Create your first company to get started!</div>'; return; }
+      c.innerHTML = companies.map(co => {
+        const init = (co.full_name || co.handle || 'C').charAt(0).toUpperCase();
+        return `
+        <div class="company-card">
+          ${renderAvatarHtml(co.logo_url, co.full_name || co.handle, 'company-logo-box')}
+          <div>
+            <div class="company-name-text">${co.full_name}</div>
+            <div class="company-industry-text">${co.industry || 'Industry N/A'}</div>
+          </div>
+          <div class="company-desc">${co.summary || 'No description available.'}</div>
+          <div class="company-btns">
+            <button class="company-btn-primary" onclick="goToDashboard('${co.handle}')">Dashboard</button>
+            <button class="company-btn-secondary" onclick="viewJobs('${co.handle}')">View Jobs</button>
+          </div>
+        </div>`;
+      }).join('');
+    })
+    .catch(() => { c.innerHTML = '<div class="state-msg">Failed to load companies.</div>'; });
+}
+
+let currentModalJobId = null;
+
+function openModal(job) {
+  currentModalJobId = job.job_id;
+  document.getElementById('modalTitle').textContent = job.title;
+  document.getElementById('modalCompany').textContent = job.company?.full_name || 'Company';
+  document.getElementById('modalLocation').textContent = job.location || 'Remote';
+  document.getElementById('modalIndustry').textContent = job.industry || 'N/A';
+  document.getElementById('modalSalary').textContent = job.salary || 'Competitive';
+  document.getElementById('modalPosted').textContent = job.opened_at ? new Date(job.opened_at).toLocaleDateString() : 'Recently';
+  document.getElementById('modalDesc').textContent = job.summary || 'No description provided.';
+  
+  // Load skills for this job
+  loadJobSkills(job.job_id);
+  
+  document.getElementById('modalApplyBtn').onclick = () => { applyJob(job.job_id); };
+  document.getElementById('jobModal').classList.add('open');
+}
+
+async function loadJobSkills(jobId) {
+  try {
+    // Try to fetch skills from job_skills table
+    const response = await fetch(`/api/jobs/${jobId}/skills`);
+    if (response.ok) {
+      const data = await response.json();
+      const skills = data.data || data.skills || [];
+      const skillsContainer = document.getElementById('modalSkills');
+      if (skills.length > 0) {
+        skillsContainer.innerHTML = skills.map(s => 
+          `<span class="skill-badge" style="background: #e7f3ff; color: var(--li-blue); padding: 8px 12px; border-radius: 20px; font-size: 13px;">${s.name || s.skill_name}</span>`
+        ).join('');
+      } else {
+        skillsContainer.innerHTML = '<span style="color: var(--li-text-tertiary); font-size: 13px;">No specific skills listed</span>';
+      }
+    } else {
+      document.getElementById('modalSkills').innerHTML = '<span style="color: var(--li-text-tertiary); font-size: 13px;">Click to load skills</span>';
+    }
+  } catch (error) {
+    console.log('Could not load skills');
+    document.getElementById('modalSkills').innerHTML = '<span style="color: var(--li-text-tertiary); font-size: 13px;">Skills not available</span>';
+  }
+}
+
+function closeModal() { document.getElementById('jobModal').classList.remove('open'); }
+
+function applyJob(jobId) {
+  // Redirect to job details page for full application experience
+  window.location.href = `/job-details.html?job_id=${jobId}`;
+}
+
+function openJobDetails(jobId) {
+  // Open full job details page
+  window.location.href = `/job-details.html?job_id=${jobId}`;
+}
+
+function saveJob(id) { 
+  alert(`âœ… Job saved! You can view saved jobs in your profile.`); 
+}
+async function connectUser(id) {
+  try {
+    const res = await fetch(`/api/relationships/connections/request/${encodeURIComponent(id)}`, {
+      method: 'POST',
+      headers: authHeaders({ 'Content-Type': 'application/json' })
+    });
+    const data = await res.json().catch(() => ({}));
+    if (!res.ok) {
+      alert(data.error || 'Could not send connection request');
+      return;
+    }
+    alert(data.message || 'Connection request sent');
+    loadPeople();
+    if (currentTab === 'network') loadNetwork();
+    const input = document.getElementById('globalSearchInput');
+    if (input && input.value.trim()) runGlobalSearch(input.value);
+  } catch {
+    alert('Network error while sending connection request');
+  }
+}
+function viewJobs(id) { alert(`Showing jobs for company: ${id}`); }
+function goToDashboard(handle) { window.location.href = `/corporate/company-dashboard?handle=${handle}`; }
+function followCo(id) { alert(`Now following company!`); }
+function logout() { localStorage.removeItem('authToken'); localStorage.removeItem('user'); window.location.href = '/login.html'; }
+
+function openCreateCompanyModal() {
+  document.getElementById('createCompanyModal').classList.add('open');
+  document.getElementById('companyMsg').innerHTML = '';
+}
+
+function closeCreateCompanyModal() {
+  document.getElementById('createCompanyModal').classList.remove('open');
+}
+
+document.getElementById('createCompanyForm').addEventListener('submit', async e => {
+  e.preventDefault();
+  const msgEl = document.getElementById('companyMsg');
+  const nameVal = document.getElementById('companyName').value.trim();
+  const handleVal = document.getElementById('companyHandle').value.trim().toLowerCase();
+  const industryVal = document.getElementById('companyIndustry').value;
+  const sizeVal = document.getElementById('companySize').value;
+  const websiteVal = document.getElementById('companyWebsite').value.trim();
+  const summaryVal = document.getElementById('companySummary').value.trim();
+  
+  if (!nameVal) {
+    msgEl.innerHTML = '<div class="form-msg error">Company name is required.</div>';
+    return;
+  }
+  
+  if (!handleVal) {
+    msgEl.innerHTML = '<div class="form-msg error">Company handle is required.</div>';
+    return;
+  }
+  
+  if (!/^[a-z0-9-]+$/.test(handleVal)) {
+    msgEl.innerHTML = '<div class="form-msg error">Handle can only contain lowercase letters, numbers, and hyphens.</div>';
+    return;
+  }
+  
+  if (handleVal.length < 3 || handleVal.length > 30) {
+    msgEl.innerHTML = '<div class="form-msg error">Company handle must be 3-30 characters.</div>';
+    return;
+  }
+  
+  try {
+    const companyData = {
+      full_name: nameVal,
+      handle: handleVal,
+      industry: industryVal,
+      size: sizeVal,
+      website_url: websiteVal,
+      summary: summaryVal
+    };
+    
+    const res = await fetch('/corporate/api/companies', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', 'Authorization': `Bearer ${localStorage.getItem('authToken')}` },
+      body: JSON.stringify(companyData)
+    });
+    
+    const data = await res.json();
+    
+    if (res.ok) {
+      msgEl.innerHTML = '<div class="form-msg success">âœ“ Company created successfully! You are now the admin.</div>';
+      document.getElementById('createCompanyForm').reset();
+      setTimeout(() => {
+        closeCreateCompanyModal();
+        loadUserCompanies();
+      }, 2000);
+    } else {
+      msgEl.innerHTML = `<div class="form-msg error">${data.error || 'Failed to create company.'}</div>`;
+    }
+  } catch (err) {
+    console.error('Company creation error:', err);
+    msgEl.innerHTML = '<div class="form-msg error">Network error. Please try again.</div>';
+  }
+});
+
+init();
+</script>
+
+<!-- SOCIAL MODAL -->
+<div id="socialModal" style="display:none; position:fixed; inset:0; background:rgba(0,0,0,0.55); z-index:600; align-items:center; justify-content:center;">
+  <div style="background:white; border-radius:8px; width:480px; max-width:95vw; max-height:80vh; overflow-y:auto; box-shadow:0 8px 32px rgba(0,0,0,0.2);">
+    <div style="padding:16px 20px; border-bottom:1px solid var(--li-border); display:flex; justify-content:space-between; align-items:center;">
+      <span id="socialModalTitle" style="font-size:17px; font-weight:600;"></span>
+      <button onclick="closeSocialModal()" style="background:none;border:none;font-size:22px;cursor:pointer;color:var(--li-text-secondary);">Ã—</button>
+    </div>
+    <div id="socialModalList" style="padding:8px 0;"></div>
+  </div>
+</div>
+
+</body>
+</html>
+
+<!-- CONNECTION MODAL -->
+<div class="modal-backdrop" id="connectionModal" style="display:none; position: fixed; top: 0; left: 0; right: 0; bottom: 0; background: rgba(0,0,0,0.5); z-index: 1000; align-items: center; justify-content: center;">
+  <div class="modal-box" style="max-width: 400px; width: 100%; border-radius: 8px; background: white;">
+    <div class="modal-header" style="display: flex; justify-content: space-between; padding: 16px; border-bottom: 1px solid var(--li-border);">
+      <div class="modal-title" style="font-size: 16px; font-weight: 600;">New Connection Request</div>
+      <button onclick="closeConnectionModal()" style="border: none; background: none; font-size: 20px; cursor: pointer;">&times;</button>
+    </div>
+    <div class="modal-body text-center" style="display: flex; flex-direction: column; align-items: center; gap: 10px; padding: 20px;">
+      <div id="connectionModalAvatar" style="width: 60px; height: 60px; border-radius: 50%; background: var(--li-blue); color: white; display: flex; align-items: center; justify-content: center; font-size: 24px; object-fit: cover; overflow: hidden; margin: 0 auto;">U</div>
+      <div style="text-align:center;">
+        <h3 id="connectionModalName" style="font-size: 18px; margin-bottom: 4px;">User</h3>
+        <p id="connectionModalHeadline" style="color: var(--li-text-secondary); font-size: 14px;">Headline</p>
+      </div>
+      <div style="display: flex; gap: 10px; width: 100%; justify-content: center; margin-top: 10px;">
+        <button class="btn btn-secondary" onclick="rejectConnectionModal()" style="background: white; border: 1px solid var(--li-border); color: black;">Ignore</button>
+        <button class="btn btn-secondary" onclick="acceptAndFollowBackModal()" style="border: 1px solid var(--li-blue); color: var(--li-blue); background: white;">Accept & Follow Back</button>
+        <button class="btn btn-primary" onclick="acceptConnectionModal()">Accept</button>
+      </div>
+    </div>
+  </div>
+</div>
+<script>
+let activeConnectionRequestId = null;
+let activeRequesterId = null;
+
+function showConnectionModal(requestId, requesterId, requesterName, requesterAvatar, requesterHeadline) {
+  activeConnectionRequestId = requestId;
+  activeRequesterId = requesterId;
+
+  document.getElementById('connectionModalName').innerText = requesterName || requesterId || 'User';
+  document.getElementById('connectionModalHeadline').innerText = requesterHeadline || 'ConnectSphere member';
+
+  const avatarEl = document.getElementById('connectionModalAvatar');
+  if (requesterAvatar) {
+    avatarEl.innerHTML = '<img src="' + requesterAvatar + '" style="width:100%;height:100%;object-fit:cover;" />';
+    avatarEl.style.background = 'transparent';
+  } else {
+    avatarEl.innerHTML = (requesterName && requesterName !== 'null') ? requesterName.charAt(0).toUpperCase() : (requesterId || 'U').charAt(0).toUpperCase();
+    avatarEl.style.background = 'var(--li-blue)';
+  }
+
+  const modal = document.getElementById('connectionModal');
+  modal.style.display = 'flex';
+}
+
+function closeConnectionModal() {
+  document.getElementById('connectionModal').style.display = 'none';
+  activeConnectionRequestId = null;
+  activeRequesterId = null;
+}
+
+async function acceptConnectionModal() {
+  if (!activeConnectionRequestId) return;
+  await acceptRequest(activeConnectionRequestId);
+  closeConnectionModal();
+}
+
+async function rejectConnectionModal() {
+  if (!activeConnectionRequestId) return;
+  await rejectRequest(activeConnectionRequestId);
+  closeConnectionModal();
+}
+
+async function acceptAndFollowBackModal() {
+  if (!activeConnectionRequestId || !activeRequesterId) return;
+
+  // 1. Accept Connection
+  await fetch('/api/relationships/connections/' + encodeURIComponent(activeConnectionRequestId) + '/accept', {
+    method: 'POST',
+    headers: authHeaders()
+  });
+
+  // 2. Follow back
+  await fetch('/api/relationships/follow/' + encodeURIComponent(activeRequesterId), {
+    method: 'POST',
+    headers: authHeaders()
+  });
+
+  alert('Connection accepted and followed back!');
+  loadNetwork(); // Refresh UI
+  closeConnectionModal();
+}
+</script>

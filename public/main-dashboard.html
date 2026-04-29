@@ -1,0 +1,532 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard - ConnectSphere</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        header {
+            background: white;
+            padding: 20px;
+            border-radius: 10px;
+            margin-bottom: 40px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        header h1 {
+            color: #333;
+            font-size: 28px;
+        }
+
+        .user-menu {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .avatar {
+            width: 45px;
+            height: 45px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            font-size: 18px;
+        }
+
+        .btn {
+            padding: 10px 20px;
+            border: none;
+            border-radius: 5px;
+            font-weight: 600;
+            cursor: pointer;
+            font-size: 14px;
+            transition: all 0.3s;
+        }
+
+        .btn-secondary {
+            background: #f0f0f0;
+            color: #333;
+        }
+
+        .btn-secondary:hover {
+            background: #e0e0e0;
+        }
+
+        .greeting {
+            background: white;
+            padding: 30px;
+            border-radius: 10px;
+            margin-bottom: 40px;
+            box-shadow: 0 2px 15px rgba(0,0,0,0.1);
+        }
+
+        .greeting h2 {
+            color: #333;
+            font-size: 24px;
+            margin-bottom: 10px;
+        }
+
+        .greeting p {
+            color: #666;
+            margin-bottom: 20px;
+        }
+
+        .quick-stats {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 15px;
+            margin-top: 20px;
+        }
+
+        .stat {
+            background: #f8f9fa;
+            padding: 15px;
+            border-radius: 5px;
+            border-left: 4px solid #667eea;
+        }
+
+        .stat-label {
+            color: #666;
+            font-size: 13px;
+            margin-bottom: 5px;
+        }
+
+        .stat-value {
+            font-size: 24px;
+            font-weight: bold;
+            color: #667eea;
+        }
+
+        .dashboard-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 25px;
+            margin-bottom: 40px;
+        }
+
+        .card {
+            background: white;
+            border-radius: 10px;
+            padding: 30px;
+            box-shadow: 0 2px 15px rgba(0,0,0,0.1);
+            transition: all 0.3s;
+            cursor: pointer;
+        }
+
+        .card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 25px rgba(0,0,0,0.15);
+        }
+
+        .card-icon {
+            font-size: 50px;
+            margin-bottom: 15px;
+        }
+
+        .card-title {
+            font-size: 20px;
+            font-weight: 600;
+            color: #333;
+            margin-bottom: 10px;
+        }
+
+        .card-description {
+            color: #666;
+            font-size: 14px;
+            line-height: 1.5;
+            margin-bottom: 20px;
+        }
+
+        .card-action {
+            display: inline-block;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 10px 20px;
+            border-radius: 5px;
+            font-weight: 600;
+            text-decoration: none;
+            transition: all 0.3s;
+        }
+
+        .card-action:hover {
+            transform: translateX(5px);
+        }
+
+        .card-featured {
+            grid-column: 1 / -1;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+        }
+
+        .card-featured .card-title,
+        .card-featured .card-description {
+            color: white;
+        }
+
+        .card-featured .card-action {
+            background: white;
+            color: #667eea;
+        }
+
+        .section-title {
+            font-size: 22px;
+            font-weight: 600;
+            color: white;
+            margin-bottom: 20px;
+            text-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        }
+
+        .help-section {
+            background: white;
+            padding: 30px;
+            border-radius: 10px;
+            box-shadow: 0 2px 15px rgba(0,0,0,0.1);
+        }
+
+        .help-section h3 {
+            color: #333;
+            margin-bottom: 20px;
+        }
+
+        .faq-item {
+            border-bottom: 1px solid #e0e0e0;
+            padding: 15px 0;
+        }
+
+        .faq-question {
+            font-weight: 600;
+            color: #333;
+            cursor: pointer;
+            margin-bottom: 10px;
+        }
+
+        .faq-answer {
+            color: #666;
+            font-size: 13px;
+            display: none;
+        }
+
+        .faq-answer.show {
+            display: block;
+        }
+
+        @media (max-width: 1024px) {
+            .dashboard-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+
+            .quick-stats {
+                grid-template-columns: repeat(2, 1fr);
+            }
+
+            .card-featured {
+                grid-column: 1 / -1;
+            }
+        }
+
+        @media (max-width: 768px) {
+            .dashboard-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .quick-stats {
+                grid-template-columns: 1fr;
+            }
+
+            header {
+                flex-direction: column;
+                gap: 15px;
+            }
+        }
+
+        .navigation-hint {
+            background: #f8f9fa;
+            padding: 15px;
+            border-radius: 5px;
+            margin-bottom: 20px;
+            border-left: 4px solid #667eea;
+        }
+
+        .navigation-hint p {
+            color: #666;
+            font-size: 13px;
+            margin-bottom: 8px;
+        }
+
+        .navigation-hint strong {
+            color: #333;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>🌟 ConnectSphere</h1>
+            <div class="user-menu">
+                <div class="avatar" id="avatar">U</div>
+                <div>
+                    <div style="font-weight: 600; color: #333;">Welcome!</div>
+                    <div style="font-size: 13px; color: #666;" id="userName">User</div>
+                </div>
+                <button class="btn btn-secondary" onclick="logout()">Logout</button>
+            </div>
+        </header>
+
+        <div class="greeting">
+            <h2>Welcome back, <span id="greetingName">User</span>! 👋</h2>
+            <p>Your one-stop platform for finding and managing job opportunities.</p>
+            
+            <div class="quick-stats">
+                <div class="stat">
+                    <div class="stat-label">Applications Sent</div>
+                    <div class="stat-value" id="statApplications">0</div>
+                </div>
+                <div class="stat">
+                    <div class="stat-label">Profile Completion</div>
+                    <div class="stat-value" id="statCompletion">0%</div>
+                </div>
+                <div class="stat">
+                    <div class="stat-label">My Companies</div>
+                    <div class="stat-value" id="statCompanies">0</div>
+                </div>
+                <div class="stat">
+                    <div class="stat-label">Job Postings</div>
+                    <div class="stat-value" id="statJobs">0</div>
+                </div>
+            </div>
+        </div>
+
+        <h2 class="section-title">📊 Main Features</h2>
+
+        <div class="dashboard-grid">
+            <!-- Profile Card -->
+            <div class="card" onclick="navigateTo('user-profile-dashboard.html')">
+                <div class="card-icon">👤</div>
+                <div class="card-title">My Profile</div>
+                <div class="card-description">
+                    Complete and manage your professional profile, update your skills, and set your availability.
+                </div>
+                <a href="user-profile-dashboard.html" class="card-action">Go to Profile →</a>
+            </div>
+
+            <!-- Company Management Card -->
+            <div class="card" onclick="navigateTo('corporate/company-dashboard')">
+                <div class="card-icon">🏢</div>
+                <div class="card-title">My Companies</div>
+                <div class="card-description">
+                    Create and manage companies, add admins, and oversee all company operations from one place.
+                </div>
+                <a href="/corporate/company-dashboard" class="card-action">Manage Companies →</a>
+            </div>
+
+            <!-- Job Management Card -->
+            <div class="card" onclick="navigateTo('corporate/job-management')">
+                <div class="card-icon">💼</div>
+                <div class="card-title">Post Jobs</div>
+                <div class="card-description">
+                    Create and manage job openings, track applications, and communicate with candidates.
+                </div>
+                <a href="/corporate/job-management" class="card-action">Manage Jobs →</a>
+            </div>
+
+            <!-- Job Discovery Card -->
+            <div class="card" onclick="navigateTo('job-discovery-dashboard.html')">
+                <div class="card-icon">🎯</div>
+                <div class="card-title">Discover Jobs</div>
+                <div class="card-description">
+                    Find job opportunities matching your skills, location, and preferences. Apply with one click.
+                </div>
+                <a href="job-discovery-dashboard.html" class="card-action">Browse Jobs →</a>
+            </div>
+
+            <!-- Application Tracker Card -->
+            <div class="card" onclick="navigateTo('application-tracker-dashboard.html')">
+                <div class="card-icon">📋</div>
+                <div class="card-title">Track Applications</div>
+                <div class="card-description">
+                    Monitor the status of all your job applications and get updates on interview progress.
+                </div>
+                <a href="application-tracker-dashboard.html" class="card-action">View Applications →</a>
+            </div>
+
+            <!-- Featured - Get Started -->
+            <div class="card card-featured">
+                <div class="card-icon">🚀</div>
+                <div class="card-title">Ready to Get Started?</div>
+                <div class="card-description">
+                    New to ConnectSphere? Start by completing your profile to unlock all features and get matched with relevant opportunities.
+                </div>
+                <a href="user-profile-dashboard.html" class="card-action">Complete Your Profile →</a>
+            </div>
+        </div>
+
+        <h2 class="section-title">❓ Help & FAQ</h2>
+
+        <div class="help-section">
+            <h3>Frequently Asked Questions</h3>
+            
+            <div class="faq-item">
+                <div class="faq-question" onclick="toggleFAQ(this)">
+                    ▶ How do I create a company on ConnectSphere?
+                </div>
+                <div class="faq-answer">
+                    Go to "My Companies" and click "Create Company". Fill in your company details including name, industry, and size. Once created, you can add admins and post job openings.
+                </div>
+            </div>
+
+            <div class="faq-item">
+                <div class="faq-question" onclick="toggleFAQ(this)">
+                    ▶ How can I post a job opening?
+                </div>
+                <div class="faq-answer">
+                    Navigate to "Post Jobs" and click "Create Job Opening". Fill in the job details, requirements, and deadline. Your job will immediately appear in the job discovery section.
+                </div>
+            </div>
+
+            <div class="faq-item">
+                <div class="faq-question" onclick="toggleFAQ(this)">
+                    ▶ How does the job matching system work?
+                </div>
+                <div class="faq-answer">
+                    Our system analyzes your skills and preferences to match you with relevant job opportunities. The match percentage indicates how well your profile aligns with the job requirements.
+                </div>
+            </div>
+
+            <div class="faq-item">
+                <div class="faq-question" onclick="toggleFAQ(this)">
+                    ▶ Can I manage multiple companies?
+                </div>
+                <div class="faq-answer">
+                    Yes! You can be an admin for multiple companies. Each company can have its own set of admins and job postings. Manage all of them from the "My Companies" section.
+                </div>
+            </div>
+
+            <div class="faq-item">
+                <div class="faq-question" onclick="toggleFAQ(this)">
+                    ▶ How do I track my applications?
+                </div>
+                <div class="faq-answer">
+                    Visit the "Track Applications" section to see all your submitted applications with their current status. You'll receive updates as companies review your application.
+                </div>
+            </div>
+
+            <div class="faq-item">
+                <div class="faq-question" onclick="toggleFAQ(this)">
+                    ▶ What information should I include in my profile?
+                </div>
+                <div class="faq-answer">
+                    To maximize job matches, include your full name, phone, professional summary, industry, skills, and set your availability status. The more complete your profile, the better the recommendations.
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            const token = localStorage.getItem('token');
+            if (!token) {
+                window.location.href = '/login';
+                return;
+            }
+            loadUserDashboardData();
+        });
+
+        async function loadUserDashboardData() {
+            try {
+                const token = localStorage.getItem('token');
+                
+                // Load user profile
+                const profileResponse = await fetch('/api/auth/profile', {
+                    headers: { 'Authorization': `Bearer ${token}` }
+                });
+
+                if (profileResponse.ok) {
+                    const userData = await profileResponse.json();
+                    const userName = userData.user.full_name || 'User';
+                    const initials = userName.split(' ').map(n => n[0]).join('').toUpperCase();
+                    
+                    document.getElementById('avatar').textContent = initials;
+                    document.getElementById('userName').textContent = userName;
+                    document.getElementById('greetingName').textContent = userName.split(' ')[0];
+                }
+
+                // Load applications count
+                const appResponse = await fetch('/api/jobs/my-applications', {
+                    headers: { 'Authorization': `Bearer ${token}` }
+                });
+
+                if (appResponse.ok) {
+                    const appData = await appResponse.json();
+                    document.getElementById('statApplications').textContent = (appData.applications || []).length;
+                }
+
+                // Load companies count
+                const compResponse = await fetch('/corporate/api/companies/my-companies', {
+                    headers: { 'Authorization': `Bearer ${token}` }
+                });
+
+                if (compResponse.ok) {
+                    const compData = await compResponse.json();
+                    document.getElementById('statCompanies').textContent = (compData.companies || []).length;
+                }
+
+                // Load jobs count
+                const jobResponse = await fetch('/corporate/api/jobs/company-jobs', {
+                    headers: { 'Authorization': `Bearer ${token}` }
+                });
+
+                if (jobResponse.ok) {
+                    const jobData = await jobResponse.json();
+                    document.getElementById('statJobs').textContent = (jobData.jobs || []).length;
+                }
+            } catch (error) {
+                console.error('Error loading dashboard data:', error);
+            }
+        }
+
+        function toggleFAQ(element) {
+            const answer = element.nextElementSibling;
+            answer.classList.toggle('show');
+            
+            // Rotate arrow
+            const arrow = element.textContent[0];
+            element.textContent = element.textContent.replace(arrow, arrow === '▶' ? '▼' : '▶');
+        }
+
+        function navigateTo(page) {
+            window.location.href = `/${page}`;
+        }
+
+        function logout() {
+            localStorage.removeItem('token');
+            localStorage.removeItem('userId');
+            window.location.href = '/login';
+        }
+    </script>
+</body>
+</html>

@@ -1,0 +1,478 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Register - ConnectSphere</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        body {
+            font-family: -apple-system, 'Segoe UI', Roboto, sans-serif;
+            background: #f3f2ef;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
+
+        /* ── NAV ── */
+        nav {
+            background: #fff;
+            padding: 12px 24px;
+            display: flex;
+            align-items: center;
+            border-bottom: 1px solid #d0ccc8;
+        }
+
+        .logo { display: flex; align-items: center; }
+        .logo svg { width: 34px; height: 34px; }
+
+        .nav-links { margin-left: auto; display: flex; gap: 8px; align-items: center; }
+        .nav-links a {
+            font-size: 14px; color: #666; text-decoration: none;
+            padding: 6px 10px; border-radius: 4px;
+        }
+        .nav-links a:hover { color: #0a66c2; }
+
+        .nav-signin {
+            font-size: 14px; font-weight: 600; color: #0a66c2;
+            padding: 6px 16px; border: 1.5px solid #0a66c2;
+            border-radius: 24px; text-decoration: none;
+        }
+        .nav-signin:hover { background: #e8f3ff; }
+
+        /* ── MAIN ── */
+        main {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 32px 16px;
+        }
+
+        .hero { text-align: center; margin-bottom: 24px; }
+        .hero h1 {
+            font-size: 26px; font-weight: 400; color: #1d2226;
+            line-height: 1.35; max-width: 380px; margin: 0 auto;
+        }
+
+        /* ── CARD ── */
+        .card {
+            background: #fff;
+            border-radius: 8px;
+            padding: 28px 32px;
+            width: 100%;
+            max-width: 440px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.08);
+        }
+
+        .card h2 { font-size: 22px; font-weight: 600; color: #1d2226; margin-bottom: 20px; }
+
+        /* ── FORM ── */
+        .name-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 12px;
+            margin-bottom: 16px;
+        }
+
+        .form-group { margin-bottom: 16px; }
+        .form-group.no-mb { margin-bottom: 0; }
+
+        .form-group label {
+            display: block;
+            font-size: 13px;
+            font-weight: 600;
+            color: #1d2226;
+            margin-bottom: 5px;
+        }
+
+        .form-group input {
+            width: 100%;
+            padding: 10px 12px;
+            border: 1.5px solid #b0b0b0;
+            border-radius: 4px;
+            font-size: 15px;
+            color: #1d2226;
+            font-family: inherit;
+            outline: none;
+            transition: border-color 0.2s;
+        }
+
+        .form-group input:focus   { border-color: #0a66c2; }
+        .form-group input.valid   { border-color: #27ae60; }
+        .form-group input.invalid { border-color: #cc1016; }
+
+        .field-error {
+            display: none;
+            margin-top: 4px;
+            font-size: 11px;
+            color: #cc1016;
+            line-height: 1.4;
+        }
+        .field-error.visible { display: block; }
+
+        .hint {
+            display: block;
+            margin-top: 3px;
+            font-size: 11px;
+            color: #999;
+            line-height: 1.4;
+        }
+
+        /* ── BUTTON ── */
+        .btn-primary {
+            width: 100%;
+            padding: 13px;
+            border-radius: 28px;
+            background: #0a66c2;
+            border: none;
+            color: #fff;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            font-family: inherit;
+            transition: background 0.2s;
+            margin-top: 4px;
+        }
+        .btn-primary:hover  { background: #004182; }
+        .btn-primary:active { background: #003272; }
+
+        /* ── MESSAGES ── */
+        .message {
+            padding: 12px;
+            border-radius: 5px;
+            margin-bottom: 18px;
+            font-size: 13px;
+            display: none;
+        }
+        .message.success { background: #d4edda; color: #155724; border: 1px solid #c3e6cb; display: block; }
+        .message.error   { background: #fdecea; color: #cc1016; border: 1px solid #f5c6c6; display: block; }
+
+        .loading { display: none; text-align: center; font-size: 13px; color: #0a66c2; margin-top: 12px; }
+        .loading.active { display: block; }
+
+        .legal {
+            font-size: 11px;
+            color: #666;
+            line-height: 1.5;
+            margin: 14px 0 16px;
+            text-align: center;
+        }
+        .legal a { color: #0a66c2; text-decoration: none; }
+        .legal a:hover { text-decoration: underline; }
+
+        .bottom-link {
+            text-align: center;
+            margin-top: 18px;
+            font-size: 14px;
+            color: #666;
+        }
+        .bottom-link a { color: #0a66c2; font-weight: 600; text-decoration: none; }
+        .bottom-link a:hover { text-decoration: underline; }
+
+        /* ── SITE FOOTER ── */
+        footer {
+            background: #fff;
+            border-top: 1px solid #d0ccc8;
+            padding: 14px 24px;
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 10px 18px;
+        }
+        footer a { font-size: 12px; color: #666; text-decoration: none; }
+        footer a:hover { text-decoration: underline; color: #0a66c2; }
+    </style>
+</head>
+<body>
+
+<nav>
+    <div class="logo">
+        <svg viewBox="0 0 34 34" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <rect width="34" height="34" rx="4" fill="#0A66C2"/>
+            <path d="M7 12h5v15H7V12zm2.5-7a2.5 2.5 0 1 1 0 5 2.5 2.5 0 0 1 0-5zM15 12h4.8v2h.07C20.6 12.6 22 12 24 12c4.4 0 5 2.9 5 6.6V27h-5v-7.5c0-1.8 0-4-2.5-4S19 17.5 19 19.5V27h-4V12z" fill="#fff"/>
+        </svg>
+    </div>
+    <div class="nav-links">
+        <a href="#">Articles</a>
+        <a href="#">People</a>
+        <a href="#">Learning</a>
+        <a href="#">Jobs</a>
+        <a class="nav-signin" href="login.html">Sign in</a>
+    </div>
+</nav>
+
+<main>
+    <div class="hero">
+        <h1>Make the most of your professional life</h1>
+    </div>
+
+    <div class="card">
+        <h2>Create account</h2>
+
+        <div id="message" class="message"></div>
+
+        <form id="registerForm" novalidate>
+
+            <!-- FIRST + LAST NAME ROW -->
+            <div class="name-row">
+                <div class="form-group no-mb">
+                    <label for="firstName">First name</label>
+                    <input type="text" id="firstName" name="firstName"
+                           placeholder="John" maxlength="40">
+                    <div class="field-error" id="err-firstName"></div>
+                </div>
+                <div class="form-group no-mb">
+                    <label for="lastName">Last name</label>
+                    <input type="text" id="lastName" name="lastName"
+                           placeholder="Doe" maxlength="40">
+                    <div class="field-error" id="err-lastName"></div>
+                </div>
+            </div>
+
+            <!-- USERNAME (User ID) -->
+            <div class="form-group">
+                <label for="username">Username (Your User ID)</label>
+                <input type="text" id="username" name="username"
+                       placeholder="johnsmith" maxlength="30"
+                       autocomplete="username">
+                <span class="hint">3–30 chars · letters, numbers, underscores and hyphens only · no spaces</span>
+                <div class="field-error" id="err-username"></div>
+            </div>
+
+            <!-- EMAIL -->
+            <div class="form-group">
+                <label for="email">Email address</label>
+                <input type="text" id="email" name="email"
+                       placeholder="john@example.com"
+                       maxlength="100" inputmode="email" autocomplete="email">
+                <span class="hint">Must be a valid email · e.g. john@example.com</span>
+                <div class="field-error" id="err-email"></div>
+            </div>
+
+            <!-- PHONE -->
+            <div class="form-group">
+                <label for="phone">Phone number</label>
+                <input type="text" id="phone" name="phone"
+                       placeholder="1234567890"
+                       maxlength="15" inputmode="numeric" autocomplete="tel">
+                <span class="hint">Digits only · 7–15 digits (include country code if needed)</span>
+                <div class="field-error" id="err-phone"></div>
+            </div>
+
+            <!-- PASSWORD -->
+            <div class="form-group">
+                <label for="password">Password</label>
+                <input type="password" id="password" name="password"
+                       placeholder="6+ characters" maxlength="128"
+                       autocomplete="new-password">
+                <span class="hint">8–128 chars · at least one letter and one number</span>
+                <div class="field-error" id="err-password"></div>
+            </div>
+
+            <p class="legal">
+                By clicking Agree &amp; Join, you agree to the ConnectSphere
+                <a href="#">User Agreement</a>,
+                <a href="#">Privacy Policy</a>, and
+                <a href="#">Cookie Policy</a>.
+            </p>
+
+            <button type="submit" class="btn-primary">Agree &amp; Join</button>
+            <div class="loading" id="loading">Creating your account...</div>
+        </form>
+
+        <div class="bottom-link">
+            Already have an account? <a href="login.html">Sign in</a>
+        </div>
+    </div>
+</main>
+
+<footer>
+    <a href="#">ConnectSphere © 2024</a>
+    <a href="#">About</a>
+    <a href="#">Accessibility</a>
+    <a href="#">User Agreement</a>
+    <a href="#">Privacy Policy</a>
+    <a href="#">Cookie Policy</a>
+    <a href="#">Help Center</a>
+</footer>
+
+<script>
+    const form       = document.getElementById('registerForm');
+    const messageDiv = document.getElementById('message');
+    const loadingDiv = document.getElementById('loading');
+
+    /* ─── Validation rules (same logic as original, split full name → first+last) ─── */
+    const rules = {
+        firstName: {
+            validate(v) {
+                if (!v)              return 'First name is required.';
+                if (v.trim().length < 2)  return 'Must be at least 2 characters.';
+                if (v.trim().length > 40) return 'Must be 40 characters or fewer.';
+                if (!/^[a-zA-Z\s'\-]+$/.test(v))
+                    return 'Only letters, spaces, hyphens and apostrophes allowed.';
+                return null;
+            },
+            filter(e) {
+                if (e.key.length === 1 && !/[a-zA-Z\s'\-]/.test(e.key)) e.preventDefault();
+            }
+        },
+        lastName: {
+            validate(v) {
+                if (!v)              return 'Last name is required.';
+                if (v.trim().length < 2)  return 'Must be at least 2 characters.';
+                if (v.trim().length > 40) return 'Must be 40 characters or fewer.';
+                if (!/^[a-zA-Z\s'\-]+$/.test(v))
+                    return 'Only letters, spaces, hyphens and apostrophes allowed.';
+                return null;
+            },
+            filter(e) {
+                if (e.key.length === 1 && !/[a-zA-Z\s'\-]/.test(e.key)) e.preventDefault();
+            }
+        },
+        username: {
+            validate(v) {
+                if (!v)           return 'Username is required.';
+                if (v.length < 3) return 'Must be at least 3 characters.';
+                if (v.length > 30) return 'Must be 30 characters or fewer.';
+                if (!/^[a-zA-Z0-9_-]+$/.test(v))
+                    return 'Only letters, numbers, underscores ( _ ) and hyphens ( - ) allowed.';
+                return null;
+            },
+            /* Block spaces and illegal symbols live while typing */
+            filter(e) {
+                if (e.key.length === 1 && !/[a-zA-Z0-9_-]/.test(e.key)) e.preventDefault();
+            }
+        },
+        email: {
+            validate(v) {
+                if (!v) return 'Email address is required.';
+                if (v.length > 100) return 'Must be 100 characters or fewer.';
+                if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(v))
+                    return 'Enter a valid email address (e.g. john@example.com).';
+                return null;
+            },
+            /* Allow only chars that can legally appear in an email */
+            filter(e) {
+                if (e.key.length === 1 && !/[a-zA-Z0-9@._+\-]/.test(e.key)) e.preventDefault();
+            }
+        },
+        phone: {
+            validate(v) {
+                if (!v) return 'Phone number is required.';
+                const digits = v.replace(/[\s\-().+]/g, '');
+                if (!/^\d+$/.test(digits))  return 'Phone number may only contain digits.';
+                if (digits.length < 7)      return 'Must have at least 7 digits.';
+                if (digits.length > 15)     return 'Must have at most 15 digits.';
+                return null;
+            },
+            /* Allow only digits and common formatting chars */
+            filter(e) {
+                if (e.key.length === 1 && !/[\d\s+\-().]/.test(e.key)) e.preventDefault();
+            }
+        },
+        password: {
+            validate(v) {
+                if (!v)            return 'Password is required.';
+                if (v.length < 8)  return 'Must be at least 8 characters.';
+                if (v.length > 128) return 'Must be 128 characters or fewer.';
+                if (!/[a-zA-Z]/.test(v)) return 'Must contain at least one letter.';
+                if (!/[0-9]/.test(v))    return 'Must contain at least one number.';
+                return null;
+            }
+            /* No keydown filter — passwords may contain any character */
+        }
+    };
+
+    /* ─── UI helpers ─── */
+    function showFieldError(id, msg) {
+        const input = document.getElementById(id);
+        const errEl = document.getElementById('err-' + id);
+        if (!input || !errEl) return;
+        if (msg) {
+            input.classList.add('invalid'); input.classList.remove('valid');
+            errEl.textContent = msg; errEl.classList.add('visible');
+        } else {
+            input.classList.remove('invalid'); input.classList.add('valid');
+            errEl.textContent = ''; errEl.classList.remove('visible');
+        }
+    }
+
+    function validateField(id) {
+        const input = document.getElementById(id);
+        const error = rules[id].validate(input.value.trim());
+        showFieldError(id, error);
+        return error === null;
+    }
+
+    /* ─── Wire up each field ─── */
+    Object.keys(rules).forEach(id => {
+        const input = document.getElementById(id);
+        if (!input) return;
+        if (rules[id].filter) input.addEventListener('keydown', rules[id].filter);
+        input.addEventListener('blur', () => validateField(id));
+        input.addEventListener('input', () => {
+            const errEl = document.getElementById('err-' + id);
+            if (errEl && errEl.classList.contains('visible')) validateField(id);
+        });
+    });
+
+    /* ─── Form submit ─── */
+    form.addEventListener('submit', async (e) => {
+        e.preventDefault();
+
+        const allValid = Object.keys(rules).map(id => validateField(id)).every(Boolean);
+        if (!allValid) {
+            showMessage('Please fix the highlighted errors before submitting.', 'error');
+            const firstInvalid = form.querySelector('input.invalid');
+            if (firstInvalid) firstInvalid.focus();
+            return;
+        }
+
+        const firstName = document.getElementById('firstName').value.trim();
+        const lastName  = document.getElementById('lastName').value.trim();
+        const fullName  = firstName + ' ' + lastName;
+        const username  = document.getElementById('username').value.trim();
+        const email     = document.getElementById('email').value.trim();
+        const phone     = document.getElementById('phone').value.trim();
+        const password  = document.getElementById('password').value;
+
+        showLoading(true);
+        messageDiv.style.display = 'none';
+
+        try {
+            const response = await fetch('/api/auth/register', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ username, full_name: fullName, email, phone, password })
+            });
+            const data = await response.json();
+            if (response.ok) {
+                showMessage('Registration successful! Redirecting to your dashboard...', 'success');
+                localStorage.setItem('authToken', data.token);
+                localStorage.setItem('user', JSON.stringify(data.user));
+                setTimeout(() => { window.location.href = '/home.html'; }, 2000);
+            } else {
+                showMessage(data.error || 'Registration failed. Please try again.', 'error');
+            }
+        } catch (err) {
+            console.error('Error:', err);
+            showMessage('An error occurred. Please try again.', 'error');
+        } finally {
+            showLoading(false);
+        }
+    });
+
+    function showMessage(msg, type) {
+        messageDiv.textContent = msg;
+        messageDiv.className = 'message ' + type;
+        messageDiv.style.display = 'block';
+    }
+    function showLoading(show) {
+        loadingDiv.classList.toggle('active', show);
+    }
+</script>
+</body>
+</html>

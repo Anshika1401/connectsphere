@@ -1,0 +1,743 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Application Tracking - ConnectSphere</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdance, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+
+        header {
+            background: white;
+            padding: 20px;
+            border-radius: 10px;
+            margin-bottom: 30px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        header h1 {
+            color: #333;
+            font-size: 28px;
+        }
+
+        .btn {
+            padding: 10px 20px;
+            border: none;
+            border-radius: 5px;
+            font-weight: 600;
+            cursor: pointer;
+            font-size: 14px;
+        }
+
+        .btn-secondary {
+            background: #f0f0f0;
+            color: #333;
+        }
+
+        .btn-secondary:hover {
+            background: #e0e0e0;
+        }
+
+        .main-content {
+            display: grid;
+            grid-template-columns: 250px 1fr;
+            gap: 30px;
+        }
+
+        .sidebar {
+            background: white;
+            border-radius: 10px;
+            padding: 20px;
+            box-shadow: 0 2px 15px rgba(0,0,0,0.1);
+            height: fit-content;
+            position: sticky;
+            top: 20px;
+        }
+
+        .sidebar h3 {
+            font-size: 16px;
+            color: #333;
+            margin-bottom: 15px;
+            border-bottom: 2px solid #667eea;
+            padding-bottom: 10px;
+        }
+
+        .status-filter {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .status-btn {
+            padding: 10px 12px;
+            background: #f0f0f0;
+            border: 2px solid #e0e0e0;
+            border-radius: 5px;
+            cursor: pointer;
+            text-align: left;
+            transition: all 0.3s;
+            font-weight: 500;
+            font-size: 13px;
+        }
+
+        .status-btn:hover {
+            background: #e8ecf7;
+            border-color: #667eea;
+        }
+
+        .status-btn.active {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border-color: #667eea;
+        }
+
+        .status-badge {
+            display: inline-block;
+            background: #667eea;
+            color: white;
+            padding: 2px 8px;
+            border-radius: 12px;
+            font-size: 11px;
+            margin-left: auto;
+            font-weight: 600;
+        }
+
+        .applications-section {
+            background: white;
+            border-radius: 10px;
+            padding: 30px;
+            box-shadow: 0 2px 15px rgba(0,0,0,0.1);
+        }
+
+        .section-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 25px;
+        }
+
+        .section-header h2 {
+            font-size: 22px;
+            color: #333;
+            border-bottom: 3px solid #667eea;
+            padding-bottom: 10px;
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 15px;
+            margin-bottom: 30px;
+        }
+
+        .stat-box {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 20px;
+            border-radius: 10px;
+            text-align: center;
+        }
+
+        .stat-number {
+            font-size: 28px;
+            font-weight: bold;
+            margin-bottom: 5px;
+        }
+
+        .stat-label {
+            font-size: 13px;
+            opacity: 0.9;
+        }
+
+        .applications-grid {
+            display: grid;
+            gap: 20px;
+        }
+
+        .app-card {
+            background: #f8f9fa;
+            border-left: 5px solid #667eea;
+            padding: 20px;
+            border-radius: 5px;
+            transition: all 0.3s;
+        }
+
+        .app-card:hover {
+            box-shadow: 0 5px 15px rgba(102, 126, 234, 0.2);
+            background: #f0f4ff;
+        }
+
+        .app-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: start;
+            margin-bottom: 12px;
+        }
+
+        .app-title {
+            font-size: 18px;
+            font-weight: 600;
+            color: #333;
+        }
+
+        .status-badge-large {
+            display: inline-block;
+            padding: 6px 14px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 600;
+        }
+
+        .status-pending {
+            background: #fff3cd;
+            color: #856404;
+        }
+
+        .status-applied {
+            background: #d1ecf1;
+            color: #0c5460;
+        }
+
+        .status-rejected {
+            background: #f8d7da;
+            color: #721c24;
+        }
+
+        .status-selected {
+            background: #d4edda;
+            color: #155724;
+        }
+
+        .app-info {
+            display: grid;
+            grid-template-columns: 1fr 1fr 1fr;
+            gap: 15px;
+            margin: 15px 0;
+            font-size: 13px;
+        }
+
+        .info-item {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .info-label {
+            color: #666;
+            font-weight: 600;
+            margin-bottom: 3px;
+        }
+
+        .info-value {
+            color: #333;
+        }
+
+        .app-timeline {
+            background: white;
+            padding: 12px;
+            border-radius: 5px;
+            margin: 15px 0;
+            border-left: 3px solid #28a745;
+        }
+
+        .timeline-item {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 10px;
+            padding-bottom: 10px;
+            border-bottom: 1px solid #e0e0e0;
+        }
+
+        .timeline-item:last-child {
+            margin-bottom: 0;
+            padding-bottom: 0;
+            border-bottom: none;
+        }
+
+        .timeline-date {
+            color: #667eea;
+            font-weight: 600;
+            min-width: 80px;
+            font-size: 12px;
+        }
+
+        .timeline-text {
+            color: #666;
+            font-size: 13px;
+        }
+
+        .app-actions {
+            display: flex;
+            gap: 10px;
+            margin-top: 15px;
+        }
+
+        .btn-small {
+            padding: 8px 12px;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 13px;
+            font-weight: 600;
+            transition: all 0.3s;
+        }
+
+        .btn-primary-small {
+            background: #667eea;
+            color: white;
+        }
+
+        .btn-primary-small:hover {
+            background: #5568d3;
+        }
+
+        .btn-danger-small {
+            background: #dc3545;
+            color: white;
+        }
+
+        .btn-danger-small:hover {
+            background: #c82333;
+        }
+
+        .btn-secondary-small {
+            background: #e0e0e0;
+            color: #333;
+        }
+
+        .btn-secondary-small:hover {
+            background: #d0d0d0;
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 40px;
+            color: #999;
+        }
+
+        .progress-bar {
+            height: 6px;
+            background: #e0e0e0;
+            border-radius: 3px;
+            overflow: hidden;
+            margin: 8px 0;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #667eea 0%, #764ba2 100%);
+            width: 33%;
+            transition: width 0.3s;
+        }
+
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.7);
+            z-index: 1000;
+        }
+
+        .modal-content {
+            background: white;
+            border-radius: 10px;
+            max-width: 600px;
+            width: 90%;
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            padding: 30px;
+            box-shadow: 0 5px 30px rgba(0,0,0,0.3);
+            max-height: 90vh;
+            overflow-y: auto;
+        }
+
+        .close-modal {
+            position: absolute;
+            top: 15px;
+            right: 15px;
+            background: #f0f0f0;
+            border: none;
+            width: 30px;
+            height: 30px;
+            border-radius: 50%;
+            cursor: pointer;
+            font-size: 18px;
+        }
+
+        .alert {
+            padding: 15px;
+            border-radius: 5px;
+            margin-bottom: 20px;
+            display: none;
+        }
+
+        .alert.show {
+            display: block;
+        }
+
+        .alert-success {
+            background: #d4edda;
+            color: #155724;
+            border: 1px solid #c3e6cb;
+        }
+
+        .alert-error {
+            background: #f8d7da;
+            color: #721c24;
+            border: 1px solid #f5c6cb;
+        }
+
+        @media (max-width: 1024px) {
+            .main-content {
+                grid-template-columns: 1fr;
+            }
+
+            .sidebar {
+                position: static;
+            }
+
+            .stats-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+
+            .app-info {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>📊 Application Tracker</h1>
+            <button class="btn btn-secondary" onclick="goToDashboard()">← Back to Dashboard</button>
+        </header>
+
+        <div class="main-content">
+            <!-- Sidebar -->
+            <aside class="sidebar">
+                <h3>📋 Filter by Status</h3>
+                <div class="status-filter">
+                    <button class="status-btn active" onclick="filterByStatus('all')">
+                        All Applications
+                        <span class="status-badge" id="countAll">0</span>
+                    </button>
+                    <button class="status-btn" onclick="filterByStatus('Pending')">
+                        🕐 Pending
+                        <span class="status-badge" id="countPending">0</span>
+                    </button>
+                    <button class="status-btn" onclick="filterByStatus('Applied')">
+                        ✓ Applied
+                        <span class="status-badge" id="countApplied">0</span>
+                    </button>
+                    <button class="status-btn" onclick="filterByStatus('Rejected')">
+                        ✗ Rejected
+                        <span class="status-badge" id="countRejected">0</span>
+                    </button>
+                    <button class="status-btn" onclick="filterByStatus('Selected')">
+                        🎉 Selected
+                        <span class="status-badge" id="countSelected">0</span>
+                    </button>
+                </div>
+            </aside>
+
+            <!-- Main Section -->
+            <main>
+                <div class="applications-section">
+                    <div id="alertContainer"></div>
+
+                    <!-- Stats -->
+                    <div class="stats-grid">
+                        <div class="stat-box">
+                            <div class="stat-number" id="totalApplications">0</div>
+                            <div class="stat-label">Total Applications</div>
+                        </div>
+                        <div class="stat-box">
+                            <div class="stat-number" id="pendingApplications">0</div>
+                            <div class="stat-label">Pending Review</div>
+                        </div>
+                        <div class="stat-box">
+                            <div class="stat-number" id="selectedApplications">0</div>
+                            <div class="stat-label">Selected</div>
+                        </div>
+                        <div class="stat-box">
+                            <div class="stat-number" id="rejectedApplications">0</div>
+                            <div class="stat-label">Rejected</div>
+                        </div>
+                    </div>
+
+                    <div class="section-header">
+                        <h2>Your Applications</h2>
+                    </div>
+
+                    <div id="applicationsList" class="applications-grid"></div>
+                </div>
+            </main>
+        </div>
+    </div>
+
+    <!-- Application Details Modal -->
+    <div id="appDetailsModal" class="modal">
+        <div class="modal-content">
+            <button class="close-modal" onclick="closeAppDetailsModal()">×</button>
+            <div id="appDetailsContent"></div>
+        </div>
+    </div>
+
+    <script>
+        let allApplications = [];
+        let filteredApplications = [];
+        let currentFilter = 'all';
+
+        document.addEventListener('DOMContentLoaded', function() {
+            const token = localStorage.getItem('token');
+            if (!token) {
+                window.location.href = '/login';
+                return;
+            }
+            loadApplications();
+        });
+
+        async function loadApplications() {
+            try {
+                const token = localStorage.getItem('token');
+                const response = await fetch('/api/jobs/my-applications', {
+                    headers: { 'Authorization': `Bearer ${token}` }
+                });
+
+                if (!response.ok) throw new Error('Failed to load applications');
+                const data = await response.json();
+                allApplications = data.applications || [];
+                filteredApplications = [...allApplications];
+                updateStats();
+                displayApplications();
+            } catch (error) {
+                showAlert('Failed to load applications', 'error');
+            }
+        }
+
+        function updateStats() {
+            const pending = allApplications.filter(a => a.status === 'Pending').length;
+            const applied = allApplications.filter(a => a.status === 'Applied').length;
+            const rejected = allApplications.filter(a => a.status === 'Rejected').length;
+            const selected = allApplications.filter(a => a.status === 'Selected').length;
+
+            document.getElementById('totalApplications').textContent = allApplications.length;
+            document.getElementById('pendingApplications').textContent = pending;
+            document.getElementById('selectedApplications').textContent = selected;
+            document.getElementById('rejectedApplications').textContent = rejected;
+
+            document.getElementById('countAll').textContent = allApplications.length;
+            document.getElementById('countPending').textContent = pending;
+            document.getElementById('countApplied').textContent = applied;
+            document.getElementById('countRejected').textContent = rejected;
+            document.getElementById('countSelected').textContent = selected;
+        }
+
+        function displayApplications() {
+            const list = document.getElementById('applicationsList');
+            
+            if (filteredApplications.length === 0) {
+                list.innerHTML = '<div class="empty-state"><p>No applications found</p></div>';
+                return;
+            }
+
+            list.innerHTML = filteredApplications.map((app, index) => {
+                const statusClass = `status-${app.status.toLowerCase()}`;
+                const progressWidth = getProgressWidth(app.status);
+
+                return `
+                    <div class="app-card">
+                        <div class="app-header">
+                            <div>
+                                <div class="app-title">💼 ${app.job_title}</div>
+                                <div style="color: #666; font-size: 13px; margin-top: 3px;">
+                                    ${app.company_name} • ${app.location}
+                                </div>
+                            </div>
+                            <span class="status-badge-large ${statusClass}">${app.status}</span>
+                        </div>
+
+                        <div class="progress-bar">
+                            <div class="progress-fill" style="width: ${progressWidth}%;"></div>
+                        </div>
+
+                        <div class="app-info">
+                            <div class="info-item">
+                                <span class="info-label">Applied On</span>
+                                <span class="info-value">${new Date(app.applied_at).toLocaleDateString()}</span>
+                            </div>
+                            <div class="info-item">
+                                <span class="info-label">Position</span>
+                                <span class="info-value">${app.job_title}</span>
+                            </div>
+                            <div class="info-item">
+                                <span class="info-label">Days Ago</span>
+                                <span class="info-value">${getDaysAgo(app.applied_at)} days</span>
+                            </div>
+                        </div>
+
+                        <div class="app-timeline">
+                            <div class="timeline-item">
+                                <span class="timeline-date">Applied</span>
+                                <span class="timeline-text">✓ Application submitted</span>
+                            </div>
+                            ${app.status !== 'Pending' ? `
+                                <div class="timeline-item">
+                                    <span class="timeline-date">Status Updated</span>
+                                    <span class="timeline-text">${app.status}</span>
+                                </div>
+                            ` : ''}
+                        </div>
+
+                        <div class="app-actions">
+                            <button class="btn-small btn-primary-small" onclick="viewApplicationDetails('${app.application_id}')">View Details</button>
+                            ${app.status === 'Pending' || app.status === 'Applied' ? `
+                                <button class="btn-small btn-danger-small" onclick="withdrawApplication('${app.application_id}')">Withdraw</button>
+                            ` : ''}
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function getProgressWidth(status) {
+            switch(status) {
+                case 'Pending': return 25;
+                case 'Applied': return 50;
+                case 'Selected': return 100;
+                case 'Rejected': return 100;
+                default: return 0;
+            }
+        }
+
+        function getDaysAgo(date) {
+            const sent = new Date(date);
+            const today = new Date();
+            const diffTime = Math.abs(today - sent);
+            return Math.ceil(diffTime / (1000 * 60 * 60 * 24));
+        }
+
+        function filterByStatus(status) {
+            currentFilter = status;
+            
+            // Update button states
+            document.querySelectorAll('.status-btn').forEach(btn => btn.classList.remove('active'));
+            event.target.closest('.status-btn').classList.add('active');
+
+            if (status === 'all') {
+                filteredApplications = [...allApplications];
+            } else {
+                filteredApplications = allApplications.filter(a => a.status === status);
+            }
+
+            displayApplications();
+        }
+
+        function viewApplicationDetails(appId) {
+            const app = allApplications.find(a => a.application_id === appId);
+            if (!app) return;
+
+            const content = `
+                <h2 style="margin-bottom: 20px;">${app.job_title}</h2>
+                
+                <div style="background: #f0f4ff; padding: 15px; border-radius: 5px; margin-bottom: 20px;">
+                    <p><strong>Company:</strong> ${app.company_name}</p>
+                    <p><strong>Location:</strong> ${app.location}</p>
+                    <p><strong>Application Status:</strong> <span class="status-badge-large status-${app.status.toLowerCase()}">${app.status}</span></p>
+                    <p style="margin-top: 10px;"><strong>Applied on:</strong> ${new Date(app.applied_at).toLocaleDateString()}</p>
+                </div>
+
+                <h3 style="margin-top: 20px; margin-bottom: 10px;">Job Description</h3>
+                <p style="line-height: 1.6; color: #666; margin-bottom: 20px;">${app.job_summary}</p>
+
+                <h3 style="margin-top: 20px; margin-bottom: 10px;">Your Submission</h3>
+                <p style="line-height: 1.6; color: #666; background: #f8f9fa; padding: 15px; border-radius: 5px;">
+                    ${app.resume_text || 'No additional information provided'}
+                </p>
+
+                ${app.status === 'Selected' ? `
+                    <div style="background: #d4edda; padding: 15px; border-radius: 5px; margin-top: 20px; border-left: 4px solid #28a745;">
+                        <strong>🎉 Congratulations!</strong>
+                        <p style="margin-top: 8px; font-size: 13px;">You've been selected. The company will contact you soon with next steps.</p>
+                    </div>
+                ` : app.status === 'Rejected' ? `
+                    <div style="background: #f8d7da; padding: 15px; border-radius: 5px; margin-top: 20px; border-left: 4px solid #dc3545;">
+                        <strong>Application Not Selected</strong>
+                        <p style="margin-top: 8px; font-size: 13px;">Unfortunately, the company has moved forward with other candidates. Don't give up, keep applying!</p>
+                    </div>
+                ` : ''}
+            `;
+
+            document.getElementById('appDetailsContent').innerHTML = content;
+            document.getElementById('appDetailsModal').style.display = 'block';
+        }
+
+        function closeAppDetailsModal() {
+            document.getElementById('appDetailsModal').style.display = 'none';
+        }
+
+        async function withdrawApplication(appId) {
+            if (!confirm('Are you sure you want to withdraw this application?')) return;
+
+            try {
+                const token = localStorage.getItem('token');
+                const response = await fetch(`/api/jobs/applications/${appId}`, {
+                    method: 'DELETE',
+                    headers: { 'Authorization': `Bearer ${token}` }
+                });
+
+                if (!response.ok) throw new Error('Failed to withdraw application');
+                showAlert('Application withdrawn successfully!', 'success');
+                loadApplications();
+            } catch (error) {
+                showAlert('Failed to withdraw application', 'error');
+            }
+        }
+
+        function showAlert(message, type) {
+            const container = document.getElementById('alertContainer');
+            const div = document.createElement('div');
+            div.className = `alert alert-${type} show`;
+            div.textContent = message;
+            container.innerHTML = '';
+            container.appendChild(div);
+            setTimeout(() => div.remove(), 3000);
+        }
+
+        function goToDashboard() {
+            window.location.href = '/main-dashboard.html';
+        }
+
+        window.onclick = function(event) {
+            const modal = document.getElementById('appDetailsModal');
+            if (event.target === modal) {
+                modal.style.display = 'none';
+            }
+        };
+    </script>
+</body>
+</html>

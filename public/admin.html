@@ -1,0 +1,607 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Skills - ConnectSphere</title>
+    <style>
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: #f5f7fb;
+            color: #1f2937;
+            padding: 24px;
+        }
+        .container { max-width: 1000px; margin: 0 auto; }
+        .header { display: flex; align-items: center; margin-bottom: 20px; }
+        .header h1 { font-size: 28px; }
+        .card {
+            background: #fff;
+            border-radius: 10px;
+            box-shadow: 0 8px 24px rgba(15, 23, 42, 0.08);
+            padding: 20px;
+            margin-bottom: 20px;
+        }
+        .grid {
+            display: grid;
+            grid-template-columns: 2fr 1fr auto;
+            gap: 10px;
+            align-items: end;
+        }
+        .filters {
+            display: grid;
+            grid-template-columns: 2fr 1fr auto;
+            gap: 10px;
+            align-items: end;
+        }
+        label { font-size: 13px; color: #4b5563; display: block; margin-bottom: 6px; }
+        .field-wrap { position: relative; }
+        input, select {
+            width: 100%;
+            border: 1px solid #d1d5db;
+            border-radius: 8px;
+            padding: 10px 12px;
+            font-size: 14px;
+        }
+        .suggestions {
+            position: absolute;
+            top: calc(100% + 4px);
+            left: 0;
+            right: 0;
+            list-style: none;
+            margin: 0;
+            padding: 4px 0;
+            background: #fff;
+            border: 1px solid #d1d5db;
+            border-radius: 8px;
+            box-shadow: 0 6px 16px rgba(15, 23, 42, 0.12);
+            max-height: 180px;
+            overflow-y: auto;
+            z-index: 10;
+            display: none;
+        }
+        .suggestions.show { display: block; }
+        .suggestions li {
+            padding: 8px 10px;
+            cursor: pointer;
+            font-size: 13px;
+        }
+        .suggestions li:hover { background: #f3f4f6; }
+        button {
+            border: none;
+            border-radius: 8px;
+            padding: 10px 14px;
+            font-weight: 600;
+            cursor: pointer;
+        }
+        .btn-primary { background: #2563eb; color: #fff; }
+        .btn-secondary { background: #e5e7eb; color: #111827; }
+        .alert {
+            border-radius: 8px;
+            padding: 10px 12px;
+            margin-bottom: 10px;
+            display: none;
+        }
+        .alert.show { display: block; }
+        .alert-success { background: #dcfce7; color: #166534; border: 1px solid #86efac; }
+        .alert-error { background: #fee2e2; color: #991b1b; border: 1px solid #fca5a5; }
+        table { width: 100%; border-collapse: collapse; }
+        th, td {
+            text-align: left;
+            padding: 10px;
+            border-bottom: 1px solid #e5e7eb;
+            font-size: 14px;
+        }
+        th { color: #4b5563; font-size: 12px; text-transform: uppercase; }
+        .badge {
+            display: inline-block;
+            border-radius: 999px;
+            padding: 3px 9px;
+            font-size: 12px;
+            font-weight: 700;
+            background: #e0e7ff;
+            color: #3730a3;
+        }
+        .row-actions {
+            display: flex;
+            gap: 8px;
+            align-items: center;
+        }
+        .inline-select {
+            min-width: 170px;
+            padding: 6px 8px;
+            font-size: 12px;
+        }
+        .btn-small {
+            padding: 6px 10px;
+            font-size: 12px;
+        }
+        .btn-danger {
+            background: #dc2626;
+            color: #fff;
+        }
+        @media (max-width: 850px) {
+            .grid, .filters { grid-template-columns: 1fr; }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>Admin Skill Management</h1>
+        </div>
+
+        <div id="alert" class="alert"></div>
+
+        <div class="card">
+            <h2 style="margin-bottom: 14px;">Add Skill Category</h2>
+            <div class="grid">
+                <div>
+                    <label for="categoryName">Category Name</label>
+                    <div class="field-wrap">
+                        <input id="categoryName" type="text" placeholder="e.g. Design, Marketing, Data">
+                        <ul id="categorySuggestions" class="suggestions"></ul>
+                    </div>
+                </div>
+                <div></div>
+                <button class="btn-primary" onclick="createCategory()">Add</button>
+            </div>
+        </div>
+
+        <div class="card">
+            <h2 style="margin-bottom: 14px;">Add Skill</h2>
+            <div class="grid">
+                <div>
+                    <label for="skillName">Skill Name</label>
+                    <div class="field-wrap">
+                        <input id="skillName" type="text" placeholder="e.g. Negotiation, React, Active Listening">
+                        <ul id="skillSuggestions" class="suggestions"></ul>
+                    </div>
+                </div>
+                <div>
+                    <label for="skillCategory">Category</label>
+                    <select id="skillCategory">
+                        <option value="">Select a category</option>
+                    </select>
+                </div>
+                <button class="btn-primary" onclick="createSkill()">Add</button>
+            </div>
+        </div>
+
+        <div class="card">
+            <h2 style="margin-bottom: 14px;">Search Skills</h2>
+            <div class="filters" style="margin-bottom: 14px;">
+                <div>
+                    <label for="searchInput">Search by name</label>
+                    <input id="searchInput" type="text" placeholder="Type skill name">
+                </div>
+                <div>
+                    <label for="filterCategory">Filter category</label>
+                    <select id="filterCategory">
+                        <option value="">all</option>
+                    </select>
+                </div>
+                <button class="btn-secondary" onclick="loadSkills()">Search</button>
+            </div>
+
+            <table>
+                <thead>
+                    <tr>
+                        <th>Name</th>
+                        <th>Category</th>
+                        <th>ID</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody id="skillsTableBody">
+                    <tr><td colspan="4">Loading skills...</td></tr>
+                </tbody>
+            </table>
+        </div>
+
+        <div class="card">
+            <h2 style="margin-bottom: 14px;">Manage Categories</h2>
+            <table>
+                <thead>
+                    <tr>
+                        <th>Name</th>
+                        <th>ID</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody id="categoriesTableBody">
+                    <tr><td colspan="3">Loading categories...</td></tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <script>
+        const apiBase = '/api/admin/dev';
+        let categorySuggestTimer = null;
+        let skillSuggestTimer = null;
+        let allCategories = [];
+
+        function showAlert(message, type) {
+            const alertEl = document.getElementById('alert');
+            alertEl.className = `alert alert-${type} show`;
+            alertEl.textContent = message;
+            setTimeout(() => {
+                alertEl.classList.remove('show');
+            }, 3000);
+        }
+
+        function escapeHtml(value) {
+            return value
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;')
+                .replace(/'/g, '&#039;');
+        }
+
+        function renderSuggestionList(containerId, items, clickHandler) {
+            const el = document.getElementById(containerId);
+            if (!items.length) {
+                el.classList.remove('show');
+                el.innerHTML = '';
+                return;
+            }
+
+            el.innerHTML = items.map((item, index) => `<li data-index="${index}">${item}</li>`).join('');
+            el.classList.add('show');
+
+            [...el.querySelectorAll('li')].forEach((node) => {
+                node.addEventListener('click', () => {
+                    const idx = Number(node.getAttribute('data-index'));
+                    clickHandler(idx);
+                });
+            });
+        }
+
+        async function loadCategories() {
+            const response = await fetch(`${apiBase}/skill-categories`);
+            if (!response.ok) {
+                throw new Error('Failed to load categories');
+            }
+
+            const data = await response.json();
+            const categories = data.categories || [];
+            allCategories = categories;
+            const skillCategory = document.getElementById('skillCategory');
+            const filterCategory = document.getElementById('filterCategory');
+
+            skillCategory.innerHTML = '<option value="">Select a category</option>' +
+                categories.map((category) =>
+                    `<option value="${category.category_id}">${category.name}</option>`
+                ).join('');
+
+            filterCategory.innerHTML = '<option value="">all</option>' +
+                categories.map((category) =>
+                    `<option value="${category.category_id}">${category.name}</option>`
+                ).join('');
+
+            renderCategories(categories);
+        }
+
+        async function createCategory() {
+            const name = document.getElementById('categoryName').value.trim();
+            if (!name) {
+                showAlert('Category name is required', 'error');
+                return;
+            }
+
+            try {
+                const suggestionResponse = await fetch(`${apiBase}/skill-categories/suggest?q=${encodeURIComponent(name)}`);
+                if (suggestionResponse.ok) {
+                    const suggestionData = await suggestionResponse.json();
+                    const exactMatch = (suggestionData.categories || []).some(
+                        (category) => category.name.toLowerCase() === name.toLowerCase()
+                    );
+                    if (exactMatch) {
+                        showAlert('Category already exists. Please choose from suggestions.', 'error');
+                        return;
+                    }
+                }
+
+                const response = await fetch(`${apiBase}/skill-categories`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ name })
+                });
+
+                const data = await response.json();
+                if (!response.ok) {
+                    throw new Error(data.error || 'Failed to create category');
+                }
+
+                document.getElementById('categoryName').value = '';
+                showAlert('Category added successfully', 'success');
+                await loadCategories();
+                await loadSkills();
+            } catch (err) {
+                showAlert(err.message, 'error');
+            }
+        }
+
+        async function loadSkills() {
+            const search = document.getElementById('searchInput').value.trim();
+            const categoryId = document.getElementById('filterCategory').value;
+            const params = new URLSearchParams();
+            if (search) params.set('search', search);
+            if (categoryId) params.set('categoryId', categoryId);
+
+            try {
+                const response = await fetch(`${apiBase}/skills?${params.toString()}`);
+                if (!response.ok) {
+                    throw new Error('Failed to load skills');
+                }
+
+                const data = await response.json();
+                renderSkills(data.skills || []);
+            } catch (err) {
+                showAlert(err.message, 'error');
+            }
+        }
+
+        function renderSkills(skills) {
+            const tbody = document.getElementById('skillsTableBody');
+            if (!skills.length) {
+                tbody.innerHTML = '<tr><td colspan="4">No skills found.</td></tr>';
+                return;
+            }
+
+            tbody.innerHTML = skills.map((skill) => `
+                <tr>
+                    <td>${skill.name}</td>
+                    <td><span class="badge">${skill.category}</span></td>
+                    <td style="font-family: monospace; font-size: 12px;">${skill.skill_id}</td>
+                    <td>
+                        <div class="row-actions">
+                            <select class="inline-select" id="skill-cat-${skill.skill_id}">
+                                ${renderCategoryOptions(skill.category_id)}
+                            </select>
+                            <button class="btn-secondary btn-small" onclick="changeSkillCategory('${skill.skill_id}')">Update Category</button>
+                        </div>
+                    </td>
+                </tr>
+            `).join('');
+        }
+
+        function renderCategories(categories) {
+            const tbody = document.getElementById('categoriesTableBody');
+            if (!categories.length) {
+                tbody.innerHTML = '<tr><td colspan="3">No categories found.</td></tr>';
+                return;
+            }
+
+            tbody.innerHTML = categories.map((category) => `
+                <tr>
+                    <td><input id="cat-name-${category.category_id}" type="text" value="${escapeHtml(category.name)}"></td>
+                    <td style="font-family: monospace; font-size: 12px;">${category.category_id}</td>
+                    <td>
+                        <div class="row-actions">
+                            <button class="btn-secondary btn-small" onclick="updateCategory('${category.category_id}')">Update</button>
+                            <button class="btn-danger btn-small" onclick="deleteCategory('${category.category_id}')">Delete</button>
+                        </div>
+                    </td>
+                </tr>
+            `).join('');
+        }
+
+        function renderCategoryOptions(selectedCategoryId) {
+            return ['<option value="">Select a category</option>']
+                .concat(allCategories.map((category) => {
+                    const selected = category.category_id === selectedCategoryId ? 'selected' : '';
+                    return `<option value="${category.category_id}" ${selected}>${escapeHtml(category.name)}</option>`;
+                }))
+                .join('');
+        }
+
+        async function createSkill() {
+            const name = document.getElementById('skillName').value.trim();
+            const categoryId = document.getElementById('skillCategory').value;
+
+            if (!name) {
+                showAlert('Skill name is required', 'error');
+                return;
+            }
+            if (!categoryId) {
+                showAlert('Please select a category', 'error');
+                return;
+            }
+
+            try {
+                const suggestionParams = new URLSearchParams({ q: name, categoryId });
+                const suggestionResponse = await fetch(`${apiBase}/skills/suggest?${suggestionParams.toString()}`);
+                if (suggestionResponse.ok) {
+                    const suggestionData = await suggestionResponse.json();
+                    const exactMatch = (suggestionData.skills || []).some(
+                        (skill) => skill.name.toLowerCase() === name.toLowerCase()
+                    );
+                    if (exactMatch) {
+                        showAlert('Skill already exists in this category. Please choose from suggestions.', 'error');
+                        return;
+                    }
+                }
+
+                const response = await fetch(`${apiBase}/skills`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ name, categoryId })
+                });
+
+                const data = await response.json();
+                if (!response.ok) {
+                    throw new Error(data.error || 'Failed to create skill');
+                }
+
+                document.getElementById('skillName').value = '';
+                showAlert('Skill added successfully', 'success');
+                await loadSkills();
+            } catch (err) {
+                showAlert(err.message, 'error');
+            }
+        }
+
+        async function updateCategory(categoryId) {
+            const name = document.getElementById(`cat-name-${categoryId}`).value.trim();
+            if (!name) {
+                showAlert('Category name is required', 'error');
+                return;
+            }
+
+            try {
+                const response = await fetch(`${apiBase}/skill-categories/${categoryId}`, {
+                    method: 'PUT',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ name })
+                });
+
+                const data = await response.json();
+                if (!response.ok) {
+                    throw new Error(data.error || 'Failed to update category');
+                }
+
+                showAlert('Category updated successfully', 'success');
+                await loadCategories();
+                await loadSkills();
+            } catch (err) {
+                showAlert(err.message, 'error');
+            }
+        }
+
+        async function deleteCategory(categoryId) {
+            const ok = window.confirm('Delete this category and all its skills?');
+            if (!ok) return;
+
+            try {
+                const response = await fetch(`${apiBase}/skill-categories/${categoryId}`, {
+                    method: 'DELETE'
+                });
+
+                const data = await response.json();
+                if (!response.ok) {
+                    throw new Error(data.error || 'Failed to delete category');
+                }
+
+                showAlert(`Category deleted. Removed ${data.deletedSkillsCount || 0} skills.`, 'success');
+                await loadCategories();
+                await loadSkills();
+            } catch (err) {
+                showAlert(err.message, 'error');
+            }
+        }
+
+        async function changeSkillCategory(skillId) {
+            const categoryId = document.getElementById(`skill-cat-${skillId}`).value;
+            if (!categoryId) {
+                showAlert('Please select a category for the skill', 'error');
+                return;
+            }
+
+            try {
+                const response = await fetch(`${apiBase}/skills/${skillId}`, {
+                    method: 'PUT',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ categoryId })
+                });
+
+                const data = await response.json();
+                if (!response.ok) {
+                    throw new Error(data.error || 'Failed to update skill category');
+                }
+
+                showAlert('Skill category updated successfully', 'success');
+                await loadSkills();
+            } catch (err) {
+                showAlert(err.message, 'error');
+            }
+        }
+
+        async function suggestCategoriesByInput() {
+            const q = document.getElementById('categoryName').value.trim();
+            if (q.length < 2) {
+                renderSuggestionList('categorySuggestions', [], () => {});
+                return;
+            }
+
+            try {
+                const response = await fetch(`${apiBase}/skill-categories/suggest?q=${encodeURIComponent(q)}`);
+                if (!response.ok) return;
+                const data = await response.json();
+                const categories = data.categories || [];
+                const labels = categories.map((category) => escapeHtml(category.name));
+                renderSuggestionList('categorySuggestions', labels, (idx) => {
+                    document.getElementById('categoryName').value = categories[idx].name;
+                    renderSuggestionList('categorySuggestions', [], () => {});
+                });
+            } catch (_err) {
+                renderSuggestionList('categorySuggestions', [], () => {});
+            }
+        }
+
+        async function suggestSkillsByInput() {
+            const q = document.getElementById('skillName').value.trim();
+            const categoryId = document.getElementById('skillCategory').value;
+            if (q.length < 2) {
+                renderSuggestionList('skillSuggestions', [], () => {});
+                return;
+            }
+
+            const params = new URLSearchParams({ q });
+            if (categoryId) {
+                params.set('categoryId', categoryId);
+            }
+
+            try {
+                const response = await fetch(`${apiBase}/skills/suggest?${params.toString()}`);
+                if (!response.ok) return;
+                const data = await response.json();
+                const skills = data.skills || [];
+                const labels = skills.map((skill) => `${escapeHtml(skill.name)} (${escapeHtml(skill.category || 'general')})`);
+                renderSuggestionList('skillSuggestions', labels, (idx) => {
+                    document.getElementById('skillName').value = skills[idx].name;
+                    renderSuggestionList('skillSuggestions', [], () => {});
+                });
+            } catch (_err) {
+                renderSuggestionList('skillSuggestions', [], () => {});
+            }
+        }
+
+        function setupTypeahead() {
+            const categoryInput = document.getElementById('categoryName');
+            const skillInput = document.getElementById('skillName');
+
+            categoryInput.addEventListener('input', () => {
+                clearTimeout(categorySuggestTimer);
+                categorySuggestTimer = setTimeout(suggestCategoriesByInput, 220);
+            });
+
+            skillInput.addEventListener('input', () => {
+                clearTimeout(skillSuggestTimer);
+                skillSuggestTimer = setTimeout(suggestSkillsByInput, 220);
+            });
+
+            document.getElementById('skillCategory').addEventListener('change', () => {
+                clearTimeout(skillSuggestTimer);
+                skillSuggestTimer = setTimeout(suggestSkillsByInput, 120);
+            });
+
+            document.addEventListener('click', (event) => {
+                if (!event.target.closest('.field-wrap')) {
+                    renderSuggestionList('categorySuggestions', [], () => {});
+                    renderSuggestionList('skillSuggestions', [], () => {});
+                }
+            });
+        }
+
+        document.addEventListener('DOMContentLoaded', () => {
+            loadCategories()
+                .then(loadSkills)
+                .catch((err) => showAlert(err.message, 'error'));
+            setupTypeahead();
+        });
+    </script>
+</body>
+</html>

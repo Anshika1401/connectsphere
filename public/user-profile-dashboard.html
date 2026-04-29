@@ -1,0 +1,918 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ConnectSphere – Profile</title>
+    <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@300;400;500;600&family=IBM+Plex+Serif:ital,wght@0,600;1,400&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --navy: #0a0f1e;
+            --navy-light: #111827;
+            --navy-card: #151d2e;
+            --blue: #0a66c2;
+            --blue-glow: #1a7fd4;
+            --blue-pale: rgba(10,102,194,0.12);
+            --green: #057642;
+            --green-pale: rgba(5,118,66,0.12);
+            --white: #f0f4ff;
+            --muted: #7a8aa0;
+            --border: rgba(255,255,255,0.06);
+            --border-focus: rgba(10,102,194,0.5);
+            --radius: 10px;
+            --transition: 0.2s ease;
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        body {
+            font-family: 'IBM Plex Sans', sans-serif;
+            background: var(--navy);
+            color: var(--white);
+            min-height: 100vh;
+        }
+
+        /* ── TOPNAV ── */
+        .topnav {
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            background: rgba(10,15,30,0.85);
+            backdrop-filter: blur(14px);
+            border-bottom: 1px solid var(--border);
+            display: flex;
+            align-items: center;
+            gap: 20px;
+            padding: 0 32px;
+            height: 56px;
+        }
+        .topnav .logo {
+            font-family: 'IBM Plex Serif', serif;
+            font-size: 20px;
+            font-weight: 600;
+            color: var(--blue-glow);
+            letter-spacing: -0.5px;
+            white-space: nowrap;
+        }
+        .nav-search {
+            flex: 1;
+            max-width: 320px;
+            position: relative;
+        }
+        .nav-search input {
+            width: 100%;
+            background: rgba(255,255,255,0.05);
+            border: 1px solid var(--border);
+            border-radius: 6px;
+            padding: 7px 12px 7px 36px;
+            font-family: inherit;
+            font-size: 13px;
+            color: var(--white);
+            outline: none;
+            transition: var(--transition);
+        }
+        .nav-search input:focus { border-color: var(--border-focus); background: rgba(255,255,255,0.08); }
+        .nav-search .icon { position: absolute; left: 11px; top: 50%; transform: translateY(-50%); color: var(--muted); font-size: 13px; }
+        .nav-spacer { flex: 1; }
+        .nav-actions { display: flex; align-items: center; gap: 8px; }
+        .nav-avatar {
+            width: 34px; height: 34px; border-radius: 50%;
+            background: linear-gradient(135deg, var(--blue), #1a4f8a);
+            display: flex; align-items: center; justify-content: center;
+            font-size: 13px; font-weight: 600; cursor: pointer;
+            border: 2px solid transparent;
+            transition: border-color var(--transition);
+        }
+        .nav-avatar:hover { border-color: var(--blue-glow); }
+        .btn-logout {
+            background: transparent;
+            border: 1px solid rgba(220,53,69,0.5);
+            color: #e57373;
+            padding: 6px 14px;
+            border-radius: 6px;
+            font-size: 12px;
+            font-weight: 500;
+            cursor: pointer;
+            font-family: inherit;
+            transition: var(--transition);
+        }
+        .btn-logout:hover { background: rgba(220,53,69,0.12); border-color: #e57373; }
+
+        /* ── LAYOUT ── */
+        .page-wrap {
+            max-width: 1080px;
+            margin: 0 auto;
+            padding: 28px 20px 60px;
+            display: grid;
+            grid-template-columns: 300px 1fr;
+            gap: 20px;
+            align-items: start;
+        }
+
+        /* ── CARD ── */
+        .card {
+            background: var(--navy-card);
+            border: 1px solid var(--border);
+            border-radius: var(--radius);
+            overflow: hidden;
+        }
+
+        /* ── PROFILE CARD (left) ── */
+        .profile-banner {
+            height: 80px;
+            background: linear-gradient(135deg, #0d2844 0%, #0a2240 40%, #071930 100%);
+            position: relative;
+        }
+        .profile-banner::after {
+            content: '';
+            position: absolute;
+            inset: 0;
+            background: repeating-linear-gradient(45deg, transparent, transparent 8px, rgba(10,102,194,0.04) 8px, rgba(10,102,194,0.04) 9px);
+        }
+        .profile-avatar-wrap {
+            padding: 0 20px;
+            position: relative;
+            margin-top: -38px;
+            margin-bottom: 12px;
+        }
+        .profile-avatar {
+            width: 76px; height: 76px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, var(--blue), #1a4f8a);
+            display: flex; align-items: center; justify-content: center;
+            font-size: 28px; font-weight: 600;
+            border: 3px solid var(--navy-card);
+            cursor: pointer;
+            transition: transform var(--transition);
+        }
+        .profile-avatar:hover { transform: scale(1.04); }
+        .profile-main-info { padding: 0 20px 20px; }
+        .profile-name {
+            font-family: 'IBM Plex Serif', serif;
+            font-size: 19px; font-weight: 600;
+            line-height: 1.2; margin-bottom: 3px;
+        }
+        .profile-title {
+            font-size: 13px; color: var(--muted); margin-bottom: 8px;
+        }
+        .profile-location { font-size: 12px; color: var(--muted); margin-bottom: 14px; }
+        .open-badge {
+            display: inline-flex; align-items: center; gap: 6px;
+            background: var(--green-pale);
+            border: 1px solid rgba(5,118,66,0.3);
+            color: #4caf83;
+            padding: 4px 10px;
+            border-radius: 20px;
+            font-size: 11px; font-weight: 500;
+        }
+        .open-badge .dot { width: 6px; height: 6px; border-radius: 50%; background: #4caf83; animation: pulse 2s infinite; }
+        @keyframes pulse { 0%,100%{opacity:1} 50%{opacity:0.4} }
+
+        .profile-divider { height: 1px; background: var(--border); margin: 0 20px; }
+
+        .completion-section { padding: 16px 20px; }
+        .completion-label { font-size: 11px; color: var(--muted); margin-bottom: 6px; display: flex; justify-content: space-between; }
+        .completion-label span { color: var(--blue-glow); font-weight: 600; }
+        .completion-track { height: 4px; background: rgba(255,255,255,0.08); border-radius: 2px; overflow: hidden; }
+        .completion-fill { height: 100%; background: linear-gradient(90deg, var(--blue), #4da6ff); border-radius: 2px; transition: width 0.4s ease; }
+
+        .profile-stats { padding: 12px 20px 16px; display: flex; gap: 0; }
+        .stat-item { flex: 1; text-align: center; padding: 8px 4px; border-radius: 6px; cursor: pointer; transition: background var(--transition); }
+        .stat-item:hover { background: rgba(255,255,255,0.04); }
+        .stat-num { font-size: 18px; font-weight: 600; color: var(--blue-glow); }
+        .stat-lbl { font-size: 10px; color: var(--muted); margin-top: 1px; text-transform: uppercase; letter-spacing: 0.5px; }
+
+        /* skills preview */
+        .skills-preview { padding: 16px 20px; }
+        .section-label { font-size: 11px; font-weight: 600; text-transform: uppercase; letter-spacing: 1px; color: var(--muted); margin-bottom: 10px; }
+        .skill-chips { display: flex; flex-wrap: wrap; gap: 6px; }
+        .skill-chip {
+            background: var(--blue-pale);
+            border: 1px solid rgba(10,102,194,0.25);
+            color: #7ab8f5;
+            padding: 3px 10px;
+            border-radius: 20px;
+            font-size: 11px; font-weight: 500;
+        }
+
+        /* ── MAIN PANEL (right) ── */
+        .main-panel { display: flex; flex-direction: column; gap: 16px; }
+
+        /* tabs */
+        .editor-card { }
+        .card-header { padding: 20px 24px 0; border-bottom: 1px solid var(--border); }
+        .card-title { font-family: 'IBM Plex Serif', serif; font-size: 17px; font-weight: 600; margin-bottom: 16px; display: flex; align-items: center; gap: 10px; }
+        .card-title .badge { font-family: 'IBM Plex Sans', sans-serif; font-size: 10px; font-weight: 600; background: var(--blue-pale); color: var(--blue-glow); padding: 2px 8px; border-radius: 20px; }
+        .tabs { display: flex; gap: 0; }
+        .tab-btn {
+            padding: 10px 18px;
+            background: none; border: none; border-bottom: 2px solid transparent;
+            color: var(--muted); font-family: inherit; font-size: 13px; font-weight: 500;
+            cursor: pointer; transition: var(--transition); white-space: nowrap;
+        }
+        .tab-btn:hover { color: var(--white); }
+        .tab-btn.active { color: var(--blue-glow); border-bottom-color: var(--blue-glow); }
+        .card-body { padding: 24px; }
+        .tab-content { display: none; }
+        .tab-content.active { display: block; }
+
+        /* form */
+        .form-grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+        .form-group { margin-bottom: 16px; }
+        .form-group:last-child { margin-bottom: 0; }
+        label {
+            display: block;
+            font-size: 11px; font-weight: 600; text-transform: uppercase;
+            letter-spacing: 0.7px; color: var(--muted); margin-bottom: 6px;
+        }
+        label .req { color: var(--blue-glow); margin-left: 2px; }
+        input[type=text], input[type=email], input[type=tel], input[type=date], input[type=url], textarea, select {
+            width: 100%;
+            background: rgba(255,255,255,0.04);
+            border: 1px solid var(--border);
+            border-radius: 6px;
+            padding: 9px 12px;
+            font-family: 'IBM Plex Sans', sans-serif;
+            font-size: 13px;
+            color: var(--white);
+            outline: none;
+            transition: var(--transition);
+            appearance: none;
+        }
+        input:focus, textarea:focus, select:focus {
+            border-color: var(--border-focus);
+            background: rgba(10,102,194,0.06);
+            box-shadow: 0 0 0 3px rgba(10,102,194,0.1);
+        }
+        input[readonly] { color: var(--muted); cursor: not-allowed; }
+        textarea { resize: vertical; min-height: 90px; line-height: 1.5; }
+        select option { background: var(--navy-card); }
+
+        /* toggle */
+        .toggle-wrap { display: flex; align-items: center; gap: 12px; }
+        .toggle-switch {
+            width: 44px; height: 24px;
+            background: rgba(255,255,255,0.1);
+            border-radius: 12px;
+            position: relative;
+            cursor: pointer;
+            transition: background var(--transition);
+            flex-shrink: 0;
+        }
+        .toggle-switch.on { background: var(--green); }
+        .toggle-switch::after {
+            content: '';
+            position: absolute;
+            width: 18px; height: 18px;
+            border-radius: 50%;
+            background: white;
+            top: 3px; left: 3px;
+            transition: left var(--transition);
+        }
+        .toggle-switch.on::after { left: 23px; }
+        .toggle-label { font-size: 13px; color: var(--white); }
+        input.toggle-real { display: none; }
+
+        /* skills tab */
+        .skill-search-wrap { position: relative; margin-bottom: 12px; }
+        .skill-search-wrap input { padding-left: 34px; }
+        .skill-search-wrap .ico { position: absolute; left: 11px; top: 50%; transform: translateY(-50%); color: var(--muted); font-size: 13px; }
+        .skill-results {
+            border: 1px solid var(--border);
+            border-radius: 6px;
+            max-height: 200px;
+            overflow-y: auto;
+            background: var(--navy);
+        }
+        .skill-results::-webkit-scrollbar { width: 4px; }
+        .skill-results::-webkit-scrollbar-thumb { background: rgba(255,255,255,0.1); border-radius: 2px; }
+        .skill-row {
+            display: flex; align-items: center; justify-content: space-between;
+            padding: 9px 14px;
+            border-bottom: 1px solid var(--border);
+            transition: background var(--transition);
+        }
+        .skill-row:last-child { border-bottom: none; }
+        .skill-row:hover { background: rgba(255,255,255,0.03); }
+        .skill-row-name { font-size: 13px; font-weight: 500; }
+        .skill-row-cat { font-size: 10px; color: var(--blue-glow); text-transform: capitalize; margin-top: 1px; }
+        .btn-add-skill {
+            font-family: inherit; font-size: 11px; font-weight: 600;
+            padding: 4px 10px; border-radius: 4px;
+            border: 1px solid var(--blue);
+            color: var(--blue-glow); background: transparent;
+            cursor: pointer; transition: var(--transition);
+        }
+        .btn-add-skill:hover { background: var(--blue-pale); }
+        .btn-add-skill:disabled { border-color: var(--border); color: var(--muted); cursor: not-allowed; background: none; }
+
+        .selected-skills-wrap { margin-top: 16px; }
+        .selected-label { font-size: 11px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.7px; color: var(--muted); margin-bottom: 10px; }
+        .selected-skills { display: flex; flex-wrap: wrap; gap: 7px; }
+        .selected-tag {
+            display: inline-flex; align-items: center; gap: 6px;
+            background: var(--blue-pale);
+            border: 1px solid rgba(10,102,194,0.25);
+            color: #7ab8f5;
+            padding: 4px 6px 4px 10px;
+            border-radius: 20px; font-size: 12px; font-weight: 500;
+        }
+        .selected-tag .tag-actions { display: inline-flex; align-items: center; gap: 2px; }
+        .tag-btn {
+            background: none; border: none; color: #7ab8f5; cursor: pointer;
+            font-size: 10px; padding: 2px 3px; border-radius: 3px;
+            transition: background var(--transition); line-height: 1;
+        }
+        .tag-btn:hover { background: rgba(10,102,194,0.2); }
+        .tag-btn.remove { color: #e57373; }
+        .tag-btn:disabled { opacity: 0.3; cursor: not-allowed; }
+
+        /* alert */
+        .alert {
+            padding: 10px 14px;
+            border-radius: 6px;
+            font-size: 12px; font-weight: 500;
+            margin-bottom: 16px;
+            display: none;
+            animation: fadeIn 0.2s ease;
+        }
+        .alert.show { display: block; }
+        .alert-success { background: var(--green-pale); border: 1px solid rgba(5,118,66,0.3); color: #4caf83; }
+        .alert-error { background: rgba(220,53,69,0.1); border: 1px solid rgba(220,53,69,0.3); color: #e57373; }
+        @keyframes fadeIn { from{opacity:0;transform:translateY(-4px)} to{opacity:1;transform:none} }
+
+        /* action buttons */
+        .card-footer {
+            padding: 16px 24px;
+            border-top: 1px solid var(--border);
+            display: flex; gap: 10px; align-items: center;
+        }
+        .btn-primary {
+            background: var(--blue);
+            color: white;
+            border: none;
+            padding: 9px 20px;
+            border-radius: 20px;
+            font-family: inherit; font-size: 13px; font-weight: 600;
+            cursor: pointer;
+            transition: var(--transition);
+        }
+        .btn-primary:hover { background: var(--blue-glow); box-shadow: 0 4px 16px rgba(10,102,194,0.35); }
+        .btn-ghost {
+            background: transparent;
+            color: var(--muted);
+            border: 1px solid var(--border);
+            padding: 9px 20px;
+            border-radius: 20px;
+            font-family: inherit; font-size: 13px; font-weight: 500;
+            cursor: pointer;
+            transition: var(--transition);
+        }
+        .btn-ghost:hover { color: var(--white); border-color: rgba(255,255,255,0.15); }
+
+        /* external profile actions */
+        .ext-actions { display: flex; gap: 10px; margin-left: auto; }
+        .btn-follow {
+            background: transparent;
+            border: 1px solid var(--blue);
+            color: var(--blue-glow);
+            padding: 7px 18px;
+            border-radius: 20px;
+            font-family: inherit; font-size: 13px; font-weight: 600;
+            cursor: pointer; transition: var(--transition);
+        }
+        .btn-follow:hover, .btn-follow.following { background: var(--blue); color: white; }
+        .btn-connect {
+            background: var(--blue);
+            color: white;
+            border: none;
+            padding: 7px 18px;
+            border-radius: 20px;
+            font-family: inherit; font-size: 13px; font-weight: 600;
+            cursor: pointer; transition: var(--transition);
+        }
+        .btn-connect:hover { background: var(--blue-glow); }
+        .btn-connect:disabled { background: var(--muted); cursor: not-allowed; }
+
+        /* empty state */
+        .empty-chip { font-size: 12px; color: var(--muted); font-style: italic; }
+
+        /* responsive */
+        @media (max-width: 780px) {
+            .page-wrap { grid-template-columns: 1fr; }
+            .form-grid-2 { grid-template-columns: 1fr; }
+            .topnav { padding: 0 16px; }
+            .topnav .logo { font-size: 17px; }
+            .nav-search { display: none; }
+        }
+    </style>
+</head>
+<body>
+
+<!-- TOPNAV -->
+<nav class="topnav">
+    <div class="logo">ConnectSphere</div>
+    <div class="nav-search">
+        <span class="icon">⌕</span>
+        <input type="text" placeholder="Search people, jobs, companies…">
+    </div>
+    <div class="nav-spacer"></div>
+    <div class="nav-actions">
+        <div class="nav-avatar" id="headerAvatar">U</div>
+        <button class="btn-logout" onclick="logoutUser()">Sign out</button>
+    </div>
+</nav>
+
+<!-- PAGE -->
+<div class="page-wrap">
+
+    <!-- LEFT: Profile Summary Card -->
+    <aside>
+        <div class="card">
+            <div class="profile-banner"></div>
+            <div class="profile-avatar-wrap">
+                <div class="profile-avatar" id="profileAvatarLg">📷</div>
+            </div>
+            <div class="profile-main-info">
+                <div class="profile-name" id="previewName">Your Name</div>
+                <div class="profile-title" id="previewIndustry">Industry not set</div>
+                <div class="profile-location" id="previewLocation">📍 Location not set</div>
+                <div id="openBadgeWrap" style="display:none">
+                    <span class="open-badge"><span class="dot"></span>Open to Work</span>
+                </div>
+            </div>
+
+            <div class="profile-divider"></div>
+
+            <div class="completion-section">
+                <div class="completion-label">Profile Completion <span id="completionPct">20%</span></div>
+                <div class="completion-track">
+                    <div class="completion-fill" id="completionBar" style="width:20%"></div>
+                </div>
+            </div>
+
+            <div class="profile-divider"></div>
+
+            <div class="profile-stats">
+                <div class="stat-item">
+                    <div class="stat-num" id="skillCount">0</div>
+                    <div class="stat-lbl">Skills</div>
+                </div>
+                <div class="stat-item">
+                    <div class="stat-num">–</div>
+                    <div class="stat-lbl">Connections</div>
+                </div>
+                <div class="stat-item">
+                    <div class="stat-num">–</div>
+                    <div class="stat-lbl">Views</div>
+                </div>
+            </div>
+
+            <div class="profile-divider"></div>
+
+            <div class="skills-preview" id="sideSkillsWrap">
+                <div class="section-label">Top Skills</div>
+                <div class="skill-chips" id="sideSkills">
+                    <span class="empty-chip">No skills added</span>
+                </div>
+            </div>
+        </div>
+    </aside>
+
+    <!-- RIGHT: Editor -->
+    <main class="main-panel">
+
+        <div class="card editor-card">
+            <div class="card-header">
+                <div class="card-title">
+                    <span id="cardTitle">Edit Profile</span>
+                    <span class="badge" id="profileBadge">YOU</span>
+                    <div class="ext-actions" id="externalProfileActions" style="display:none">
+                        <button class="btn-follow" id="followBtn" onclick="toggleFollow()">Follow</button>
+                        <button class="btn-connect" id="connectBtn" onclick="sendConnectionRequest()">Connect</button>
+                    </div>
+                </div>
+                <div class="tabs">
+                    <button class="tab-btn active" onclick="switchTab('basic', this)">Basic Info</button>
+                    <button class="tab-btn" onclick="switchTab('professional', this)">Professional</button>
+                    <button class="tab-btn" onclick="switchTab('skills', this)">Skills</button>
+                </div>
+            </div>
+
+            <div class="card-body">
+                <div id="alertContainer"></div>
+
+                <!-- BASIC TAB -->
+                <div id="basic" class="tab-content active">
+                    <div class="form-group">
+                        <label>Full Name <span class="req">*</span></label>
+                        <input type="text" id="fullName" placeholder="Your full name">
+                    </div>
+                    <div class="form-grid-2">
+                        <div class="form-group">
+                            <label>Email <span class="req">*</span></label>
+                            <input type="email" id="email" placeholder="your@email.com" readonly>
+                        </div>
+                        <div class="form-group">
+                            <label>Phone</label>
+                            <input type="tel" id="phone" placeholder="+1 234 567 8900">
+                        </div>
+                    </div>
+                    <div class="form-grid-2">
+                        <div class="form-group">
+                            <label>Date of Birth</label>
+                            <input type="date" id="dob">
+                        </div>
+                        <div class="form-group">
+                            <label>Location</label>
+                            <input type="text" id="location" placeholder="City, Country">
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label>Website / Portfolio URL</label>
+                        <input type="url" id="websiteUrl" placeholder="https://yourportfolio.com">
+                    </div>
+                </div>
+
+                <!-- PROFESSIONAL TAB -->
+                <div id="professional" class="tab-content">
+                    <div class="form-group">
+                        <label>Professional Summary</label>
+                        <textarea id="summary" placeholder="Describe your professional background and experience…"></textarea>
+                    </div>
+                    <div class="form-group">
+                        <label>Industry</label>
+                        <select id="industry">
+                            <option value="">Select an industry</option>
+                            <option value="Technology">Technology</option>
+                            <option value="Finance">Finance</option>
+                            <option value="Healthcare">Healthcare</option>
+                            <option value="Retail">Retail</option>
+                            <option value="Manufacturing">Manufacturing</option>
+                            <option value="Education">Education</option>
+                            <option value="Other">Other</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <div class="toggle-wrap">
+                            <div class="toggle-switch" id="toggleSwitch" onclick="toggleWork()"></div>
+                            <input type="checkbox" class="toggle-real" id="openToWork">
+                            <span class="toggle-label">Open to Work Opportunities</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- SKILLS TAB -->
+                <div id="skills" class="tab-content">
+                    <div class="skill-search-wrap">
+                        <span class="ico">⌕</span>
+                        <input type="text" id="skillSearchInput" placeholder="Search skills: React, Python, Negotiation…" oninput="filterAvailableSkills()">
+                    </div>
+                    <div class="skill-results" id="skillSearchResults"></div>
+                    <div class="selected-skills-wrap">
+                        <div class="selected-label">Selected Skills</div>
+                        <div class="selected-skills" id="skillsList">
+                            <span class="empty-chip">No skills selected</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="card-footer" id="editorFooter">
+                <button class="btn-primary" onclick="saveProfile()">Save changes</button>
+                <button class="btn-ghost" onclick="cancelProfile()">Cancel</button>
+            </div>
+        </div>
+
+        <!-- Summary preview card (visible when professional tab filled) -->
+        <div class="card" id="summaryCard" style="display:none">
+            <div class="card-body">
+                <div class="section-label">About</div>
+                <p id="summaryPreviewText" style="font-size:13px; color:#c0ccdf; line-height:1.7; margin-top:8px;"></p>
+            </div>
+        </div>
+
+    </main>
+</div>
+
+<script>
+    let currentUser = null;
+    let userSkills = [];
+    let availableSkills = [];
+    let viewedUserId = null;
+    let isViewingOwnProfile = true;
+
+    document.addEventListener('DOMContentLoaded', function() {
+        const token = localStorage.getItem('authToken');
+        if (!token) { window.location.href = '/login'; return; }
+        const params = new URLSearchParams(window.location.search);
+        viewedUserId = params.get('user_id');
+        loadUserProfile();
+    });
+
+    function switchTab(tabName, btn) {
+        document.querySelectorAll('.tab-content').forEach(t => t.classList.remove('active'));
+        document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+        document.getElementById(tabName).classList.add('active');
+        (btn || event.target).classList.add('active');
+    }
+
+    async function loadUserProfile() {
+        try {
+            const token = localStorage.getItem('authToken');
+            const storedUser = JSON.parse(localStorage.getItem('user') || 'null');
+            isViewingOwnProfile = !viewedUserId || viewedUserId === storedUser?.user_id;
+            const profileUrl = isViewingOwnProfile
+                ? '/api/auth/profile'
+                : `/api/auth/user/${encodeURIComponent(viewedUserId)}`;
+            const response = await fetch(profileUrl, { headers: { 'Authorization': `Bearer ${token}` } });
+            if (!response.ok) {
+                if (response.status === 401) { window.location.href = '/login'; return; }
+                throw new Error('Failed to load profile');
+            }
+            const data = await response.json();
+            currentUser = data.user || data;
+            populateForm();
+            if (isViewingOwnProfile) {
+                await loadAvailableSkills();
+                await loadUserSkills();
+            } else {
+                userSkills = [];
+                makeProfileReadOnly();
+            }
+            updatePreview();
+        } catch (error) {
+            console.error('Error loading profile:', error);
+            showAlert('Failed to load profile', 'error');
+        }
+    }
+
+    function populateForm() {
+        document.getElementById('fullName').value = currentUser.full_name || '';
+        document.getElementById('email').value = currentUser.email || '';
+        document.getElementById('phone').value = currentUser.phone || '';
+        document.getElementById('dob').value = currentUser.dob || '';
+        document.getElementById('location').value = currentUser.location || '';
+        document.getElementById('summary').value = currentUser.summary || '';
+        document.getElementById('industry').value = currentUser.industry || '';
+        document.getElementById('websiteUrl').value = currentUser.website_url || '';
+        const openToWork = currentUser.is_open_to_work || false;
+        document.getElementById('openToWork').checked = openToWork;
+        if (openToWork) document.getElementById('toggleSwitch').classList.add('on');
+
+        const initials = currentUser.full_name
+            ? currentUser.full_name.split(' ').map(n => n[0]).join('').toUpperCase()
+            : 'U';
+        document.getElementById('headerAvatar').textContent = initials;
+        document.getElementById('profileAvatarLg').textContent = initials || '📷';
+    }
+
+    function makeProfileReadOnly() {
+        document.getElementById('cardTitle').textContent = (currentUser.full_name || currentUser.user_id) + "'s Profile";
+        document.getElementById('profileBadge').textContent = '👤';
+        document.getElementById('externalProfileActions').style.display = 'flex';
+        document.getElementById('editorFooter').style.display = 'none';
+        document.querySelectorAll('input, textarea, select').forEach(el => el.disabled = true);
+        document.getElementById('toggleSwitch').style.pointerEvents = 'none';
+        document.getElementById('skillSearchInput').style.display = 'none';
+        document.getElementById('skillSearchResults').style.display = 'none';
+    }
+
+    async function loadUserSkills() {
+        try {
+            const token = localStorage.getItem('authToken');
+            const response = await fetch(`/api/auth/user/${currentUser.user_id}/skills`, {
+                headers: { 'Authorization': `Bearer ${token}` }
+            });
+            if (response.ok) {
+                const data = await response.json();
+                userSkills = data.skills || [];
+                displaySkills();
+                updatePreview();
+            }
+        } catch (error) { console.error('Error loading skills:', error); }
+    }
+
+    async function loadAvailableSkills() {
+        try {
+            const response = await fetch('/api/jobs/skills/all');
+            if (!response.ok) throw new Error();
+            const data = await response.json();
+            availableSkills = data.data || data.skills || [];
+            renderSkillSearchResults(availableSkills.slice(0, 40));
+        } catch (error) { console.error('Error loading available skills:', error); }
+    }
+
+    function filterAvailableSkills() {
+        const query = (document.getElementById('skillSearchInput').value || '').trim().toLowerCase();
+        const list = query
+            ? availableSkills.filter(s => s.name.toLowerCase().includes(query)).slice(0, 40)
+            : availableSkills.slice(0, 40);
+        renderSkillSearchResults(list);
+    }
+
+    function renderSkillSearchResults(skills) {
+        const el = document.getElementById('skillSearchResults');
+        if (!el) return;
+        if (!skills.length) {
+            el.innerHTML = '<div style="padding:10px 14px; color:var(--muted); font-size:13px;">No matching skills</div>';
+            return;
+        }
+        el.innerHTML = skills.map(skill => {
+            const added = userSkills.some(s => s.skill_id === skill.skill_id);
+            return `<div class="skill-row">
+                <div>
+                    <div class="skill-row-name">${skill.name}</div>
+                    <div class="skill-row-cat">${skill.category || 'technical'}</div>
+                </div>
+                <button class="btn-add-skill" ${added ? 'disabled' : ''} onclick="selectSkill('${skill.skill_id}')">${added ? 'Added' : '+ Add'}</button>
+            </div>`;
+        }).join('');
+    }
+
+    function selectSkill(skillId) {
+        const skill = availableSkills.find(s => s.skill_id === skillId);
+        if (!skill || userSkills.some(s => s.skill_id === skillId)) return;
+        userSkills.push(skill);
+        displaySkills(); updatePreview(); filterAvailableSkills();
+    }
+
+    function removeSkill(index) { userSkills.splice(index, 1); displaySkills(); updatePreview(); filterAvailableSkills(); }
+    function moveSkillUp(index) {
+        if (index <= 0) return;
+        [userSkills[index], userSkills[index-1]] = [userSkills[index-1], userSkills[index]];
+        displaySkills(); updatePreview();
+    }
+    function moveSkillDown(index) {
+        if (index >= userSkills.length - 1) return;
+        [userSkills[index], userSkills[index+1]] = [userSkills[index+1], userSkills[index]];
+        displaySkills(); updatePreview();
+    }
+
+    function displaySkills() {
+        const el = document.getElementById('skillsList');
+        if (!userSkills.length) {
+            el.innerHTML = '<span class="empty-chip">No skills selected</span>'; return;
+        }
+        el.innerHTML = userSkills.map((skill, i) => `
+            <span class="selected-tag">
+                ${skill.name}
+                <span class="tag-actions">
+                    <button class="tag-btn" title="Up" onclick="moveSkillUp(${i})" ${i===0?'disabled':''}>▲</button>
+                    <button class="tag-btn" title="Down" onclick="moveSkillDown(${i})" ${i===userSkills.length-1?'disabled':''}>▼</button>
+                    <button class="tag-btn remove" title="Remove" onclick="removeSkill(${i})">✕</button>
+                </span>
+            </span>`).join('');
+    }
+
+    function toggleWork() {
+        const cb = document.getElementById('openToWork');
+        const sw = document.getElementById('toggleSwitch');
+        cb.checked = !cb.checked;
+        sw.classList.toggle('on', cb.checked);
+        updatePreview();
+    }
+
+    function updatePreview() {
+        const name = document.getElementById('fullName').value || 'Your Name';
+        const location = document.getElementById('location').value || 'Location not set';
+        const industry = document.getElementById('industry').value || 'Industry not set';
+        const summary = document.getElementById('summary').value || '';
+        const openToWork = document.getElementById('openToWork').checked;
+
+        document.getElementById('previewName').textContent = name;
+        document.getElementById('previewLocation').textContent = '📍 ' + location;
+        document.getElementById('previewIndustry').textContent = industry;
+        document.getElementById('openBadgeWrap').style.display = openToWork ? 'block' : 'none';
+
+        // sidebar skills
+        const sideEl = document.getElementById('sideSkills');
+        document.getElementById('skillCount').textContent = userSkills.length;
+        if (userSkills.length > 0) {
+            sideEl.innerHTML = userSkills.slice(0,5).map(s => `<span class="skill-chip">${s.name}</span>`).join('');
+        } else {
+            sideEl.innerHTML = '<span class="empty-chip">No skills added</span>';
+        }
+
+        // summary card
+        const summaryCard = document.getElementById('summaryCard');
+        const summaryText = document.getElementById('summaryPreviewText');
+        if (summary) {
+            summaryCard.style.display = 'block';
+            summaryText.textContent = summary;
+        } else {
+            summaryCard.style.display = 'none';
+        }
+
+        // completion
+        let done = 0;
+        const fields = ['fullName','email','phone','location','dob','summary','industry'];
+        fields.forEach(id => { if (document.getElementById(id).value) done++; });
+        if (userSkills.length > 0) done++;
+        const pct = Math.round((done / 8) * 100);
+        document.getElementById('completionPct').textContent = pct + '%';
+        document.getElementById('completionBar').style.width = pct + '%';
+    }
+
+    async function saveProfile() {
+        try {
+            const token = localStorage.getItem('authToken');
+            const profileData = {
+                full_name: document.getElementById('fullName').value,
+                phone: document.getElementById('phone').value,
+                dob: document.getElementById('dob').value,
+                location: document.getElementById('location').value,
+                summary: document.getElementById('summary').value,
+                industry: document.getElementById('industry').value,
+                website_url: document.getElementById('websiteUrl').value,
+                is_open_to_work: document.getElementById('openToWork').checked
+            };
+            const response = await fetch('/api/auth/profile', {
+                method: 'PUT',
+                headers: { 'Authorization': `Bearer ${token}`, 'Content-Type': 'application/json' },
+                body: JSON.stringify(profileData)
+            });
+            if (!response.ok) throw new Error('Failed to save profile');
+            await saveUserSkills();
+            showAlert('Profile saved successfully!', 'success');
+        } catch (error) {
+            console.error('Error saving profile:', error);
+            showAlert('Failed to save profile', 'error');
+        }
+    }
+
+    async function saveUserSkills() {
+        const token = localStorage.getItem('authToken');
+        await fetch(`/api/auth/user/${currentUser.user_id}/skills`, {
+            method: 'PUT',
+            headers: { 'Authorization': `Bearer ${token}`, 'Content-Type': 'application/json' },
+            body: JSON.stringify({ skill_ids: userSkills.map(s => s.skill_id) })
+        });
+    }
+
+    function cancelProfile() { loadUserProfile(); showAlert('Changes discarded', 'error'); }
+
+    function showAlert(message, type) {
+        const container = document.getElementById('alertContainer');
+        const div = document.createElement('div');
+        div.className = `alert alert-${type} show`;
+        div.textContent = message;
+        container.innerHTML = '';
+        container.appendChild(div);
+        setTimeout(() => div.remove(), 3000);
+    }
+
+    function logoutUser() {
+        localStorage.removeItem('authToken');
+        localStorage.removeItem('token');
+        localStorage.removeItem('userId');
+        window.location.href = '/login';
+    }
+
+    // Live preview listeners
+    ['fullName','email','phone','location','industry','summary','dob','websiteUrl'].forEach(id => {
+        const el = document.getElementById(id);
+        if (el) { el.addEventListener('input', updatePreview); el.addEventListener('change', updatePreview); }
+    });
+
+    document.getElementById('skillSearchInput').addEventListener('keydown', e => {
+        if (e.key === 'Enter') { e.preventDefault(); filterAvailableSkills(); }
+    });
+
+    // External profile actions
+    async function toggleFollow() {
+        const btn = document.getElementById('followBtn');
+        const isFollowing = btn.classList.contains('following');
+        try {
+            const response = await fetch('/api/relationships/follow/' + viewedUserId, {
+                method: isFollowing ? 'DELETE' : 'POST',
+                headers: { 'Authorization': 'Bearer ' + localStorage.getItem('authToken') }
+            });
+            if (response.ok) {
+                btn.classList.toggle('following', !isFollowing);
+                btn.textContent = isFollowing ? 'Follow' : 'Following';
+            } else { showAlert('Failed to update follow status', 'error'); }
+        } catch { showAlert('Network error', 'error'); }
+    }
+
+    async function sendConnectionRequest() {
+        const btn = document.getElementById('connectBtn');
+        btn.disabled = true;
+        try {
+            const response = await fetch('/api/relationships/connections/request/' + viewedUserId, {
+                method: 'POST',
+                headers: { 'Authorization': 'Bearer ' + localStorage.getItem('authToken') }
+            });
+            const data = await response.json();
+            if (response.ok || data.message?.includes('already') || data.error?.includes('already')) {
+                btn.textContent = 'Pending'; btn.style.background = 'gray';
+                showAlert('Connection request sent!', 'success');
+            } else {
+                showAlert(data.error || 'Failed to send request', 'error');
+                btn.disabled = false;
+            }
+        } catch { btn.disabled = false; showAlert('Network error', 'error'); }
+    }
+</script>
+</body>
+</html>

@@ -1,0 +1,885 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Job Discovery - ConnectSphere</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+
+        header {
+            background: white;
+            padding: 20px;
+            border-radius: 10px;
+            margin-bottom: 30px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        header h1 {
+            color: #333;
+            font-size: 28px;
+        }
+
+        .main-content {
+            display: grid;
+            grid-template-columns: 300px 1fr;
+            gap: 30px;
+        }
+
+        .sidebar {
+            background: white;
+            border-radius: 10px;
+            padding: 20px;
+            box-shadow: 0 2px 15px rgba(0,0,0,0.1);
+            height: fit-content;
+            position: sticky;
+            top: 20px;
+        }
+
+        .sidebar h3 {
+            font-size: 16px;
+            color: #333;
+            margin-bottom: 15px;
+            border-bottom: 2px solid #667eea;
+            padding-bottom: 10px;
+        }
+
+        .filter-group {
+            margin-bottom: 20px;
+        }
+
+        .filter-group label {
+            display: block;
+            font-weight: 600;
+            color: #333;
+            margin-bottom: 8px;
+            font-size: 14px;
+        }
+
+        .filter-group input, .filter-group select {
+            width: 100%;
+            padding: 10px;
+            border: 2px solid #e0e0e0;
+            border-radius: 5px;
+            font-size: 14px;
+        }
+
+        .filter-group input:focus, .filter-group select:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+
+        .filter-checkbox {
+            display: flex;
+            align-items: center;
+            margin-bottom: 8px;
+            cursor: pointer;
+        }
+
+        .filter-checkbox input {
+            width: auto;
+            margin-right: 8px;
+            cursor: pointer;
+        }
+
+        .filter-checkbox label {
+            margin: 0;
+            cursor: pointer;
+            font-weight: 400;
+        }
+
+        .clear-filters {
+            width: 100%;
+            padding: 10px;
+            background: #f0f0f0;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            font-weight: 600;
+            color: #333;
+            margin-top: 15px;
+        }
+
+        .clear-filters:hover {
+            background: #e0e0e0;
+        }
+
+        .jobs-section {
+            background: white;
+            border-radius: 10px;
+            padding: 30px;
+            box-shadow: 0 2px 15px rgba(0,0,0,0.1);
+        }
+
+        .section-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 25px;
+        }
+
+        .section-header h2 {
+            font-size: 22px;
+            color: #333;
+            border-bottom: 3px solid #667eea;
+            padding-bottom: 10px;
+        }
+
+        .sort-group {
+            display: flex;
+            gap: 10px;
+        }
+
+        .sort-group label {
+            margin-bottom: 0;
+            font-size: 13px;
+        }
+
+        .sort-group select {
+            padding: 8px 12px;
+            border: 2px solid #e0e0e0;
+            border-radius: 5px;
+        }
+
+        .jobs-grid {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 20px;
+        }
+
+        .job-card {
+            background: #f8f9fa;
+            border-left: 5px solid #667eea;
+            padding: 20px;
+            border-radius: 5px;
+            transition: all 0.3s;
+            cursor: pointer;
+        }
+
+        .job-card:hover {
+            box-shadow: 0 5px 15px rgba(102, 126, 234, 0.2);
+            background: #f0f4ff;
+        }
+
+        .job-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: start;
+            margin-bottom: 12px;
+        }
+
+        .job-title {
+            font-size: 18px;
+            font-weight: 600;
+            color: #333;
+        }
+
+        .match-score {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 6px 12px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 600;
+        }
+
+        .job-meta {
+            display: grid;
+            grid-template-columns: 1fr 1fr 1fr 1fr;
+            gap: 15px;
+            margin: 15px 0;
+            font-size: 14px;
+        }
+
+        .meta-item {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .meta-value {
+            color: #333;
+            font-weight: 600;
+        }
+
+        .job-description {
+            color: #666;
+            font-size: 14px;
+            line-height: 1.5;
+            margin: 12px 0;
+            max-height: 80px;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .skills-match {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            margin: 12px 0;
+        }
+
+        .skill-tag {
+            display: inline-block;
+            background: #e8eef7;
+            color: #667eea;
+            padding: 4px 10px;
+            border-radius: 15px;
+            font-size: 12px;
+            font-weight: 500;
+        }
+
+        .skill-tag.matched {
+            background: #d4edda;
+            color: #155724;
+        }
+
+        .job-actions {
+            display: flex;
+            gap: 10px;
+            margin-top: 15px;
+        }
+
+        .btn {
+            padding: 10px 15px;
+            border: none;
+            border-radius: 5px;
+            font-weight: 600;
+            cursor: pointer;
+            font-size: 14px;
+            transition: all 0.3s;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 20px rgba(102, 126, 234, 0.4);
+        }
+
+        .btn-secondary {
+            background: #f0f0f0;
+            color: #333;
+        }
+
+        .btn-secondary:hover {
+            background: #e0e0e0;
+        }
+
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.7);
+            z-index: 1000;
+        }
+
+        .modal-content {
+            background: white;
+            border-radius: 10px;
+            max-width: 700px;
+            width: 90%;
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            padding: 30px;
+            box-shadow: 0 5px 30px rgba(0,0,0,0.3);
+            max-height: 90vh;
+            overflow-y: auto;
+        }
+
+        .close-modal {
+            position: absolute;
+            top: 15px;
+            right: 15px;
+            background: #f0f0f0;
+            border: none;
+            width: 30px;
+            height: 30px;
+            border-radius: 50%;
+            cursor: pointer;
+            font-size: 18px;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        label {
+            display: block;
+            font-weight: 600;
+            color: #333;
+            margin-bottom: 8px;
+        }
+
+        textarea {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #e0e0e0;
+            border-radius: 5px;
+            font-size: 14px;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            resize: vertical;
+            min-height: 100px;
+        }
+
+        textarea:focus {
+            outline: none;
+            border-color: #667eea;
+            box-shadow: 0 0 10px rgba(102, 126, 234, 0.1);
+        }
+
+        .btn-group {
+            display: flex;
+            gap: 10px;
+            margin-top: 25px;
+        }
+
+        .btn-group button {
+            flex: 1;
+        }
+
+        .alert {
+            padding: 15px;
+            border-radius: 5px;
+            margin-bottom: 20px;
+            display: none;
+        }
+
+        .alert.show {
+            display: block;
+        }
+
+        .alert-success {
+            background: #d4edda;
+            color: #155724;
+            border: 1px solid #c3e6cb;
+        }
+
+        .alert-error {
+            background: #f8d7da;
+            color: #721c24;
+            border: 1px solid #f5c6cb;
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 40px;
+            color: #999;
+        }
+
+        .stats-bar {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 15px 20px;
+            border-radius: 5px;
+            margin-bottom: 20px;
+            display: flex;
+            justify-content: space-around;
+        }
+
+        .stat-item {
+            text-align: center;
+        }
+
+        .stat-number {
+            font-size: 20px;
+            font-weight: bold;
+        }
+
+        .stat-label {
+            font-size: 12px;
+            opacity: 0.9;
+        }
+
+        @media (max-width: 1024px) {
+            .main-content {
+                grid-template-columns: 1fr;
+            }
+
+            .sidebar {
+                position: static;
+            }
+
+            .job-meta {
+                grid-template-columns: 1fr 1fr;
+            }
+        }
+
+        .back-btn {
+            background: white;
+            color: #667eea;
+            padding: 8px 16px;
+            border: 2px solid #667eea;
+            cursor: pointer;
+        }
+
+        .back-btn:hover {
+            background: #f0f4ff;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>🎯 Discover Jobs</h1>
+            <div>
+                <button class="btn back-btn" onclick="goToDashboard()">← Back to Dashboard</button>
+            </div>
+        </header>
+
+        <div class="main-content">
+            <!-- Sidebar Filters -->
+            <aside class="sidebar">
+                <h3>⚙️ Filters</h3>
+                
+                <div class="filter-group">
+                    <label>Search</label>
+                    <input type="text" id="searchBox" placeholder="Job title, company..." onkeyup="applyFilters()">
+                </div>
+
+                <div class="filter-group">
+                    <label>Location</label>
+                    <input type="text" id="locationFilter" placeholder="City or Country..." onkeyup="applyFilters()">
+                </div>
+
+                <div class="filter-group">
+                    <label>Industry</label>
+                    <select id="industryFilter" onchange="applyFilters()">
+                        <option value="">All Industries</option>
+                        <option value="Technology">Technology</option>
+                        <option value="Finance">Finance</option>
+                        <option value="Healthcare">Healthcare</option>
+                        <option value="Retail">Retail</option>
+                        <option value="Manufacturing">Manufacturing</option>
+                        <option value="Other">Other</option>
+                    </select>
+                </div>
+
+                <div class="filter-group">
+                    <label>Salary Range (Min)</label>
+                    <input type="number" id="salaryFilter" placeholder="Min salary..." onchange="applyFilters()">
+                </div>
+
+                <div class="filter-group">
+                    <h4 style="margin-bottom: 8px;">Status</h4>
+                    <div class="filter-checkbox">
+                        <input type="checkbox" id="openFilter" checked onchange="applyFilters()">
+                        <label for="openFilter">Open Positions</label>
+                    </div>
+                </div>
+
+                <button class="clear-filters" onclick="clearFilters()">Clear Filters</button>
+            </aside>
+
+            <!-- Main Jobs Section -->
+            <main>
+                <div class="jobs-section">
+                    <div class="stats-bar">
+                        <div class="stat-item">
+                            <div class="stat-number" id="totalJobsCount">0</div>
+                            <div class="stat-label">Total Jobs Found</div>
+                        </div>
+                        <div class="stat-item">
+                            <div class="stat-number" id="matchingJobsCount">0</div>
+                            <div class="stat-label">Skill Matches</div>
+                        </div>
+                        <div class="stat-item">
+                            <div class="stat-number" id="applicationsCount">0</div>
+                            <div class="stat-label">My Applications</div>
+                        </div>
+                    </div>
+
+                    <div class="section-header" style="margin-bottom: 20px;">
+                        <h2>Available Jobs</h2>
+                        <div class="sort-group">
+                            <label>Sort by:</label>
+                            <select id="sortBy" onchange="sortJobs()">
+                                <option value="recent">Most Recent</option>
+                                <option value="match">Best Match</option>
+                                <option value="salary">Highest Salary</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div id="alertContainer"></div>
+                    <div id="jobsList" class="jobs-grid"></div>
+                </div>
+            </main>
+        </div>
+    </div>
+
+    <!-- Job Details Modal -->
+    <div id="jobModal" class="modal">
+        <div class="modal-content">
+            <button class="close-modal" onclick="closeJobModal()">×</button>
+            
+            <div id="jobDetails"></div>
+            
+            <div class="btn-group" style="margin-top: 30px;">
+                <button class="btn btn-primary" onclick="applyForJob()">Apply Now</button>
+                <button class="btn btn-secondary" onclick="closeJobModal()">Close</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Application Modal -->
+    <div id="applicationModal" class="modal">
+        <div class="modal-content">
+            <button class="close-modal" onclick="closeApplicationModal()">×</button>
+            <h2 style="margin-bottom: 20px;">Apply for Position</h2>
+            
+            <div id="appAlertContainer"></div>
+
+            <form id="applicationForm" onsubmit="submitApplication(event)">
+                <div class="form-group">
+                    <label>Your Resume (Brief Cover Letter)</label>
+                    <textarea id="resumeText" placeholder="Briefly tell us why you're interested in this position and what makes you a good fit..."></textarea>
+                </div>
+
+                <div class="form-group">
+                    <label>Resume File (Optional)</label>
+                    <input type="file" id="resumeFile" accept=".pdf,.doc,.docx">
+                </div>
+
+                <div class="btn-group">
+                    <button type="submit" class="btn btn-primary">Submit Application</button>
+                    <button type="button" class="btn btn-secondary" onclick="closeApplicationModal()">Cancel</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <script>
+        let allJobs = [];
+        let userSkills = [];
+        let userApplications = [];
+        let selectedJobId = null;
+        let filteredJobs = [];
+
+        document.addEventListener('DOMContentLoaded', function() {
+            const token = localStorage.getItem('token');
+            if (!token) {
+                window.location.href = '/login';
+                return;
+            }
+            loadJobs();
+            loadUserSkills();
+            loadUserApplications();
+        });
+
+        async function loadJobs() {
+            try {
+                const response = await fetch('/api/jobs');
+                if (!response.ok) throw new Error('Failed to load jobs');
+                const data = await response.json();
+                allJobs = data.jobs || [];
+                filteredJobs = [...allJobs];
+                displayJobs();
+                calculateStats();
+            } catch (error) {
+                showAlert('Failed to load jobs', 'error');
+            }
+        }
+
+        async function loadUserSkills() {
+            try {
+                const token = localStorage.getItem('token');
+                const response = await fetch('/api/auth/skills', {
+                    headers: { 'Authorization': `Bearer ${token}` }
+                });
+
+                if (response.ok) {
+                    const data = await response.json();
+                    userSkills = data.skills || [];
+                }
+            } catch (error) {
+                console.error('Error loading skills:', error);
+            }
+        }
+
+        async function loadUserApplications() {
+            try {
+                const token = localStorage.getItem('token');
+                const response = await fetch('/api/jobs/my-applications', {
+                    headers: { 'Authorization': `Bearer ${token}` }
+                });
+
+                if (response.ok) {
+                    const data = await response.json();
+                    userApplications = data.applications || [];
+                    document.getElementById('applicationsCount').textContent = userApplications.length;
+                }
+            } catch (error) {
+                console.error('Error loading applications:', error);
+            }
+        }
+
+        function displayJobs() {
+            const list = document.getElementById('jobsList');
+            
+            if (filteredJobs.length === 0) {
+                list.innerHTML = '<div class="empty-state"><p>No jobs found matching your criteria</p></div>';
+                return;
+            }
+
+            list.innerHTML = filteredJobs.map(job => {
+                const matchPercentage = calculateSkillMatch(job);
+                const hasApplied = userApplications.some(a => a.job_id === job.job_id);
+                const isActive = new Date(job.open_till) > new Date();
+
+                return `
+                    <div class="job-card" onclick="viewJobDetails('${job.job_id}')">
+                        <div class="job-header">
+                            <div>
+                                <div class="job-title">💼 ${job.title}</div>
+                                <div style="color: #666; font-size: 13px; margin-top: 3px;">
+                                    ${getCompanyName(job.company_id)} • ${job.location}
+                                </div>
+                            </div>
+                            ${matchPercentage > 0 ? `<div class="match-score">✓ ${matchPercentage}% Match</div>` : ''}
+                        </div>
+                        
+                        <div class="job-meta">
+                            <div class="meta-item">
+                                <span>💰</span>
+                                <span class="meta-value">${job.salary || 'Competitive'}</span>
+                            </div>
+                            <div class="meta-item">
+                                <span>🏭</span>
+                                <span class="meta-value">${job.industry || 'N/A'}</span>
+                            </div>
+                            <div class="meta-item">
+                                <span>📅</span>
+                                <span class="meta-value">${new Date(job.opened_at).toLocaleDateString()}</span>
+                            </div>
+                            <div class="meta-item">
+                                <span>${hasApplied ? '✅' : '🔄'}</span>
+                                <span class="meta-value">${hasApplied ? 'Applied' : 'New'}</span>
+                            </div>
+                        </div>
+
+                        <div class="job-description">${job.summary}</div>
+
+                        <div class="job-actions">
+                            <button class="btn btn-primary" onclick="openApplicationModal(); event.stopPropagation();">Apply Now</button>
+                            <button class="btn btn-secondary" onclick="event.stopPropagation();">Details</button>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function calculateSkillMatch(job) {
+            // This would involve matching job requirements with user skills
+            // For demo, returning a random match percentage
+            if (userSkills.length === 0) return 0;
+            return Math.floor(Math.random() * 40) + 60;
+        }
+
+        function getCompanyName(companyId) {
+            // This assumes companies are loaded or we fetch required data
+            return 'Company Name';
+        }
+
+        function viewJobDetails(jobId) {
+            const job = allJobs.find(j => j.job_id === jobId);
+            if (!job) return;
+
+            selectedJobId = jobId;
+            const matchPercentage = calculateSkillMatch(job);
+            const hasApplied = userApplications.some(a => a.job_id === jobId);
+
+            let html = `
+                <h2 style="margin-bottom: 15px;">${job.title}</h2>
+                <div style="background: #f0f4ff; padding: 15px; border-radius: 5px; margin-bottom: 20px;">
+                    <p><strong>Company:</strong> ${getCompanyName(job.company_id)}</p>
+                    <p><strong>Location:</strong> ${job.location}</p>
+                    <p><strong>Salary:</strong> ${job.salary || 'Competitive'}</p>
+                    <p><strong>Industry:</strong> ${job.industry}</p>
+                    <p><strong>Posted:</strong> ${new Date(job.opened_at).toLocaleDateString()}</p>
+                    <p><strong>Deadline:</strong> ${new Date(job.open_till).toLocaleDateString()}</p>
+                </div>
+
+                <h3 style="margin-top: 20px; margin-bottom: 10px;">About this Role</h3>
+                <p style="line-height: 1.6; color: #666; margin-bottom: 20px;">${job.summary}</p>
+
+                ${matchPercentage > 0 ? `
+                    <div style="background: #d4edda; padding: 15px; border-radius: 5px; margin-bottom: 20px; border-left: 4px solid #28a745;">
+                        <strong>Your Skills Match: ${matchPercentage}%</strong>
+                        <p style="margin-top: 8px; font-size: 13px;">Your profile matches ${matchPercentage}% of the required skills for this position.</p>
+                    </div>
+                ` : ''}
+
+                ${hasApplied ? `
+                    <div style="background: #d1ecf1; padding: 15px; border-radius: 5px; margin-bottom: 20px; border-left: 4px solid #17a2b8;">
+                        <strong>✓ You've already applied</strong>
+                    </div>
+                ` : ''}
+            `;
+
+            document.getElementById('jobDetails').innerHTML = html;
+            document.getElementById('jobModal').style.display = 'block';
+        }
+
+        function openApplicationModal() {
+            const applicationModal = document.getElementById('applicationModal');
+            applicationModal.style.display = 'block';
+        }
+
+        function closeApplicationModal() {
+            document.getElementById('applicationModal').style.display = 'none';
+        }
+
+        function closeJobModal() {
+            document.getElementById('jobModal').style.display = 'none';
+        }
+
+        async function submitApplication(event) {
+            event.preventDefault();
+
+            const formData = {
+                job_id: selectedJobId,
+                resume_text: document.getElementById('resumeText').value
+            };
+
+            try {
+                const token = localStorage.getItem('token');
+                const response = await fetch('/api/jobs/apply', {
+                    method: 'POST',
+                    headers: {
+                        'Authorization': `Bearer ${token}`,
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify(formData)
+                });
+
+                if (!response.ok) throw new Error('Failed to submit application');
+                
+                showAlert('Application submitted successfully!', 'success');
+                closeApplicationModal();
+                document.getElementById('applicationForm').reset();
+                loadUserApplications();
+            } catch (error) {
+                showAlert('Failed to submit application', 'error');
+            }
+        }
+
+        function applyForJob() {
+            openApplicationModal();
+        }
+
+        function applyFilters() {
+            const searchTerm = document.getElementById('searchBox').value.toLowerCase();
+            const location = document.getElementById('locationFilter').value.toLowerCase();
+            const industry = document.getElementById('industryFilter').value;
+            const openOnly = document.getElementById('openFilter').checked;
+
+            filteredJobs = allJobs.filter(job => {
+                const matchesSearch = job.title.toLowerCase().includes(searchTerm) ||
+                                     getCompanyName(job.company_id).toLowerCase().includes(searchTerm);
+                const matchesLocation = job.location.toLowerCase().includes(location) || location === '';
+                const matchesIndustry = !industry || job.industry === industry;
+                const isActive = new Date(job.open_till) > new Date();
+                const matchesStatus = !openOnly || isActive;
+
+                return matchesSearch && matchesLocation && matchesIndustry && matchesStatus;
+            });
+
+            displayJobs();
+            calculateStats();
+        }
+
+        function sortJobs() {
+            const sortBy = document.getElementById('sortBy').value;
+
+            switch(sortBy) {
+                case 'recent':
+                    filteredJobs.sort((a, b) => new Date(b.opened_at) - new Date(a.opened_at));
+                    break;
+                case 'match':
+                    filteredJobs.sort((a, b) => calculateSkillMatch(b) - calculateSkillMatch(a));
+                    break;
+                case 'salary':
+                    filteredJobs.sort((a, b) => {
+                        const salaryA = parseInt(a.salary) || 0;
+                        const salaryB = parseInt(b.salary) || 0;
+                        return salaryB - salaryA;
+                    });
+                    break;
+            }
+
+            displayJobs();
+        }
+
+        function clearFilters() {
+            document.getElementById('searchBox').value = '';
+            document.getElementById('locationFilter').value = '';
+            document.getElementById('industryFilter').value = '';
+            document.getElementById('salaryFilter').value = '';
+            document.getElementById('openFilter').checked = true;
+            filteredJobs = [...allJobs];
+            displayJobs();
+            calculateStats();
+        }
+
+        function calculateStats() {
+            const totalJobs = filteredJobs.length;
+            const matchingJobs = filteredJobs.filter(j => calculateSkillMatch(j) > 50).length;
+            
+            document.getElementById('totalJobsCount').textContent = totalJobs;
+            document.getElementById('matchingJobsCount').textContent = matchingJobs;
+        }
+
+        function showAlert(message, type) {
+            const container = document.getElementById('alertContainer');
+            const div = document.createElement('div');
+            div.className = `alert alert-${type} show`;
+            div.textContent = message;
+            container.innerHTML = '';
+            container.appendChild(div);
+            setTimeout(() => div.remove(), 3000);
+        }
+
+        function goToDashboard() {
+            window.location.href = '/main-dashboard.html';
+        }
+
+        window.onclick = function(event) {
+            const jobModal = document.getElementById('jobModal');
+            const appModal = document.getElementById('applicationModal');
+            if (event.target === jobModal) jobModal.style.display = 'none';
+            if (event.target === appModal) appModal.style.display = 'none';
+        };
+    </script>
+</body>
+</html>
