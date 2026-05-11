@@ -4,6 +4,40 @@ const User = require('../models/User')
 const Skill = require('../models/Skill')
 const { Op } = require('sequelize')
 const db = require('../config/db')
+const OtpVerification = require('../models/OtpVerification')
+const transporter = require('../config/mailer')
+
+// Generates a random 6-digit OTP string
+function generateOtp() {
+    return Math.floor(100000 + Math.random() * 900000).toString()
+}
+
+// Sends OTP email to user
+async function sendOtpEmail(toEmail, otpCode) {
+    await transporter.sendMail({
+        from: process.env.EMAIL_FROM,
+        to: toEmail,
+        subject: 'Your Verification Code',
+        text: `Your OTP is: ${otpCode}. It expires in 1 minute.`,
+        html: `<p>Your verification code is: <strong style="font-size:24px;">${otpCode}</strong></p><p>This code expires in <strong>1 minute</strong>.</p>`
+    })
+}
+
+// Sends password reset OTP email to user
+async function sendResetOtpEmail(toEmail, otpCode) {
+    await transporter.sendMail({
+        from: process.env.EMAIL_FROM,
+        to: toEmail,
+        subject: 'Your Password Reset Code — ConnectSphere',
+        text: `Your password reset code is: ${otpCode}. It expires in 10 minutes. If you did not request this, ignore this email.`,
+        html: `
+          <p>You requested a password reset for your ConnectSphere account.</p>
+          <p>Your reset code is: <strong style="font-size:28px;letter-spacing:6px;">${otpCode}</strong></p>
+          <p>This code expires in <strong>10 minutes</strong>.</p>
+          <p style="color:#666;font-size:12px;">If you did not request this, you can safely ignore this email.</p>
+        `
+    })
+}
 
 const register = async (req, res) => {
     try {
@@ -63,25 +97,33 @@ const register = async (req, res) => {
             password_hash: hashedPassword
         })
 
-        // Generate JWT token
-        const token = jwt.sign(
-            { user_id: newUser.user_id, email: newUser.email },
-            process.env.JWT_SECRET || 'your-secret-key',
-            { expiresIn: '7d' }
-        )
+        // Generate OTP
+        const otpCode = generateOtp()
+        const expiresAt = new Date(Date.now() + 60 * 1000) // 1 minute from now
 
-        res.status(201).json({
-            message: 'User registered successfully',
-            user: {
-                user_id: newUser.user_id,
-                full_name: newUser.full_name,
-                email: newUser.email,
-                phone: newUser.phone
-            },
-            token: token
+        // Save OTP to database
+        await OtpVerification.create({
+            user_id: newUser.user_id,
+            otp_code: otpCode,
+            expires_at: expiresAt,
+            failed_attempts: 0,
+            is_used: false,
+            regen_count: 0,
+            regen_window_start: new Date()
+        })
+
+        // Send OTP email
+        await sendOtpEmail(newUser.email, otpCode)
+
+        res.status(200).json({
+            message: 'Account created. Please verify your email.',
+            user_id: newUser.user_id
         })
     } catch (err) {
         console.error('Registration error:', err)
+        if (err.message && err.message.includes('Email send failed')) {
+            console.error('Email send failed:', err)
+        }
         res.status(500).json({ error: 'Registration failed' })
     }
 }
@@ -376,6 +418,393 @@ const updateUserSkills = async (req, res) => {
     }
 }
 
+// Verify OTP code
+const verifyOtp = async (req, res) => {
+    try {
+        const { user_id, otp_code } = req.body
+
+        // a) Validate inputs
+        if (!user_id || !otp_code) {
+            return res.status(400).json({ error: 'user_id and otp_code are required' })
+        }
+
+        // b) Find the latest active OTP record
+        const otpRecord = await OtpVerification.findOne({
+            where: { user_id, is_used: false },
+            order: [['id', 'DESC']]
+        })
+
+        // c) Handle "no record found"
+        if (!otpRecord) {
+            return res.status(404).json({ error: 'No pending OTP found. Please request a new one.' })
+        }
+
+        // d) Check if the OTP is expired
+        if (new Date() > otpRecord.expires_at) {
+            await otpRecord.update({ is_used: true })
+            return res.status(400).json({ error: 'OTP has expired. Please request a new one.' })
+        }
+
+        // e) Check if attempts are exhausted
+        if (otpRecord.failed_attempts >= 3) {
+            await otpRecord.update({ is_used: true })
+            return res.status(400).json({ error: 'Too many failed attempts. Please request a new OTP.' })
+        }
+
+        // f) Compare the OTP code
+        if (otp_code !== otpRecord.otp_code) {
+            const newFailedAttempts = otpRecord.failed_attempts + 1
+            const attemptsLeft = 3 - newFailedAttempts
+            const updateData = { failed_attempts: newFailedAttempts }
+            
+            // Mark as used if this is the 3rd failure
+            if (newFailedAttempts >= 3) {
+                updateData.is_used = true
+            }
+            
+            await otpRecord.update(updateData)
+            return res.status(400).json({ error: 'Incorrect OTP.', attempts_left: attemptsLeft })
+        }
+
+        // g) OTP is correct — issue JWT
+        await otpRecord.update({ is_used: true })
+        const user = await User.findByPk(user_id)
+        
+        if (!user) {
+            return res.status(404).json({ error: 'User not found' })
+        }
+
+        const token = jwt.sign(
+            { user_id: user.user_id, email: user.email },
+            process.env.JWT_SECRET || 'your-secret-key',
+            { expiresIn: '7d' }
+        )
+
+        res.status(200).json({
+            message: 'Email verified successfully.',
+            user: {
+                user_id: user.user_id,
+                full_name: user.full_name,
+                email: user.email,
+                phone: user.phone
+            },
+            token: token
+        })
+    } catch (err) {
+        console.error('OTP verification error:', err)
+        res.status(500).json({ error: 'OTP verification failed' })
+    }
+}
+
+// Regenerate OTP with rate limiting
+const regenerateOtp = async (req, res) => {
+    try {
+        const { user_id } = req.body
+
+        // a) Validate input
+        if (!user_id) {
+            return res.status(400).json({ error: 'user_id is required' })
+        }
+
+        // b) Find the user
+        const user = await User.findByPk(user_id)
+        if (!user) {
+            return res.status(404).json({ error: 'User not found' })
+        }
+
+        // c) Find the latest OTP record for this user
+        const otpRecord = await OtpVerification.findOne({
+            where: { user_id },
+            order: [['id', 'DESC']]
+        })
+
+        // d) Check the hourly regeneration cap
+        let isWithinWindow = false
+        if (otpRecord && otpRecord.regen_window_start) {
+            const windowAge = Date.now() - new Date(otpRecord.regen_window_start).getTime()
+            isWithinWindow = windowAge < 60 * 60 * 1000 // 60 minutes in ms
+            
+            if (isWithinWindow && otpRecord.regen_count >= 3) {
+                return res.status(429).json({ error: 'You have requested too many OTPs. Please wait before trying again.' })
+            }
+        }
+
+        // e) Invalidate any existing pending OTP
+        await OtpVerification.update(
+            { is_used: true },
+            { where: { user_id, is_used: false } }
+        )
+
+        // f) Calculate the new regen tracking values
+        let newRegenCount = 1
+        let newRegenWindowStart = new Date()
+
+        if (otpRecord && isWithinWindow) {
+            // We're inside the existing window, increment the counter
+            newRegenCount = otpRecord.regen_count + 1
+            newRegenWindowStart = otpRecord.regen_window_start // keep the original window start
+        }
+        // If outside the window (or no prior record), reset to 1 and start a fresh window
+
+        // g) Generate and store the new OTP
+        const otpCode = generateOtp()
+        const expiresAt = new Date(Date.now() + 60 * 1000)
+
+        await OtpVerification.create({
+            user_id,
+            otp_code: otpCode,
+            expires_at: expiresAt,
+            failed_attempts: 0,
+            is_used: false,
+            regen_count: newRegenCount,
+            regen_window_start: newRegenWindowStart
+        })
+
+        // h) Send the email
+        await sendOtpEmail(user.email, otpCode)
+
+        // i) Return the response
+        res.status(200).json({ message: 'A new OTP has been sent to your email.' })
+    } catch (err) {
+        console.error('OTP regeneration error:', err)
+        res.status(500).json({ error: 'OTP regeneration failed' })
+    }
+}
+
+// Forgot password - initiate password reset flow
+const forgotPassword = async (req, res) => {
+    try {
+        const { identifier } = req.body
+        const GENERIC_MSG = 'If an account with that username or email exists, you will receive a reset code shortly.'
+
+        // a) Validate input
+        if (!identifier || typeof identifier !== 'string' || identifier.trim().length === 0) {
+            return res.status(400).json({ error: 'Please provide your username or email.' })
+        }
+        const id = identifier.trim()
+
+        // b) Find the user - search both user_id and email columns
+        const user = await User.findOne({
+            where: { [Op.or]: [{ user_id: id }, { email: id }] }
+        })
+
+        // c) Respond identically whether user exists or not (anti-enumeration)
+        if (!user) {
+            return res.status(200).json({ message: GENERIC_MSG })
+        }
+
+        // d) Rate-limit OTP generation (max 3 per hour)
+        const latestOtp = await OtpVerification.findOne({
+            where: { user_id: user.user_id, purpose: 'password_reset' },
+            order: [['id', 'DESC']]
+        })
+
+        if (latestOtp && latestOtp.regen_window_start) {
+            const windowAge = Date.now() - new Date(latestOtp.regen_window_start).getTime()
+            const isWithinWindow = windowAge < 60 * 60 * 1000
+
+            if (isWithinWindow && latestOtp.regen_count >= 3) {
+                // Still return 200 + generic message — do not leak rate-limit info to attackers
+                return res.status(200).json({ message: GENERIC_MSG })
+            }
+        }
+
+        // e) Invalidate any existing pending reset OTPs for this user
+        await OtpVerification.update(
+            { is_used: true },
+            { where: { user_id: user.user_id, purpose: 'password_reset', is_used: false } }
+        )
+
+        // f) Calculate regen tracking values
+        let newRegenCount = 1
+        let newRegenWindowStart = new Date()
+
+        if (latestOtp && latestOtp.regen_window_start) {
+            const windowAge = Date.now() - new Date(latestOtp.regen_window_start).getTime()
+            if (windowAge < 60 * 60 * 1000) {
+                newRegenCount = latestOtp.regen_count + 1
+                newRegenWindowStart = latestOtp.regen_window_start
+            }
+        }
+
+        // g) Generate OTP and set 10-minute expiry
+        const otpCode = generateOtp()
+        const expiresAt = new Date(Date.now() + 10 * 60 * 1000)  // 10 minutes
+
+        // h) Save new OTP record with purpose: 'password_reset'
+        await OtpVerification.create({
+            user_id: user.user_id,
+            otp_code: otpCode,
+            expires_at: expiresAt,
+            failed_attempts: 0,
+            is_used: false,
+            regen_count: newRegenCount,
+            regen_window_start: newRegenWindowStart,
+            purpose: 'password_reset',
+            reset_token: null
+        })
+
+        // i) Send the OTP email
+        await sendResetOtpEmail(user.email, otpCode)
+
+        // j) Return the generic success response
+        return res.status(200).json({ message: GENERIC_MSG, user_id: user.user_id })
+    } catch (err) {
+        console.error('Forgot password error:', err)
+        res.status(500).json({ error: 'Failed to process password reset request' })
+    }
+}
+
+// Verify reset OTP and generate secure reset token
+const verifyResetOtp = async (req, res) => {
+    try {
+        const { user_id, otp_code } = req.body
+
+        // a) Validate inputs
+        if (!user_id || !otp_code) {
+            return res.status(400).json({ error: 'user_id and otp_code are required.' })
+        }
+
+        // b) Find the latest active reset OTP record
+        const otpRecord = await OtpVerification.findOne({
+            where: { user_id, is_used: false, purpose: 'password_reset' },
+            order: [['id', 'DESC']]
+        })
+
+        // c) Handle no record found
+        if (!otpRecord) {
+            return res.status(404).json({ error: 'No pending reset code found. Please request a new one.' })
+        }
+
+        // d) Check expiry FIRST (before attempt count)
+        if (new Date() > otpRecord.expires_at) {
+            await otpRecord.update({ is_used: true })
+            return res.status(400).json({ error: 'Reset code has expired. Please request a new one.' })
+        }
+
+        // e) Check if attempts are exhausted
+        if (otpRecord.failed_attempts >= 3) {
+            await otpRecord.update({ is_used: true })
+            return res.status(400).json({ error: 'Too many failed attempts. Please request a new reset code.' })
+        }
+
+        // f) Compare the OTP code
+        if (otp_code !== otpRecord.otp_code) {
+            const newFailed = otpRecord.failed_attempts + 1
+            const attemptsLeft = 3 - newFailed
+            const updateData = { failed_attempts: newFailed }
+
+            if (newFailed >= 3) {
+                updateData.is_used = true  // lock out on 3rd failure
+            }
+
+            await otpRecord.update(updateData)
+            return res.status(400).json({ error: 'Incorrect code.', attempts_left: attemptsLeft })
+        }
+
+        // g) OTP is correct — generate the secure reset token
+        const resetToken = jwt.sign(
+            {
+                user_id: otpRecord.user_id,
+                purpose: 'password_reset',
+                otp_id: otpRecord.id
+            },
+            process.env.RESET_TOKEN_SECRET,
+            { expiresIn: '5m' }
+        )
+
+        // h) Store the reset token on the OTP row and mark OTP as used
+        await otpRecord.update({
+            is_used: true,
+            reset_token: resetToken
+        })
+
+        // i) Return the reset token to the frontend
+        return res.status(200).json({
+            message: 'Code verified. You may now set your new password.',
+            reset_token: resetToken
+        })
+    } catch (err) {
+        console.error('Verify reset OTP error:', err)
+        return res.status(500).json({ error: 'OTP verification failed' })
+    }
+}
+
+// Reset password with reset token
+const resetPassword = async (req, res) => {
+    try {
+        const { reset_token, new_password } = req.body
+
+        // a) Validate inputs
+        if (!reset_token || !new_password) {
+            return res.status(400).json({ error: 'reset_token and new_password are required.' })
+        }
+        if (new_password.length < 8) {
+            return res.status(400).json({ error: 'Password must be at least 8 characters.' })
+        }
+
+        // b) Verify the JWT signature and expiry
+        let decoded
+        try {
+            decoded = jwt.verify(reset_token, process.env.RESET_TOKEN_SECRET)
+        } catch (err) {
+            if (err.name === 'TokenExpiredError') {
+                return res.status(401).json({ error: 'Reset session has expired. Please start over.' })
+            }
+            return res.status(401).json({ error: 'Invalid reset token.' })
+        }
+
+        // Sanity check the purpose claim
+        if (decoded.purpose !== 'password_reset') {
+            return res.status(401).json({ error: 'Invalid reset token.' })
+        }
+
+        // c) Look up the OTP row by reset_token to enforce single-use
+        const otpRecord = await OtpVerification.findOne({
+            where: {
+                reset_token: reset_token,
+                user_id: decoded.user_id,
+                purpose: 'password_reset'
+            }
+        })
+
+        if (!otpRecord) {
+            return res.status(401).json({ error: 'This reset link has already been used or is invalid.' })
+        }
+
+        // d) Find the user
+        const user = await User.findByPk(decoded.user_id)
+        if (!user) {
+            return res.status(404).json({ error: 'User not found.' })
+        }
+
+        // e) Hash the new password
+        const salt = await bcrypt.genSalt(10)
+        const hashedPassword = await bcrypt.hash(new_password, salt)
+
+        // f) Update the password and invalidate the token atomically
+        const transaction = await db.transaction()
+        try {
+            // Update password
+            await user.update({ password_hash: hashedPassword }, { transaction })
+
+            // Consume the reset token — set to null to prevent replay
+            await otpRecord.update({ reset_token: null }, { transaction })
+
+            await transaction.commit()
+        } catch (txErr) {
+            await transaction.rollback()
+            throw txErr
+        }
+
+        // g) Return success
+        return res.status(200).json({ message: 'Password updated successfully. You can now log in.' })
+    } catch (err) {
+        console.error('Reset password error:', err)
+        return res.status(500).json({ error: 'Password reset failed' })
+    }
+}
+
 module.exports = {
     register,
     login,
@@ -384,5 +813,10 @@ module.exports = {
     getMyProfile,
     updateMyProfile,
     getUserSkills,
-    updateUserSkills
+    updateUserSkills,
+    verifyOtp,
+    regenerateOtp,
+    forgotPassword,
+    verifyResetOtp,
+    resetPassword
 }

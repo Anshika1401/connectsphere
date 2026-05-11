@@ -1,0 +1,331 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Verify Code - ConnectSphere</title>
+    <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+        :root {
+            --blue: #0a66c2; --blue-hover: #004182;
+            --bg: #f3f2ef; --white: #fff; --border: #d0ccc8;
+            --text: #1d2226; --sub: rgba(0,0,0,0.6);
+            --error: #cc1016; --success: #057642;
+            --font: 'IBM Plex Sans', sans-serif;
+        }
+        body { font-family: var(--font); background: var(--bg); min-height: 100vh; display: flex; flex-direction: column; }
+        nav {
+            background: var(--white); border-bottom: 1px solid var(--border);
+            padding: 0 24px; height: 56px; display: flex; align-items: center;
+        }
+        .nav-logo { display: flex; align-items: center; gap: 6px; font-size: 20px; font-weight: 700; color: var(--blue); }
+        .nav-logo svg { width: 34px; height: 34px; }
+        .nav-links { margin-left: auto; display: flex; gap: 6px; align-items: center; }
+        .nav-links a { font-size: 13px; color: var(--sub); text-decoration: none; padding: 6px 10px; border-radius: 4px; transition: color 0.15s; }
+        .nav-links a:hover { color: var(--blue); }
+
+        main { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 40px 16px; }
+        .hero { text-align: center; margin-bottom: 28px; }
+        .hero h1 { font-size: 30px; font-weight: 400; color: var(--text); line-height: 1.3; max-width: 380px; margin: 0 auto; }
+
+        .card {
+            background: var(--white); border-radius: 10px; padding: 32px 36px;
+            width: 100%; max-width: 400px;
+            box-shadow: 0 2px 24px rgba(0,0,0,0.1);
+        }
+        .card h2 { font-size: 24px; font-weight: 600; color: var(--text); margin-bottom: 24px; }
+
+        .form-group { margin-bottom: 18px; }
+        .form-group label { display: block; font-size: 13px; font-weight: 600; color: var(--text); margin-bottom: 6px; }
+        .input-wrap { position: relative; }
+        .form-group input {
+            width: 100%; padding: 11px 14px; border: 1.5px solid #b0b0b0;
+            border-radius: 5px; font-size: 15px; color: var(--text);
+            font-family: var(--font); outline: none; transition: border-color 0.2s;
+            background: var(--white);
+        }
+        .form-group input:focus { border-color: var(--blue); }
+
+        #otpInput {
+            text-align: center;
+            font-size: 28px;
+            letter-spacing: 12px;
+            font-weight: 600;
+            font-family: 'Courier New', monospace;
+        }
+
+        .btn-primary {
+            width: 100%; padding: 13px; border-radius: 28px;
+            background: var(--blue); border: none; color: #fff;
+            font-size: 16px; font-weight: 600; cursor: pointer;
+            font-family: var(--font); transition: background 0.2s; margin-top: 4px;
+        }
+        .btn-primary:hover { background: var(--blue-hover); }
+        .btn-primary:disabled { opacity: 0.6; cursor: not-allowed; }
+
+        .message { padding: 12px 14px; border-radius: 6px; margin-bottom: 16px; font-size: 13px; display: none; }
+        .message.success { background: #e7f3ee; color: var(--success); border: 1px solid #c3e6cb; display: block; }
+        .message.error { background: #fdecea; color: var(--error); border: 1px solid #f5c6c6; display: block; }
+        .message.info { background: #e8f3ff; color: var(--blue); border: 1px solid #b8dff1; display: block; }
+
+        .spinner { display: none; width: 18px; height: 18px; border: 2px solid rgba(255,255,255,0.4); border-top-color: white; border-radius: 50%; animation: spin 0.7s linear infinite; margin: 0 auto; }
+        .spinner.active { display: inline-block; }
+        @keyframes spin { to { transform: rotate(360deg); } }
+
+        .bottom-link { text-align: center; margin-top: 20px; font-size: 14px; color: var(--sub); }
+        .bottom-link a { color: var(--blue); font-weight: 600; text-decoration: none; }
+        .bottom-link a:hover { text-decoration: underline; }
+
+        #otp-subtitle { font-size: 14px; color: rgba(0,0,0,0.6); margin-bottom: 20px; }
+        #otp-attempts { font-size: 13px; color: #666; margin-bottom: 8px; }
+        #otp-timer { font-size: 12px; color: #666; margin-bottom: 16px; }
+
+        #otpResendBtn {
+            background: none;
+            border: none;
+            color: var(--blue);
+            cursor: pointer;
+            font-size: 13px;
+            text-decoration: underline;
+            display: none;
+            font-family: inherit;
+            padding: 0;
+            margin-top: 12px;
+        }
+        #otpResendBtn:hover { text-decoration: underline; }
+        #otpResendBtn:disabled { color: #999; cursor: not-allowed; }
+
+        footer { background: var(--white); border-top: 1px solid var(--border); padding: 14px 24px; display: flex; flex-wrap: wrap; justify-content: center; gap: 8px 16px; }
+        footer a { font-size: 12px; color: var(--sub); text-decoration: none; }
+        footer a:hover { text-decoration: underline; color: var(--blue); }
+    </style>
+</head>
+<body>
+<nav>
+    <div class="nav-logo">
+        <svg viewBox="0 0 34 34" xmlns="http://www.w3.org/2000/svg">
+            <rect width="34" height="34" rx="5" fill="#0A66C2"/>
+            <path d="M7 12h5v15H7V12zm2.5-7a2.5 2.5 0 1 1 0 5 2.5 2.5 0 0 1 0-5zM15 12h4.8v2h.07C20.6 12.6 22 12 24 12c4.4 0 5 2.9 5 6.6V27h-5v-7.5c0-1.8 0-4-2.5-4S19 17.5 19 19.5V27h-4V12z" fill="#fff"/>
+        </svg>
+        ConnectSphere
+    </div>
+</nav>
+
+<main>
+    <div class="card">
+        <h2>Enter your reset code</h2>
+        <p id="otp-subtitle" style="font-size:14px; color:rgba(0,0,0,0.6); margin-bottom:20px;"></p>
+        <div id="otp-message" class="message"></div>
+        <div class="form-group">
+            <input type="text" id="otpInput"
+                   maxlength="6" inputmode="numeric" autocomplete="one-time-code"
+                   placeholder="_ _ _ _ _ _">
+        </div>
+        <p id="otp-attempts" style="font-size:13px; color:rgba(0,0,0,0.6);">3 attempts remaining</p>
+        <p id="otp-timer" style="font-size:12px; color:#666;"></p>
+        <button class="btn-primary" id="otpVerifyBtn">Verify code</button>
+        <button id="otpResendBtn"
+                style="display:none; background:none; border:none; color:#0a66c2;
+                       cursor:pointer; font-size:13px; margin-top:12px; text-decoration:underline;">
+            Resend code
+        </button>
+        <div class="bottom-link" style="margin-top:16px;">
+            <a href="/forgot-password.html">← Use a different account</a>
+        </div>
+    </div>
+</main>
+
+<footer>
+    <a href="#">ConnectSphere © 2025</a>
+    <a href="#">About</a>
+    <a href="#">Accessibility</a>
+    <a href="#">User Agreement</a>
+    <a href="#">Privacy Policy</a>
+    <a href="#">Help Center</a>
+</footer>
+
+<script>
+// Read state from sessionStorage
+const userId = sessionStorage.getItem('reset_user_id')
+const userEmail = sessionStorage.getItem('reset_user_email')
+const purpose = sessionStorage.getItem('otp_flow_purpose')
+const successRedirect = sessionStorage.getItem('otp_success_redirect')
+
+// Guard clause — redirect back if state is missing
+if (!userId || !purpose) {
+    window.location.href = '/forgot-password.html'
+}
+
+// OTP state object
+const otpState = {
+    timerInterval: null,
+    attemptsLeft: 3
+}
+
+// On page load — populate subtitle with masked email
+window.addEventListener('DOMContentLoaded', () => {
+    const [localPart, domain] = userEmail.split('@')
+    const masked = localPart.slice(0, 2) + '*****'
+    document.getElementById('otp-subtitle').textContent =
+        `We sent a 6-digit code to ${masked}@${domain}. Enter it below.`
+    startOtpTimer(10 * 60) // 10 minutes for reset OTP
+})
+
+function startOtpTimer(seconds) {
+    if (otpState.timerInterval) clearInterval(otpState.timerInterval)
+    const timerEl = document.getElementById('otp-timer')
+    let remaining = seconds
+
+    function updateDisplay() {
+        const m = Math.floor(remaining / 60)
+        const s = remaining % 60
+        timerEl.textContent = `Code expires in ${m}:${s.toString().padStart(2, '0')}`
+        timerEl.style.color = remaining <= 30 ? '#cc1016' : '#666'
+    }
+
+    updateDisplay()
+    otpState.timerInterval = setInterval(() => {
+        remaining--
+        if (remaining <= 0) {
+            clearInterval(otpState.timerInterval)
+            timerEl.textContent = 'Code has expired.'
+            timerEl.style.color = '#cc1016'
+            document.getElementById('otpVerifyBtn').disabled = true
+            document.getElementById('otpResendBtn').style.display = 'inline'
+            showOtpMsg('Your code has expired. Please request a new one.', 'error')
+        } else {
+            updateDisplay()
+        }
+    }, 1000)
+}
+
+function showOtpMsg(text, type) {
+    const el = document.getElementById('otp-message')
+    el.textContent = text
+    el.className = 'message' + (type ? ' ' + type : '')
+}
+
+// Verify button click handler
+document.getElementById('otpVerifyBtn').addEventListener('click', async () => {
+    const otpCode = document.getElementById('otpInput').value.trim()
+    const msgEl = document.getElementById('otp-message')
+
+    if (!/^\d{6}$/.test(otpCode)) {
+        showOtpMsg('Please enter a valid 6-digit code.', 'error')
+        return
+    }
+
+    document.getElementById('otpVerifyBtn').disabled = true
+    showOtpMsg('Verifying...', 'info')
+
+    try {
+        // Choose the correct API endpoint based on purpose
+        const endpoint = purpose === 'password_reset'
+            ? '/api/auth/verify-reset-otp'
+            : '/api/auth/verify-otp'
+
+        const res = await fetch(endpoint, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ user_id: userId, otp_code: otpCode })
+        })
+        const data = await res.json()
+
+        if (res.ok) {
+            clearInterval(otpState.timerInterval)
+            showOtpMsg('Code verified! Redirecting...', 'success')
+
+            if (purpose === 'password_reset') {
+                // Store the reset token for the next page
+                sessionStorage.setItem('reset_token', data.reset_token)
+            } else {
+                // Signup flow: store auth token
+                localStorage.setItem('authToken', data.token)
+                localStorage.setItem('token', data.token)
+                localStorage.setItem('user', JSON.stringify(data.user))
+            }
+
+            setTimeout(() => { window.location.href = successRedirect }, 1500)
+
+        } else {
+            if (data.attempts_left !== undefined && data.attempts_left > 0) {
+                document.getElementById('otp-attempts').textContent =
+                    `${data.attempts_left} attempt${data.attempts_left === 1 ? '' : 's'} remaining`
+                showOtpMsg(`Incorrect code. ${data.attempts_left} attempt${data.attempts_left === 1 ? '' : 's'} remaining.`, 'error')
+                document.getElementById('otpInput').value = ''
+                document.getElementById('otpInput').focus()
+                document.getElementById('otpVerifyBtn').disabled = false
+            } else {
+                // Exhausted or expired
+                showOtpMsg(data.error || 'Verification failed. Please request a new code.', 'error')
+                clearInterval(otpState.timerInterval)
+                document.getElementById('otpResendBtn').style.display = 'inline'
+                // Keep verify button disabled
+            }
+        }
+    } catch (err) {
+        showOtpMsg('Network error. Please try again.', 'error')
+        document.getElementById('otpVerifyBtn').disabled = false
+    }
+})
+
+// Resend button click handler
+document.getElementById('otpResendBtn').addEventListener('click', async () => {
+    const resendBtn = document.getElementById('otpResendBtn')
+    resendBtn.disabled = true
+    showOtpMsg('Sending a new code...', 'info')
+
+    // Choose endpoint based on purpose
+    const endpoint = purpose === 'password_reset'
+        ? '/api/auth/forgot-password'
+        : '/api/auth/regenerate-otp'
+
+    // Build the correct body based on purpose
+    const body = purpose === 'password_reset'
+        ? { identifier: userId }
+        : { user_id: userId }
+
+    try {
+        const res = await fetch(endpoint, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(body)
+        })
+        const data = await res.json()
+
+        if (res.ok) {
+            showOtpMsg('A new code has been sent to your email.', 'success')
+            document.getElementById('otpInput').value = ''
+            document.getElementById('otpInput').focus()
+            document.getElementById('otp-attempts').textContent = '3 attempts remaining'
+            document.getElementById('otpVerifyBtn').disabled = false
+            resendBtn.style.display = 'none'
+            resendBtn.disabled = false
+            startOtpTimer(10 * 60)
+        } else {
+            showOtpMsg(data.error || 'Could not resend code. Please try again later.', 'error')
+            resendBtn.disabled = false
+        }
+    } catch (err) {
+        showOtpMsg('Network error. Please try again.', 'error')
+        resendBtn.disabled = false
+    }
+})
+
+// Digit-only input filter
+const otpInput = document.getElementById('otpInput')
+otpInput.addEventListener('keydown', (e) => {
+    const allowed = ['Backspace', 'Delete', 'Tab', 'ArrowLeft', 'ArrowRight']
+    if (allowed.includes(e.key) || e.ctrlKey || e.metaKey) return
+    if (!/^\d$/.test(e.key)) e.preventDefault()
+})
+otpInput.addEventListener('input', () => {
+    otpInput.value = otpInput.value.replace(/\D/g, '').slice(0, 6)
+    if (otpInput.value.length === 6) {
+        document.getElementById('otpVerifyBtn').focus()
+    }
+})
+</script>
+</body>
+</html>

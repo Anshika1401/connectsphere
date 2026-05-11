@@ -17,7 +17,8 @@ const Company = db.define('Company', {
     created_at:  { type: DataTypes.DATE, defaultValue: DataTypes.NOW }
 }, {
     tableName: 'companies',
-    timestamps: false
+    timestamps: false,
+    id: false  // Disable default id field since we're using handle as primary key
 })
 
 module.exports = Company

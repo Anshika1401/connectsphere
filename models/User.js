@@ -9,7 +9,7 @@ const User = db.define('User', {
     full_name: { type: DataTypes.STRING(50), allowNull: false },
     dob:        { type: DataTypes.DATEONLY },
     email:      { type: DataTypes.STRING(100), unique: true, allowNull: false},
-    phone:      { type: DataTypes.STRING(10), unique: true, allowNull: false },
+    phone:      { type: DataTypes.STRING(10), allowNull: true },
 
     summary:         { type: DataTypes.TEXT },
     dp_url:          { type: DataTypes.STRING(500), defaultValue:process.env.DEFAULT_DP },
@@ -28,7 +28,8 @@ const User = db.define('User', {
 
 }, {
     tableName: 'Users',
-    timestamps: false
+    timestamps: false,
+    id: false  // Disable default id field since we're using user_id as primary key
 })
 
 module.exports = User

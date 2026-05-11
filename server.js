@@ -19,6 +19,7 @@ const postRoutes = require('./routes/postRoutes')
 const feedRoutes = require('./routes/feedRoutes')
 const discoveryRoutes = require('./routes/discoveryRoutes')
 const networkRoutes = require('./routes/networkRoutes')
+const messageRoutes = require('./routes/messageRoutes')
 
 const app = express()
 const PORT = process.env.PORT || 3000
@@ -118,6 +119,7 @@ app.use('/api/posts', postRoutes)
 app.use('/api/feed', feedRoutes)
 app.use('/api/discover', discoveryRoutes)
 app.use('/api/network', networkRoutes)
+app.use('/api/messages', messageRoutes)
 
 // Corporate API namespaces
 app.use('/corporate/api/companies', companyRoutes)

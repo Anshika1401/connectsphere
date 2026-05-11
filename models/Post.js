@@ -20,6 +20,7 @@ const Post = db.define('Post', {
 }, {
     tableName: 'posts',
     timestamps: false,
+    id: false,  // Disable default id field since we're using post_id as primary key
     indexes: [
         { fields: ['author_id', 'visibility', 'created_at'], name: 'idx_feed' }
     ]

@@ -3,12 +3,13 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Register - ConnectSphere</title>
+    <title>Join ConnectSphere - Professional Network</title>
+    <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet">
     <style>
         * { margin: 0; padding: 0; box-sizing: border-box; }
 
         body {
-            font-family: -apple-system, 'Segoe UI', Roboto, sans-serif;
+            font-family: 'IBM Plex Sans', -apple-system, sans-serif;
             background: #f3f2ef;
             min-height: 100vh;
             display: flex;
@@ -184,16 +185,101 @@
         }
         footer a { font-size: 12px; color: #666; text-decoration: none; }
         footer a:hover { text-decoration: underline; color: #0a66c2; }
+
+        /* ── OTP PANEL ── */
+        #otpPanel {
+            display: none;
+        }
+
+        #otpPanel h2 {
+            font-size: 22px;
+            font-weight: 600;
+            color: #1d2226;
+            margin-bottom: 12px;
+        }
+
+        #otp-subtitle {
+            font-size: 14px;
+            color: #666;
+            margin-bottom: 20px;
+            line-height: 1.5;
+        }
+
+        #otpInput {
+            width: 100%;
+            padding: 12px;
+            text-align: center;
+            font-size: 28px;
+            letter-spacing: 12px;
+            font-weight: 600;
+            border: 1.5px solid #b0b0b0;
+            border-radius: 4px;
+            outline: none;
+            transition: border-color 0.2s;
+            font-family: 'Courier New', monospace;
+            margin-bottom: 16px;
+        }
+
+        #otpInput:focus {
+            border-color: #0a66c2;
+        }
+
+        #otp-attempts {
+            font-size: 13px;
+            color: #666;
+            margin-bottom: 8px;
+        }
+
+        #otp-timer {
+            font-size: 12px;
+            color: #666;
+            margin-bottom: 16px;
+        }
+
+        #otp-timer.timer-urgent {
+            color: #cc1016;
+            font-weight: 600;
+        }
+
+        #otp-message {
+            margin-bottom: 16px;
+            font-size: 13px;
+            color: #0a66c2;
+            line-height: 1.5;
+        }
+
+        #otpResendBtn {
+            background: none;
+            border: none;
+            color: #0a66c2;
+            cursor: pointer;
+            font-size: 13px;
+            text-decoration: none;
+            display: none;
+            font-family: inherit;
+            padding: 0;
+            margin-top: 12px;
+        }
+
+        #otpResendBtn:hover {
+            text-decoration: underline;
+        }
+
+        #otpResendBtn:disabled {
+            color: #999;
+            cursor: not-allowed;
+        }
     </style>
 </head>
 <body>
 
 <nav>
-    <div class="logo">
+    <div class="logo" style="display:flex;align-items:center;gap:6px;font-size:20px;font-weight:700;color:#0a66c2;text-decoration:none;">
         <svg viewBox="0 0 34 34" fill="none" xmlns="http://www.w3.org/2000/svg">
-            <rect width="34" height="34" rx="4" fill="#0A66C2"/>
+            <rect width="34" height="34" rx="5" fill="#0A66C2"/>
             <path d="M7 12h5v15H7V12zm2.5-7a2.5 2.5 0 1 1 0 5 2.5 2.5 0 0 1 0-5zM15 12h4.8v2h.07C20.6 12.6 22 12 24 12c4.4 0 5 2.9 5 6.6V27h-5v-7.5c0-1.8 0-4-2.5-4S19 17.5 19 19.5V27h-4V12z" fill="#fff"/>
         </svg>
+        ConnectSphere
     </div>
     <div class="nav-links">
         <a href="#">Articles</a>
@@ -283,6 +369,18 @@
             <div class="loading" id="loading">Creating your account...</div>
         </form>
 
+        <!-- OTP VERIFICATION PANEL -->
+        <div id="otpPanel" style="display:none">
+            <h2>Verify your email</h2>
+            <p id="otp-subtitle"></p>
+            <input type="text" id="otpInput" maxlength="6" inputmode="numeric" autocomplete="one-time-code" placeholder="000000">
+            <p id="otp-attempts"></p>
+            <p id="otp-timer"></p>
+            <button type="button" class="btn-primary" id="otpVerifyBtn">Verify</button>
+            <div id="otp-message"></div>
+            <button type="button" id="otpResendBtn">Didn't get the code? Send again</button>
+        </div>
+
         <div class="bottom-link">
             Already have an account? <a href="login.html">Sign in</a>
         </div>
@@ -303,6 +401,13 @@
     const form       = document.getElementById('registerForm');
     const messageDiv = document.getElementById('message');
     const loadingDiv = document.getElementById('loading');
+
+    // OTP state — populated after successful registration
+    const otpState = {
+        userId: null,       // the user_id returned by /api/auth/register
+        userEmail: null,    // the email the user typed (for display in subtitle)
+        timerInterval: null // reference to the setInterval for the countdown
+    }
 
     /* ─── Validation rules (same logic as original, split full name → first+last) ─── */
     const rules = {
@@ -420,6 +525,78 @@
     });
 
     /* ─── Form submit ─── */
+    function switchToOtpPanel() {
+        // Hide form elements
+        document.getElementById('registerForm').style.display = 'none'
+        document.querySelector('.bottom-link').style.display = 'none'
+        document.querySelector('.card h2').style.display = 'none'
+        messageDiv.style.display = 'none'
+
+        // Show OTP panel
+        document.getElementById('otpPanel').style.display = 'block'
+
+        // Set the subtitle with a masked version of the email
+        // Masking: show first 2 chars, then *****, then @domain.com
+        // Example: jo*****@example.com
+        const [localPart, domain] = otpState.userEmail.split('@')
+        const maskedLocal = localPart.slice(0, 2) + '*****'
+        document.getElementById('otp-subtitle').textContent =
+            `We sent a 6-digit code to ${maskedLocal}@${domain}. Enter it below.`
+
+        // Reset attempt display
+        document.getElementById('otp-attempts').textContent = '3 attempts remaining'
+
+        // Hide resend button, show timer
+        document.getElementById('otpResendBtn').style.display = 'none'
+        document.getElementById('otp-message').textContent = ''
+
+        // Start the 60-second countdown
+        startOtpTimer(60)
+
+        // Focus the input
+        document.getElementById('otpInput').focus()
+    }
+
+    function startOtpTimer(seconds) {
+        // Clear any existing timer first (handles the resend case)
+        if (otpState.timerInterval) clearInterval(otpState.timerInterval)
+
+        const timerEl = document.getElementById('otp-timer')
+        let remaining = seconds
+
+        function updateDisplay() {
+            const mins = Math.floor(remaining / 60)
+            const secs = remaining % 60
+            timerEl.textContent = `Code expires in ${mins}:${secs.toString().padStart(2, '0')}`
+
+            // Turn red when under 15 seconds
+            if (remaining <= 15) {
+                timerEl.classList.add('timer-urgent')
+            } else {
+                timerEl.classList.remove('timer-urgent')
+            }
+        }
+
+        updateDisplay() // Show immediately before first tick
+
+        otpState.timerInterval = setInterval(() => {
+            remaining--
+            if (remaining <= 0) {
+                clearInterval(otpState.timerInterval)
+                timerEl.textContent = 'Code has expired.'
+                timerEl.classList.add('timer-urgent')
+                // Disable the verify button and show resend
+                document.getElementById('otpVerifyBtn').disabled = true
+                document.getElementById('otpResendBtn').style.display = 'inline'
+                document.getElementById('otp-message').textContent =
+                    'Your OTP has expired. Please request a new one.'
+            } else {
+                updateDisplay()
+            }
+        }, 1000)
+    }
+
+    /* ─── Form submit ─── */
     form.addEventListener('submit', async (e) => {
         e.preventDefault();
 
@@ -450,10 +627,12 @@
             });
             const data = await response.json();
             if (response.ok) {
-                showMessage('Registration successful! Redirecting to your dashboard...', 'success');
-                localStorage.setItem('authToken', data.token);
-                localStorage.setItem('user', JSON.stringify(data.user));
-                setTimeout(() => { window.location.href = '/home.html'; }, 2000);
+                // Save userId and email for use in OTP step
+                otpState.userId = data.user_id
+                otpState.userEmail = email  // 'email' is already declared above in this scope
+
+                // Switch panels
+                switchToOtpPanel()
             } else {
                 showMessage(data.error || 'Registration failed. Please try again.', 'error');
             }
@@ -473,6 +652,146 @@
     function showLoading(show) {
         loadingDiv.classList.toggle('active', show);
     }
+
+    /* ─── OTP VERIFY HANDLER ─── */
+    document.getElementById('otpVerifyBtn').addEventListener('click', async () => {
+        const otpCode = document.getElementById('otpInput').value.trim()
+        const otpMessageEl = document.getElementById('otp-message')
+
+        // Basic client-side guard
+        if (otpCode.length !== 6 || !/^\d{6}$/.test(otpCode)) {
+            otpMessageEl.textContent = 'Please enter a valid 6-digit code.'
+            otpMessageEl.style.color = '#cc1016'
+            return
+        }
+
+        // Disable button to prevent double-submit
+        document.getElementById('otpVerifyBtn').disabled = true
+        otpMessageEl.textContent = 'Verifying...'
+        otpMessageEl.style.color = '#0a66c2'
+
+        try {
+            const response = await fetch('/api/auth/verify-otp', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({
+                    user_id: otpState.userId,
+                    otp_code: otpCode
+                })
+            })
+            const data = await response.json()
+
+            if (response.ok) {
+                // ✅ Success — stop timer, store credentials, redirect
+                clearInterval(otpState.timerInterval)
+                otpMessageEl.style.color = '#155724'
+                otpMessageEl.textContent = 'Email verified! Taking you to your dashboard...'
+
+                localStorage.setItem('authToken', data.token)
+                localStorage.setItem('user', JSON.stringify(data.user))
+
+                setTimeout(() => { window.location.href = '/home.html' }, 1500)
+
+            } else {
+                // ❌ Failed attempt
+                otpMessageEl.style.color = '#cc1016'
+
+                if (data.attempts_left !== undefined && data.attempts_left > 0) {
+                    // Wrong code, still has attempts
+                    otpMessageEl.textContent = `Incorrect code. ${data.attempts_left} attempt${data.attempts_left === 1 ? '' : 's'} remaining.`
+                    document.getElementById('otp-attempts').textContent =
+                        `${data.attempts_left} attempt${data.attempts_left === 1 ? '' : 's'} remaining`
+                    document.getElementById('otpInput').value = ''
+                    document.getElementById('otpInput').focus()
+                    document.getElementById('otpVerifyBtn').disabled = false // re-enable for next attempt
+
+                } else {
+                    // Exhausted attempts OR expired
+                    otpMessageEl.textContent = data.error || 'Verification failed. Please request a new code.'
+                    clearInterval(otpState.timerInterval)
+                    document.getElementById('otp-timer').textContent = ''
+                    document.getElementById('otpResendBtn').style.display = 'inline'
+                    // Keep verify button disabled
+                }
+            }
+        } catch (err) {
+            console.error('OTP verify error:', err)
+            otpMessageEl.style.color = '#cc1016'
+            otpMessageEl.textContent = 'Something went wrong. Please try again.'
+            document.getElementById('otpVerifyBtn').disabled = false
+        }
+    })
+
+    /* ─── OTP RESEND HANDLER ─── */
+    document.getElementById('otpResendBtn').addEventListener('click', async () => {
+        const otpMessageEl = document.getElementById('otp-message')
+        const resendBtn = document.getElementById('otpResendBtn')
+
+        resendBtn.disabled = true
+        otpMessageEl.style.color = '#0a66c2'
+        otpMessageEl.textContent = 'Sending a new code...'
+
+        try {
+            const response = await fetch('/api/auth/regenerate-otp', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ user_id: otpState.userId })
+            })
+            const data = await response.json()
+
+            if (response.ok) {
+                // ✅ New OTP sent — reset the entire OTP panel state
+                otpMessageEl.style.color = '#155724'
+                otpMessageEl.textContent = 'A new code has been sent to your email.'
+
+                // Reset input and attempt counter
+                document.getElementById('otpInput').value = ''
+                document.getElementById('otpInput').focus()
+                document.getElementById('otp-attempts').textContent = '3 attempts remaining'
+
+                // Re-enable verify button
+                document.getElementById('otpVerifyBtn').disabled = false
+
+                // Hide resend, restart timer
+                resendBtn.style.display = 'none'
+                resendBtn.disabled = false
+                startOtpTimer(60)
+
+            } else {
+                // ❌ Rate limited (429) or other error
+                otpMessageEl.style.color = '#cc1016'
+                otpMessageEl.textContent = data.error || 'Could not resend OTP. Please try again later.'
+                resendBtn.disabled = false
+            }
+        } catch (err) {
+            console.error('Resend OTP error:', err)
+            otpMessageEl.style.color = '#cc1016'
+            otpMessageEl.textContent = 'Something went wrong. Please try again.'
+            resendBtn.disabled = false
+        }
+    })
+
+    /* ─── OTP INPUT FILTERING ─── */
+    const otpInput = document.getElementById('otpInput')
+
+    // Block non-digit keypresses
+    otpInput.addEventListener('keydown', (e) => {
+        // Allow: Backspace, Delete, Tab, Arrow keys, Ctrl/Cmd+A
+        const allowed = ['Backspace', 'Delete', 'Tab', 'ArrowLeft', 'ArrowRight']
+        if (allowed.includes(e.key) || (e.ctrlKey || e.metaKey)) return
+        // Block if not a digit
+        if (!/^\d$/.test(e.key)) e.preventDefault()
+    })
+
+    // Auto-trigger verify when 6 digits are entered
+    otpInput.addEventListener('input', () => {
+        const val = otpInput.value.replace(/\D/g, '') // strip any non-digits just in case
+        otpInput.value = val.slice(0, 6)              // enforce max 6 chars
+        if (val.length === 6) {
+            document.getElementById('otpVerifyBtn').focus()
+        }
+    })
+
 </script>
 </body>
 </html>

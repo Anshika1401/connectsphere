@@ -23,8 +23,20 @@
   --li-shadow: 0 0 0 1px var(--li-border);
   --li-shadow-hover: 0 0 0 1px rgba(0,0,0,0.3);
   --nav-height: 52px;
-  --font: 'Source Sans 3', sans-serif;
+  --font: 'IBM Plex Sans', sans-serif;
 }
+[data-theme="dark"] {
+  --li-bg: #1b1b1b;
+  --li-white: #242424;
+  --li-border: #3a3a3a;
+  --li-text-primary: rgba(255,255,255,0.9);
+  --li-text-secondary: rgba(255,255,255,0.6);
+  --li-text-tertiary: rgba(255,255,255,0.4);
+  --li-shadow: 0 0 0 1px var(--li-border);
+  --li-blue-light: #1d3550;
+  --li-green-light: #1a2e26;
+}
+
 
 body {
   font-family: var(--font);
@@ -192,6 +204,35 @@ body {
   overflow: hidden;
 }
 .card + .card { margin-top: 8px; }
+
+/* ── MEMORY EFFICIENCY: lazy images ── */
+img { loading: lazy; decoding: async; }
+.post-img { max-width: 100%; border-radius: 4px; margin-top: 8px; display: block; }
+
+/* ── NOTIFICATION IMPROVEMENTS ── */
+.notif-filter-btn { transition: color 0.15s, border-color 0.15s; }
+.notif-filter-btn:hover { color: var(--li-text-primary) !important; }
+
+/* ── DARK MODE REFINEMENTS ── */
+[data-theme="dark"] .nav { background: #1e1e1e; border-bottom-color: #333; }
+[data-theme="dark"] .card { background: #242424; }
+[data-theme="dark"] .me-dropdown { background: #242424; }
+[data-theme="dark"] .skeleton { background: linear-gradient(90deg, #2a2a2a 25%, #333 50%, #2a2a2a 75%); background-size: 1200px 100%; }
+[data-theme="dark"] input, [data-theme="dark"] textarea, [data-theme="dark"] select { background: #1a1a1a; color: var(--li-text-primary); border-color: #444; }
+[data-theme="dark"] .btn-secondary { color: var(--li-blue); border-color: var(--li-blue); background: transparent; }
+[data-theme="dark"] .btn-secondary:hover { background: var(--li-blue-light); }
+[data-theme="dark"] .toast { background: rgba(255,255,255,0.12); backdrop-filter: blur(10px); }
+
+/* ── ENHANCED NAV ── */
+.nav-inner { gap: 4px; }
+#darkToggle:hover { background: var(--li-bg) !important; }
+
+/* ── POST CARDS IMPROVEMENT ── */
+.post-card { transition: box-shadow 0.2s; }
+.post-card:hover { box-shadow: 0 2px 16px rgba(0,0,0,0.1); }
+
+/* ── PROFILE CARD IMPROVEMENTS ── */
+
 
 /* â”€â”€ LEFT SIDEBAR: PROFILE CARD â”€â”€ */
 .profile-card {
@@ -1145,10 +1186,24 @@ body {
         Jobs
       </button>
       <button id="navBtnNetwork" class="nav-item" onclick="switchTab('network')">
-        <svg viewBox="0 0 24 24"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-2 14.5v-9l6 4.5-6 4.5z"/></svg>
+        <svg viewBox="0 0 24 24"><path d="M16 11c1.66 0 2.99-1.34 2.99-3S17.66 5 16 5c-1.66 0-3 1.34-3 3s1.34 3 3 3zm-8 0c1.66 0 2.99-1.34 2.99-3S9.66 5 8 5C6.34 5 5 6.34 5 8s1.34 3 3 3zm0 2c-2.33 0-7 1.17-7 3.5V19h14v-2.5c0-2.33-4.67-3.5-7-3.5zm8 0c-.29 0-.62.02-.97.05 1.16.84 1.97 1.97 1.97 3.45V19h6v-2.5c0-2.33-4.67-3.5-7-3.5z"/></svg>
         My Network
       </button>
+      <button id="navBtnNotifications" class="nav-item" onclick="switchTab('notifications')" style="position:relative;">
+        <svg viewBox="0 0 24 24"><path d="M12 22c1.1 0 2-.9 2-2h-4c0 1.1.9 2 2 2zm6-6v-5c0-3.07-1.64-5.64-4.5-6.32V4c0-.83-.67-1.5-1.5-1.5s-1.5.67-1.5 1.5v.68C7.63 5.36 6 7.92 6 11v5l-2 2v1h16v-1l-2-2z"/></svg>
+        <span id="notifBadge" style="display:none; position:absolute; top:6px; right:8px; background:#cc1016; color:#fff; border-radius:50%; width:16px; height:16px; font-size:10px; font-weight:700; text-align:center; line-height:16px;"></span>
+        Notifications
+      </button>
+      <button id="navBtnMessaging" class="nav-item" onclick="switchTab('messaging')" style="position:relative;">
+        <svg viewBox="0 0 24 24"><path d="M20 2H4c-1.1 0-2 .9-2 2v18l4-4h14c1.1 0 2-.9 2-2V4c0-1.1-.9-2-2-2z"/></svg>
+        <span id="msgNavBadge" style="display:none; position:absolute; top:6px; right:8px; background:#cc1016; color:#fff; border-radius:50%; width:16px; height:16px; font-size:10px; font-weight:700; text-align:center; line-height:16px;"></span>
+        Messaging
+      </button>
     </div>
+    <!-- Dark mode toggle -->
+    <button id="darkToggle" onclick="toggleDark()" title="Toggle dark mode" style="background:none; border:none; cursor:pointer; padding:8px; border-radius:50%; color:var(--li-text-secondary); display:flex; align-items:center; justify-content:center; transition:background 0.15s; width:36px; height:36px;">
+      <svg id="darkIcon" viewBox="0 0 24 24" width="18" height="18" fill="currentColor"><path d="M20 8.69V4h-4.69L12 .69 8.69 4H4v4.69L.69 12 4 15.31V20h4.69L12 23.31 15.31 20H20v-4.69L23.31 12 20 8.69zm-2 2.42V18h-3.58L12 20.58 9.58 18H6v-3.58L3.42 12 6 9.58V6h3.58L12 3.42 14.42 6H18v3.58L20.58 12 18 14.42zM12 6.5c-3.04 0-5.5 2.46-5.5 5.5s2.46 5.5 5.5 5.5 5.5-2.46 5.5-5.5-2.46-5.5-5.5-5.5z"/></svg>
+    </button>
 
     <!-- Vertical Divider -->
     <div class="nav-divider"></div>
@@ -1159,8 +1214,15 @@ body {
       <!-- JS populates navAvatar with DP image -->
       <span>Me â–¾</span>
       <div class="me-dropdown">
+        <div style="padding:12px 16px 8px; border-bottom:1px solid var(--li-border);">
+          <div id="dropdownName" style="font-weight:600; font-size:14px; color:var(--li-text-primary);">My Account</div>
+          <div id="dropdownHeadline" style="font-size:12px; color:var(--li-text-secondary); margin-top:2px;">Professional</div>
+        </div>
         <a href="/edit-profile.html">Edit Profile</a>
-        <a href="#" onclick="logout(); return false;">Sign Out</a>
+        <a href="/user-profile-dashboard.html">View Profile</a>
+        <a href="/application-tracker-dashboard.html">My Applications</a>
+        <a href="/companies.html">Companies</a>
+        <a href="#" onclick="logout(); return false;" style="border-top:1px solid var(--li-border); margin-top:4px;">Sign Out</a>
       </div>
     </div>
   </div>
@@ -1251,6 +1313,47 @@ body {
           <!-- JS populates this -->
         </div>
       </div>
+      <!-- Trending Topics Card -->
+      <div class="card" style="margin-top:8px;">
+        <div style="padding:14px 16px; border-bottom:1px solid var(--li-border); display:flex; align-items:center; justify-content:space-between;">
+          <span style="font-size:15px; font-weight:600; color:var(--li-text-primary);">Trending Topics</span>
+          <svg viewBox="0 0 24 24" width="16" height="16" fill="var(--li-text-tertiary)"><path d="M16 6l2.29 2.29-4.88 4.88-4-4L2 16.59 3.41 18l6-6 4 4 6.3-6.29L22 12V6z"/></svg>
+        </div>
+        <div id="trendingContainer" style="padding:8px 0;">
+          <div id="trendingList">
+            <div style="padding:10px 16px; cursor:pointer; border-radius:4px; transition:background 0.15s;" onmouseover="this.style.background='var(--li-bg)'" onmouseout="this.style.background='none'">
+              <div style="font-size:11px; color:var(--li-text-tertiary); margin-bottom:2px;">Technology • Trending</div>
+              <div style="font-size:14px; font-weight:600; color:var(--li-text-primary);">#ArtificialIntelligence</div>
+              <div style="font-size:12px; color:var(--li-text-secondary); margin-top:1px;">2.4K posts this week</div>
+            </div>
+            <div style="padding:10px 16px; cursor:pointer; border-radius:4px; transition:background 0.15s;" onmouseover="this.style.background='var(--li-bg)'" onmouseout="this.style.background='none'">
+              <div style="font-size:11px; color:var(--li-text-tertiary); margin-bottom:2px;">Career • Trending</div>
+              <div style="font-size:14px; font-weight:600; color:var(--li-text-primary);">#JobSearch</div>
+              <div style="font-size:12px; color:var(--li-text-secondary); margin-top:1px;">1.8K posts this week</div>
+            </div>
+            <div style="padding:10px 16px; cursor:pointer; border-radius:4px; transition:background 0.15s;" onmouseover="this.style.background='var(--li-bg)'" onmouseout="this.style.background='none'">
+              <div style="font-size:11px; color:var(--li-text-tertiary); margin-bottom:2px;">Business • Trending</div>
+              <div style="font-size:14px; font-weight:600; color:var(--li-text-primary);">#Leadership</div>
+              <div style="font-size:12px; color:var(--li-text-secondary); margin-top:1px;">1.2K posts this week</div>
+            </div>
+            <div style="padding:10px 16px; cursor:pointer; border-radius:4px; transition:background 0.15s;" onmouseover="this.style.background='var(--li-bg)'" onmouseout="this.style.background='none'">
+              <div style="font-size:11px; color:var(--li-text-tertiary); margin-bottom:2px;">Tech • Trending</div>
+              <div style="font-size:14px; font-weight:600; color:var(--li-text-primary);">#WebDevelopment</div>
+              <div style="font-size:12px; color:var(--li-text-secondary); margin-top:1px;">980 posts this week</div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <!-- Footer Links -->
+      <div style="padding:12px 16px; margin-top:8px;">
+        <div style="display:flex; flex-wrap:wrap; gap:4px 10px;">
+          <a href="#" style="font-size:11px; color:var(--li-text-tertiary); text-decoration:none;">About</a>
+          <a href="#" style="font-size:11px; color:var(--li-text-tertiary); text-decoration:none;">Help</a>
+          <a href="#" style="font-size:11px; color:var(--li-text-tertiary); text-decoration:none;">Privacy</a>
+          <a href="#" style="font-size:11px; color:var(--li-text-tertiary); text-decoration:none;">Terms</a>
+        </div>
+        <div style="font-size:11px; color:var(--li-text-tertiary); margin-top:8px;">ConnectSphere © 2025</div>
+      </div>
     </aside>
   </div>
 </div>
@@ -1288,9 +1391,12 @@ body {
 <div id="messagingTab" class="tab-content">
   <div class="page" style="grid-template-columns: 300px 1fr;">
     <aside>
-      <div class="card" style="height: 600px;">
-        <div class="card-header">Messages</div>
-        <div class="card-body" style="padding: 0;">
+      <div class="card" style="height: 600px; display:flex; flex-direction:column;">
+        <div class="card-header" style="display:flex; align-items:center; justify-content:space-between;">
+          <span>Messages</span>
+          <span id="unreadBadgeTotal" style="display:none; background:var(--li-blue); color:#fff; border-radius:50%; width:18px; height:18px; font-size:11px; font-weight:700; text-align:center; line-height:18px;"></span>
+        </div>
+        <div class="card-body" style="padding: 0; flex:1; overflow:hidden;">
           <div id="messageThreads" style="height: 100%; overflow-y: auto;">
             <!-- Message threads will be loaded here -->
           </div>
@@ -1298,17 +1404,47 @@ body {
       </div>
     </aside>
     <main>
-      <div class="card" style="height: 600px;">
-        <div class="card-header">Chat</div>
-        <div class="card-body" style="padding: 0; display: flex; flex-direction: column; height: calc(100% - 52px);">
-          <div id="chatMessages" style="flex: 1; overflow-y: auto; padding: 16px;">
-            <!-- Chat messages will be loaded here -->
+      <div class="card" style="height: 600px; display:flex; flex-direction:column;">
+        <div class="card-header" id="chatHeader" style="display:flex; align-items:center; gap:10px;">
+          <span id="chatHeaderName" style="font-weight:600;">Select a conversation</span>
+        </div>
+        <div style="flex:1; overflow-y:auto; padding: 16px;" id="chatMessages">
+          <div style="text-align:center; color:var(--li-text-secondary); margin-top:60px;">
+            Select a connection to start chatting
           </div>
-          <div style="border-top: 1px solid var(--li-border); padding: 16px;">
-            <div style="display: flex; gap: 8px;">
-              <input type="text" id="messageInput" placeholder="Type a message..." style="flex: 1; padding: 8px; border: 1px solid var(--li-border); border-radius: 4px;">
-              <button onclick="sendMessage()" class="btn btn-primary">Send</button>
-            </div>
+        </div>
+        <div id="chatInputArea" style="border-top: 1px solid var(--li-border); padding: 12px 16px; display:none;">
+          <div style="display: flex; gap: 8px; align-items:center;">
+            <input type="text" id="messageInput" placeholder="Type a message..." style="flex: 1; padding: 8px 12px; border: 1px solid var(--li-border); border-radius: 20px; font-family:var(--font); font-size:14px; outline:none;"
+              onkeydown="if(event.key==='Enter'&&!event.shiftKey){event.preventDefault();sendMessage();}">
+            <button onclick="sendMessage()" class="btn btn-primary" style="border-radius:20px; padding:8px 18px;">Send</button>
+          </div>
+        </div>
+      </div>
+    </main>
+  </div>
+</div>
+
+<!-- NOTIFICATIONS TAB -->
+<div id="notificationsTab" class="tab-content">
+  <div class="page" style="grid-template-columns: 1fr; max-width: 700px; margin: 0 auto;">
+    <main style="grid-column: 1/-1;">
+      <div class="card" style="border-radius:10px; overflow:hidden;">
+        <div style="padding:16px 20px; border-bottom:1px solid var(--li-border); display:flex; align-items:center; justify-content:space-between;">
+          <span style="font-size:18px; font-weight:700; color:var(--li-text-primary);">Notifications</span>
+          <button onclick="markAllNotificationsRead()" style="background:none; border:none; cursor:pointer; font-size:13px; color:var(--li-blue); font-family:var(--font); font-weight:600; padding:6px 12px; border-radius:4px; transition:background 0.15s;" onmouseover="this.style.background='var(--li-blue-light)'" onmouseout="this.style.background='none'">Mark all as read</button>
+        </div>
+        <!-- Filter tabs -->
+        <div style="display:flex; border-bottom:1px solid var(--li-border); padding:0 16px; gap:4px;">
+          <button onclick="filterNotifications('all')" id="notifFilterAll" class="notif-filter-btn active" style="padding:12px 16px; border:none; background:none; font-family:var(--font); font-size:14px; font-weight:600; cursor:pointer; border-bottom:2px solid var(--li-blue); color:var(--li-blue);">All</button>
+          <button onclick="filterNotifications('unread')" id="notifFilterUnread" class="notif-filter-btn" style="padding:12px 16px; border:none; background:none; font-family:var(--font); font-size:14px; color:var(--li-text-secondary); cursor:pointer; border-bottom:2px solid transparent;">Unread</button>
+          <button onclick="filterNotifications('jobs')" id="notifFilterJobs" class="notif-filter-btn" style="padding:12px 16px; border:none; background:none; font-family:var(--font); font-size:14px; color:var(--li-text-secondary); cursor:pointer; border-bottom:2px solid transparent;">Jobs</button>
+          <button onclick="filterNotifications('connections')" id="notifFilterConnections" class="notif-filter-btn" style="padding:12px 16px; border:none; background:none; font-family:var(--font); font-size:14px; color:var(--li-text-secondary); cursor:pointer; border-bottom:2px solid transparent;">Connections</button>
+        </div>
+        <div id="notificationsContainer" style="min-height:200px;">
+          <div style="text-align:center; padding:48px 20px; color:var(--li-text-secondary);">
+            <svg viewBox="0 0 24 24" width="40" height="40" fill="var(--li-text-tertiary)" style="margin-bottom:12px;"><path d="M12 22c1.1 0 2-.9 2-2h-4c0 1.1.9 2 2 2zm6-6v-5c0-3.07-1.64-5.64-4.5-6.32V4c0-.83-.67-1.5-1.5-1.5s-1.5.67-1.5 1.5v.68C7.63 5.36 6 7.92 6 11v5l-2 2v1h16v-1l-2-2z"/></svg>
+            <div style="font-size:14px;">Loading notifications...</div>
           </div>
         </div>
       </div>
@@ -1509,8 +1645,23 @@ body {
 let currentUser = null;
 let currentTab = 'home';
 let searchDebounce = null;
+let chatPollTimer = null;
+let chatLastMsgTime = null;
+
+// ─── LAZY LOAD FEED IMAGES ────────────────────────────────────────
+const _lazyIO = new IntersectionObserver((entries) => {
+  entries.forEach(e => {
+    if (e.isIntersecting) {
+      const img = e.target;
+      if (img.dataset.src) { img.src = img.dataset.src; img.removeAttribute('data-src'); }
+      _lazyIO.unobserve(img);
+    }
+  });
+}, { rootMargin: '200px' });
+function lazyObserve(el) { el.querySelectorAll('img[data-src]').forEach(img => _lazyIO.observe(img)); }
 
 // Feed pagination state
+
 let feedOffset = 0;
 let feedIsLoading = false;
 let feedHasMore = true;
@@ -1548,7 +1699,7 @@ function authHeaders(extra = {}) {
 
 function renderAvatarHtml(url, name, className = 'post-avi', extraStyle = '', extraAttrs = '') {
   if (url) {
-    return `<div class="${className}" style="${extraStyle}; padding:0; overflow:hidden;" ${extraAttrs}><img src="${escapeHtml(url)}" alt="DP" style="width:100%;height:100%;object-fit:cover;border-radius:50%;"></div>`;
+    return `<div class="${className}" style="${extraStyle}; padding:0; overflow:hidden;" ${extraAttrs}><img src="${escapeHtml(url)}" alt="DP" loading="lazy" decoding="async" style="width:100%;height:100%;object-fit:cover;border-radius:50%;"></div>`;
   }
   const init = (name || 'U').charAt(0).toUpperCase();
   return `<div class="${className}" style="${extraStyle}" ${extraAttrs}>${escapeHtml(init)}</div>`;
@@ -1572,44 +1723,25 @@ function viewUserProfile(userId) {
 // Tab switching
 function switchTab(tabName) {
   // Update nav items
-  document.querySelectorAll('.nav-item').forEach(item => {
-    item.classList.remove('active');
-  });
-  if (window.event && window.event.target) {
-    const navItem = window.event.target.closest('.nav-item');
-    if (navItem) navItem.classList.add('active');
-  } else {
-    const navButtons = Array.from(document.querySelectorAll('.nav-item'));
-    const matchingButton = navButtons.find(item => (item.textContent || '').trim().toLowerCase().includes(tabName));
-    if (matchingButton) matchingButton.classList.add('active');
+  document.querySelectorAll('.nav-item').forEach(item => item.classList.remove('active'));
+  const btnMap = { home: 'navBtnHome', jobs: 'navBtnJobs', network: 'navBtnNetwork', messaging: 'navBtnMessaging', notifications: 'navBtnNotifications' };
+  if (btnMap[tabName]) {
+    const btn = document.getElementById(btnMap[tabName]);
+    if (btn) btn.classList.add('active');
   }
-
   // Update tab content
-  document.querySelectorAll('.tab-content').forEach(content => {
-    content.classList.remove('active');
-  });
-  document.getElementById(tabName + 'Tab').classList.add('active');
-
-  currentTab = tabName;
-
+  document.querySelectorAll('.tab-content').forEach(tc => tc.classList.remove('active'));
+  const tabMap = { home: 'homeTab', jobs: 'jobsTab', network: 'networkTab', messaging: 'messagingTab', notifications: 'notificationsTab' };
+  const tabEl = document.getElementById(tabMap[tabName]);
+  if (tabEl) tabEl.classList.add('active');
   // Load content for the tab
-  switch(tabName) {
-    case 'home':
-      loadFeedPosts();
-      break;
-    case 'network':
-      loadNetwork();
-      break;
-    case 'jobs':
-      loadJobsTab();
-      break;
-    case 'messaging':
-      loadMessageThreads();
-      break;
-  }
+  if (tabName === 'network') loadNetwork();
+  if (tabName === 'jobs') loadJobsTab();
+  if (tabName === 'messaging') loadMessageThreads();
+  if (tabName === 'notifications') loadNotifications();
 }
 
-// Post modal
+
 function openPostModal() {
   const modal = document.getElementById('createPostModal');
   modal.classList.add('open');
@@ -2174,7 +2306,7 @@ async function loadNetwork() {
             NetworkState.rosterSearchQuery = e.target.value;
             debounceTimer = setTimeout(() => {
                 const filtered = NetworkState.rosterConnections.filter(c => {
-                    const name = c.peer_user && c.peer_user.full_name ? c.peer_user.full_name.toLowerCase() : '';
+                    const u2 = c.user || c.peer_user || {}; const name = (u2.full_name || u2.user_id || '').toLowerCase();
                     return name.includes(NetworkState.rosterSearchQuery.toLowerCase());
                 });
                 renderConnectionRoster(document.getElementById('rosterSection'), filtered);
@@ -2499,18 +2631,20 @@ function renderConnectionRoster(el, connections) {
         return;
     }
     el.innerHTML = connections.map(conn => {
-        const u = conn.peer_user || {};
+        // API returns conn.user (not conn.peer_user)
+        const u = conn.user || conn.peer_user || {};
         const uid = escapeHtml(u.user_id || '');
-        const name = escapeHtml(u.full_name || uid);
-        const ind = escapeHtml(u.industry || '');
+        const name = escapeHtml(u.full_name || u.user_id || 'User');
+        const ind = escapeHtml(u.industry || u.location || '');
         return `
         <div class="connection-card connection-item" style="display:flex; padding:12px; border-bottom:1px solid var(--li-border); align-items:center;">
             ${renderAvatarHtml(u.dp_url, name, 'post-avi')}
             <div style="margin-left:12px; flex:1;">
-                <div class="person-name-link" style="font-weight:600;" onclick="viewUserProfile('${uid}')">${name}</div>
+                <div class="person-name-link" style="font-weight:600; cursor:pointer;" onclick="viewUserProfile('${uid}')">${name}</div>
                 <div style="font-size:13px; color:var(--li-text-secondary);">${ind}</div>
             </div>
-            <button class="btn-secondary" onclick="messageUser('${uid}')" style="border-radius:20px; padding:4px 16px;">Message</button>
+            <button class="btn-secondary" style="border-radius:20px; padding:4px 16px; flex-shrink:0;"
+                onclick="messageUser('${uid}', '${name}')">Message</button>
         </div>`;
     }).join('');
 }
@@ -2593,77 +2727,237 @@ async function applyForJob(jobId) {
   }
 }
 
-function loadMessageThreads() {
-  const threads = document.getElementById('messageThreads');
-  const messages = JSON.parse(localStorage.getItem('messages') || '{}');
-  const threadList = Object.keys(messages).map(userId => {
-    const userMessages = messages[userId];
-    const lastMessage = userMessages[userMessages.length - 1];
-    return {
-      userId,
-      userName: lastMessage?.user_name || 'User',
-      lastMessage: lastMessage?.content || '',
-      timestamp: lastMessage?.timestamp || 0
-    };
-  }).sort((a, b) => b.timestamp - a.timestamp);
+// ─── CHAT / MESSAGING (API-backed, real multi-user) ─────────────────────────
 
-  if (threadList.length === 0) {
-    threads.innerHTML = '<div style="padding: 16px; text-align: center; color: var(--li-text-secondary);">No messages yet</div>';
+function formatChatTime(ts) {
+  if (!ts) return '';
+  const d = new Date(ts);
+  const now = new Date();
+  const diffDays = Math.floor((now - d) / 86400000);
+  if (diffDays === 0) return d.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+  if (diffDays === 1) return 'Yesterday';
+  if (diffDays < 7) return d.toLocaleDateString([], { weekday: 'short' });
+  return d.toLocaleDateString([], { month: 'short', day: 'numeric' });
+}
+
+async function loadMessageThreads() {
+  const threads = document.getElementById('messageThreads');
+  if (!threads) return;
+  try {
+    const res = await fetch('/api/messages/threads', { headers: authHeaders() });
+    if (!res.ok) throw new Error('failed');
+    const data = await res.json();
+    renderThreadList(data.threads || []);
+  } catch (e) {
+    threads.innerHTML = '<div style="padding:16px;text-align:center;color:var(--li-text-secondary);">Could not load messages</div>';
+  }
+}
+
+function renderThreadList(threads) {
+  // Update messaging nav badge
+  const unread = threads.filter(t => t.unread_count > 0).length;
+  updateMsgNavBadge(unread);
+
+  const el = document.getElementById('messageThreads');
+  if (!el) return;
+
+  const totalUnread = threads.reduce((s, t) => s + (t.unread_count || 0), 0);
+  const badge = document.getElementById('unreadBadgeTotal');
+  if (badge) {
+    badge.textContent = totalUnread > 9 ? '9+' : totalUnread;
+    badge.style.display = totalUnread > 0 ? 'inline-block' : 'none';
+  }
+
+  if (!threads.length) {
+    el.innerHTML = '<div style="padding:20px 16px;text-align:center;color:var(--li-text-secondary);font-size:14px;">No messages yet.<br>Go to <b>My Network</b> and click <b>Message</b>!</div>';
     return;
   }
 
-  threads.innerHTML = threadList.map(thread => `
-    <div class="message-thread" onclick="openChat('${thread.userId}')" style="padding: 12px; border-bottom: 1px solid var(--li-border); cursor: pointer;">
-      <div style="font-weight: 600; margin-bottom: 4px;">${thread.userName}</div>
-      <div style="font-size: 12px; color: var(--li-text-secondary);">${thread.lastMessage}</div>
-    </div>
-  `).join('');
-}
-
-function openChat(userId) {
-  // Load chat messages for this user
-  const messages = JSON.parse(localStorage.getItem('messages') || '{}');
-  const userMessages = messages[userId] || [];
-  
-  const chatMessages = document.getElementById('chatMessages');
-  chatMessages.innerHTML = userMessages.map(msg => `
-    <div style="margin-bottom: 12px; ${msg.sender === currentUser.user_id ? 'text-align: right;' : ''}">
-      <div style="display: inline-block; padding: 8px 12px; background: ${msg.sender === currentUser.user_id ? 'var(--li-blue)' : 'var(--li-bg)'}; color: ${msg.sender === currentUser.user_id ? 'white' : 'var(--li-text-primary)'}; border-radius: 16px; max-width: 70%;">
-        ${msg.content}
+  const activePeer = window.currentChatUser;
+  el.innerHTML = threads.map(t => {
+    const isActive = t.peer_id === activePeer;
+    const unread = t.unread_count || 0;
+    const unreadDot = unread > 0
+      ? `<span style="background:var(--li-blue);color:#fff;border-radius:50%;min-width:18px;height:18px;font-size:11px;font-weight:700;text-align:center;line-height:18px;padding:0 3px;display:inline-block;">${unread > 9 ? '9+' : unread}</span>`
+      : '';
+    return `
+    <div onclick="openChat('${escapeHtml(t.peer_id)}','${escapeHtml(t.peer_name)}')"
+      style="display:flex;align-items:center;gap:10px;padding:12px 14px;border-bottom:1px solid var(--li-border);cursor:pointer;background:${isActive ? 'var(--li-bg)' : 'transparent'};">
+      ${renderAvatarHtml(t.peer_dp, t.peer_name, 'post-avi', 'flex-shrink:0;')}
+      <div style="flex:1;min-width:0;">
+        <div style="display:flex;justify-content:space-between;">
+          <span style="font-weight:${unread > 0 ? 700 : 600};font-size:14px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:140px;">${escapeHtml(t.peer_name)}</span>
+          <span style="font-size:11px;color:var(--li-text-secondary);white-space:nowrap;margin-left:4px;">${formatChatTime(t.last_time)}</span>
+        </div>
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-top:2px;">
+          <span style="font-size:12px;color:var(--li-text-secondary);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:160px;">${escapeHtml((t.last_message || '').slice(0, 50))}</span>
+          ${unreadDot}
+        </div>
       </div>
-    </div>
-  `).join('');
-  
-  // Store current chat user
-  window.currentChatUser = userId;
+    </div>`;
+  }).join('');
 }
 
-function sendMessage() {
+async function openChat(peerId, peerName) {
+  if (!peerId) return;
+
+  window.currentChatUser = peerId;
+  window.currentChatPeerName = peerName || peerId;
+
+  // Update header
+  const headerName = document.getElementById('chatHeaderName');
+  if (headerName) headerName.textContent = window.currentChatPeerName;
+
+  // Show input
+  const inputArea = document.getElementById('chatInputArea');
+  if (inputArea) inputArea.style.display = 'block';
+
+  // Show loading state
+  const chatEl = document.getElementById('chatMessages');
+  if (chatEl) chatEl.innerHTML = '<div style="text-align:center;padding:20px;color:var(--li-text-secondary);">Loading...</div>';
+
+  await fetchAndRenderMessages(peerId);
+  loadMessageThreads(); // refresh unread badges
+  startPolling(peerId);
+  setTimeout(() => document.getElementById('messageInput')?.focus(), 50);
+}
+
+async function fetchAndRenderMessages(peerId) {
+  try {
+    const res = await fetch(`/api/messages/conversation/${encodeURIComponent(peerId)}?limit=50`, { headers: authHeaders() });
+    if (!res.ok) throw new Error('failed');
+    const data = await res.json();
+    renderMessages(data.messages || []);
+    // Track last message time for polling
+    const msgs = data.messages || [];
+    if (msgs.length) chatLastMsgTime = msgs[msgs.length - 1].created_at;
+  } catch (e) {
+    const chatEl = document.getElementById('chatMessages');
+    if (chatEl) chatEl.innerHTML = '<div style="text-align:center;padding:20px;color:var(--li-text-secondary);">Could not load messages</div>';
+  }
+}
+
+function renderMessages(msgs) {
+  const chatEl = document.getElementById('chatMessages');
+  if (!chatEl) return;
+
+  if (!msgs.length) {
+    chatEl.innerHTML = '<div style="text-align:center;color:var(--li-text-secondary);margin-top:60px;font-size:14px;">No messages yet. Say hello! 👋</div>';
+    return;
+  }
+
+  const myId = currentUser?.user_id;
+  let lastDate = '';
+  chatEl.innerHTML = msgs.map(msg => {
+    const isMe = msg.sender_id === myId;
+    const d = new Date(msg.created_at);
+    const dateLabel = d.toLocaleDateString([], { weekday: 'long', month: 'short', day: 'numeric' });
+    let sep = '';
+    if (dateLabel !== lastDate) {
+      lastDate = dateLabel;
+      sep = `<div style="text-align:center;color:var(--li-text-secondary);font-size:11px;margin:12px 0 8px;">${escapeHtml(dateLabel)}</div>`;
+    }
+    const timeStr = d.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+    return `${sep}
+    <div style="display:flex;flex-direction:column;align-items:${isMe ? 'flex-end' : 'flex-start'};margin-bottom:6px;">
+      <div style="max-width:70%;padding:8px 12px;border-radius:${isMe ? '18px 18px 4px 18px' : '18px 18px 18px 4px'};background:${isMe ? 'var(--li-blue)' : 'var(--li-bg)'};color:${isMe ? '#fff' : 'var(--li-text-primary)'};font-size:14px;word-break:break-word;">
+        ${escapeHtml(msg.content)}
+      </div>
+      <span style="font-size:10px;color:var(--li-text-secondary);margin-top:2px;">${timeStr}</span>
+    </div>`;
+  }).join('');
+
+  chatEl.scrollTop = chatEl.scrollHeight;
+}
+
+// Poll for new messages every 3 seconds while chat is open
+function startPolling(peerId) {
+  stopPolling();
+  chatPollTimer = setInterval(async () => {
+    if (window.currentChatUser !== peerId) { stopPolling(); return; }
+    try {
+      const res = await fetch(`/api/messages/conversation/${encodeURIComponent(peerId)}?limit=50`, { headers: authHeaders() });
+      if (!res.ok) return;
+      const data = await res.json();
+      const msgs = data.messages || [];
+      if (!msgs.length) return;
+      const latestTime = msgs[msgs.length - 1].created_at;
+      if (latestTime !== chatLastMsgTime) {
+        chatLastMsgTime = latestTime;
+        renderMessages(msgs);
+        loadMessageThreads();
+      }
+    } catch (e) { /* ignore poll errors */ }
+  }, 3000);
+}
+
+function stopPolling() {
+  if (chatPollTimer) { clearInterval(chatPollTimer); chatPollTimer = null; }
+}
+
+async function sendMessage() {
   const input = document.getElementById('messageInput');
-  const content = input.value.trim();
-  if (!content || !window.currentChatUser) return;
+  const content = (input?.value || '').trim();
+  if (!content) return;
 
-  const messages = JSON.parse(localStorage.getItem('messages') || '{}');
-  if (!messages[window.currentChatUser]) messages[window.currentChatUser] = [];
-  
-  const newMessage = {
-    sender: currentUser.user_id,
-    user_name: currentUser.full_name,
-    content: content,
-    timestamp: Date.now()
-  };
-  
-  messages[window.currentChatUser].push(newMessage);
-  localStorage.setItem('messages', JSON.stringify(messages));
-  
+  if (!window.currentChatUser) {
+    alert('Please select a connection to message first.');
+    return;
+  }
+
+  // Optimistic UI: add message immediately
+  const myId = currentUser?.user_id;
+  const chatEl = document.getElementById('chatMessages');
+  const tempDiv = document.createElement('div');
+  tempDiv.style.cssText = 'display:flex;flex-direction:column;align-items:flex-end;margin-bottom:6px;opacity:0.6;';
+  tempDiv.innerHTML = `
+    <div style="max-width:70%;padding:8px 12px;border-radius:18px 18px 4px 18px;background:var(--li-blue);color:#fff;font-size:14px;word-break:break-word;">${escapeHtml(content)}</div>
+    <span style="font-size:10px;color:var(--li-text-secondary);margin-top:2px;">Sending...</span>`;
+  if (chatEl) { chatEl.appendChild(tempDiv); chatEl.scrollTop = chatEl.scrollHeight; }
+
   input.value = '';
-  openChat(window.currentChatUser);
-  loadMessageThreads();
+  input.focus();
+
+  try {
+    const res = await fetch('/api/messages/send', {
+      method: 'POST',
+      headers: { ...authHeaders(), 'Content-Type': 'application/json' },
+      body: JSON.stringify({ receiver_id: window.currentChatUser, content })
+    });
+    if (!res.ok) throw new Error('send failed');
+    // Refresh from server to get real message
+    await fetchAndRenderMessages(window.currentChatUser);
+    loadMessageThreads();
+  } catch (e) {
+    if (tempDiv.parentNode) tempDiv.remove();
+    input.value = content; // restore
+    alert('Failed to send message. Please try again.');
+  }
 }
 
-function messageUser(userId) {
-  switchTab('messaging');
-  openChat(userId);
+function messageUser(userId, userName) {
+  if (!userId) return;
+
+  // Resolve name from roster if not given
+  if (!userName || userName === userId) {
+    if (window.NetworkState && window.NetworkState.rosterConnections) {
+      const conn = NetworkState.rosterConnections.find(c => (c.user || c.peer_user || {}).user_id === userId);
+      if (conn) { const u = conn.user || conn.peer_user || {}; userName = u.full_name || userId; }
+    }
+  }
+  userName = userName || userId;
+
+  // Switch to messaging tab
+  document.querySelectorAll('.tab-content').forEach(t => t.classList.remove('active'));
+  const msgTab = document.getElementById('messagingTab');
+  if (msgTab) msgTab.classList.add('active');
+  document.querySelectorAll('.nav-item').forEach(item => {
+    item.classList.toggle('active', (item.textContent || '').trim().toLowerCase().includes('messaging'));
+  });
+  currentTab = 'messaging';
+  loadMessageThreads();
+
+  setTimeout(() => openChat(userId, userName), 60);
 }
 
 function openSocialModal(type) {
@@ -2779,7 +3073,7 @@ function updateUI() {
     const el = document.getElementById(id);
     if (!el) return;
     if (currentUser.dp_url) {
-      el.innerHTML = `<img src="${currentUser.dp_url}" alt="DP" style="width:100%;height:100%;object-fit:cover;border-radius:50%;">`;
+      el.innerHTML = `<img src="${currentUser.dp_url}" alt="DP" loading="lazy" decoding="async" style="width:100%;height:100%;object-fit:cover;border-radius:50%;">`;
       el.style.padding = '0';
       el.style.overflow = 'hidden';
     } else {
@@ -3324,6 +3618,162 @@ document.getElementById('createCompanyForm').addEventListener('submit', async e 
     msgEl.innerHTML = '<div class="form-msg error">Network error. Please try again.</div>';
   }
 });
+
+
+
+// ─── DARK MODE ─────────────────────────────────────────────────────
+function toggleDark() {
+  const html = document.documentElement;
+  const isDark = html.getAttribute('data-theme') === 'dark';
+  html.setAttribute('data-theme', isDark ? 'light' : 'dark');
+  localStorage.setItem('cs_theme', isDark ? 'light' : 'dark');
+  const icon = document.getElementById('darkIcon');
+  if (icon) icon.innerHTML = isDark
+    ? '<path d="M20 8.69V4h-4.69L12 .69 8.69 4H4v4.69L.69 12 4 15.31V20h4.69L12 23.31 15.31 20H20v-4.69L23.31 12 20 8.69zm-2 2.42V18h-3.58L12 20.58 9.58 18H6v-3.58L3.42 12 6 9.58V6h3.58L12 3.42 14.42 6H18v3.58L20.58 12 18 14.42zM12 6.5c-3.04 0-5.5 2.46-5.5 5.5s2.46 5.5 5.5 5.5 5.5-2.46 5.5-5.5-2.46-5.5-5.5-5.5z"/>'
+    : '<path d="M12 3c-4.97 0-9 4.03-9 9s4.03 9 9 9 9-4.03 9-9c0-.46-.04-.92-.1-1.36-.98 1.37-2.58 2.26-4.4 2.26-2.98 0-5.4-2.42-5.4-5.4 0-1.81.89-3.42 2.26-4.4-.44-.06-.9-.1-1.36-.1z"/>';
+}
+(function() {
+  const saved = localStorage.getItem('cs_theme') || 'light';
+  document.documentElement.setAttribute('data-theme', saved);
+})();
+
+// ─── NOTIFICATIONS ─────────────────────────────────────────────────
+let notifData = [];
+let notifFilter = 'all';
+
+async function loadNotifications() {
+  const container = document.getElementById('notificationsContainer');
+  if (!container) return;
+  container.innerHTML = '<div style="padding:32px; text-align:center; color:var(--li-text-secondary);"><div class="skeleton" style="width:40px;height:40px;border-radius:50%;margin:0 auto 12px;"></div><div class="skeleton" style="width:200px;height:12px;margin:0 auto;"></div></div>';
+  try {
+    const token = localStorage.getItem('authToken') || localStorage.getItem('token');
+    const res = await fetch('/api/notifications', { headers: { Authorization: 'Bearer ' + token } });
+    if (res.ok) {
+      const data = await res.json();
+      notifData = Array.isArray(data) ? data : (data.notifications || []);
+    } else {
+      notifData = generateSampleNotifications();
+    }
+  } catch {
+    notifData = generateSampleNotifications();
+  }
+  renderNotifications();
+  updateNotifBadge();
+}
+
+function generateSampleNotifications() {
+  const user = JSON.parse(localStorage.getItem('user') || '{}');
+  const name = (user.first_name || '') + ' ' + (user.last_name || '');
+  return [
+    { id: 1, type: 'connection', read: false, time: Date.now() - 3600000, text: 'Alex Johnson accepted your connection request', avatar: null },
+    { id: 2, type: 'like', read: false, time: Date.now() - 7200000, text: 'Sarah Chen liked your post', avatar: null },
+    { id: 3, type: 'job', read: true, time: Date.now() - 86400000, text: 'New job matching your profile: Senior Developer at TechCorp', avatar: null },
+    { id: 4, type: 'connection', read: true, time: Date.now() - 172800000, text: 'You have 3 pending connection requests', avatar: null },
+    { id: 5, type: 'comment', read: true, time: Date.now() - 259200000, text: 'Mike responded to your comment', avatar: null },
+  ];
+}
+
+function filterNotifications(filter) {
+  notifFilter = filter;
+  document.querySelectorAll('.notif-filter-btn').forEach(btn => {
+    const id = btn.id;
+    const isActive = id === 'notifFilter' + filter.charAt(0).toUpperCase() + filter.slice(1);
+    btn.style.borderBottomColor = isActive ? 'var(--li-blue)' : 'transparent';
+    btn.style.color = isActive ? 'var(--li-blue)' : 'var(--li-text-secondary)';
+    btn.style.fontWeight = isActive ? '600' : '400';
+  });
+  renderNotifications();
+}
+
+function renderNotifications() {
+  const container = document.getElementById('notificationsContainer');
+  if (!container) return;
+  let filtered = notifData;
+  if (notifFilter === 'unread') filtered = notifData.filter(n => !n.read);
+  if (notifFilter === 'jobs') filtered = notifData.filter(n => n.type === 'job');
+  if (notifFilter === 'connections') filtered = notifData.filter(n => n.type === 'connection');
+
+  if (!filtered.length) {
+    container.innerHTML = '<div style="text-align:center;padding:48px 20px;color:var(--li-text-secondary);font-size:14px;">No notifications to show</div>';
+    return;
+  }
+
+  const icons = {
+    connection: '🤝',
+    like: '👍',
+    comment: '💬',
+    job: '💼',
+    default: '🔔'
+  };
+
+  container.innerHTML = filtered.map(n => {
+    const ago = timeAgo(n.time);
+    const icon = icons[n.type] || icons.default;
+    const bg = n.read ? '' : 'background:var(--li-blue-light);';
+    return `<div onclick="markNotifRead(${n.id})" style="display:flex;gap:12px;padding:14px 20px;cursor:pointer;transition:background 0.15s;${bg}" onmouseover="this.style.filter='brightness(0.97)'" onmouseout="this.style.filter=''">
+      <div style="width:42px;height:42px;border-radius:50%;background:#e0e0e0;display:flex;align-items:center;justify-content:center;flex-shrink:0;font-size:18px;">${icon}</div>
+      <div style="flex:1;min-width:0;">
+        <div style="font-size:14px;color:var(--li-text-primary);line-height:1.4;">${n.text}</div>
+        <div style="font-size:12px;color:${n.read ? 'var(--li-text-tertiary)' : 'var(--li-blue)'};margin-top:4px;font-weight:${n.read ? '400' : '600'};">${ago}</div>
+      </div>
+      ${!n.read ? '<div style="width:8px;height:8px;border-radius:50%;background:var(--li-blue);flex-shrink:0;margin-top:4px;"></div>' : ''}
+    </div>`;
+  }).join('');
+}
+
+function markNotifRead(id) {
+  const n = notifData.find(x => x.id === id);
+  if (n) { n.read = true; renderNotifications(); updateNotifBadge(); }
+}
+
+function markAllNotificationsRead() {
+  notifData.forEach(n => { n.read = true; });
+  renderNotifications();
+  updateNotifBadge();
+  showToast('All notifications marked as read');
+}
+
+function updateNotifBadge() {
+  const unread = notifData.filter(n => !n.read).length;
+  const badge = document.getElementById('notifBadge');
+  if (badge) {
+    badge.style.display = unread > 0 ? 'block' : 'none';
+    badge.textContent = unread > 9 ? '9+' : unread;
+  }
+}
+
+function timeAgo(ts) {
+  const sec = Math.floor((Date.now() - ts) / 1000);
+  if (sec < 60) return 'Just now';
+  if (sec < 3600) return Math.floor(sec/60) + 'm ago';
+  if (sec < 86400) return Math.floor(sec/3600) + 'h ago';
+  return Math.floor(sec/86400) + 'd ago';
+}
+
+// Update dropdownName/headline from currentUser
+function updateDropdownInfo() {
+  const u = JSON.parse(localStorage.getItem('user') || '{}');
+  const nameEl = document.getElementById('dropdownName');
+  const headEl = document.getElementById('dropdownHeadline');
+  if (nameEl) nameEl.textContent = (u.first_name || '') + ' ' + (u.last_name || '') || 'My Account';
+  if (headEl) headEl.textContent = u.headline || u.industry || 'Professional';
+}
+
+// Call on load
+document.addEventListener('DOMContentLoaded', () => {
+  updateDropdownInfo();
+  // Load notifications count silently
+  setTimeout(() => loadNotifications(), 2000);
+});
+
+// Show messaging badge from unread count
+function updateMsgNavBadge(count) {
+  const b = document.getElementById('msgNavBadge');
+  if (b) {
+    b.style.display = count > 0 ? 'block' : 'none';
+    b.textContent = count > 9 ? '9+' : count;
+  }
+}
 
 init();
 </script>

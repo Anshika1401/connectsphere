@@ -10,13 +10,14 @@ const Follow = require('./Follow')
 const Connection = require('./Connection')
 const Post = require('./Post')
 const PostLike = require('./PostLike')
+const OtpVerification = require('./OtpVerification')
 const { DataTypes } = require('sequelize')
 const db = require('../config/db')
 
 const UserSkill = db.define('UserSkill', {
     id: { type: DataTypes.INTEGER, primaryKey: true, autoIncrement: true },
     user_id: { type: DataTypes.STRING(50), allowNull: false },
-    skill_id: { type: DataTypes.UUID, allowNull: true },
+    skill_id: { type: DataTypes.UUID, allowNull: false },
     group_name: { type: DataTypes.STRING(60), allowNull: false, defaultValue: 'General' },
     display_order: { type: DataTypes.INTEGER, allowNull: false, defaultValue: 0 }
 }, {
@@ -77,7 +78,7 @@ Skill.belongsToMany(User, {
     foreignKey: 'skill_id',
     otherKey: 'user_id',
     as: 'users',
-    onDelete: 'SET NULL'
+    onDelete: 'CASCADE'
 })
 
 Job.belongsToMany(Skill, {
@@ -127,6 +128,17 @@ User.hasMany(Experience, {
     onDelete: 'CASCADE'
 })
 Experience.belongsTo(User, { foreignKey: 'user_id', as: 'user' })
+
+User.hasMany(OtpVerification, {
+    foreignKey: 'user_id',
+    as: 'otpVerifications',
+    onDelete: 'CASCADE'
+})
+
+OtpVerification.belongsTo(User, {
+    foreignKey: 'user_id',
+    as: 'user'
+})
 
 User.belongsToMany(User, {
     through: Follow,
