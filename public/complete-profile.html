@@ -116,10 +116,10 @@
              src="" alt="Your profile photo"
              onerror="this.src='https://via.placeholder.com/72'">
 
-        <h1>One last step!</h1>
+        <h1>Complete Your Profile</h1>
         <p class="subtitle">
-            Choose a unique username for your ConnectSphere profile.<br>
-            This is how others will find and mention you.
+            Choose a unique username, create a password, and add your phone number.<br>
+            You'll use these to access ConnectSphere.
         </p>
 
         <div id="message" class="message"></div>
@@ -138,6 +138,28 @@
                 <div class="field-error" id="err-username"></div>
             </div>
 
+            <div class="form-group">
+                <label for="password">Password</label>
+                <div class="input-wrap">
+                    <input type="password" id="password" name="password"
+                           placeholder="Create a strong password"
+                           autocomplete="new-password">
+                </div>
+                <span class="hint">At least 8 characters · mix of uppercase, lowercase, numbers & symbols</span>
+                <div class="field-error" id="err-password"></div>
+            </div>
+
+            <div class="form-group">
+                <label for="phone">Phone Number</label>
+                <div class="input-wrap">
+                    <input type="tel" id="phone" name="phone"
+                           placeholder="Your phone number"
+                           autocomplete="tel">
+                </div>
+                <span class="hint">Used for account recovery and notifications</span>
+                <div class="field-error" id="err-phone"></div>
+            </div>
+
             <button type="submit" class="btn-primary" id="submitBtn">
                 <span id="btnText">Complete Profile</span>
                 <span class="spinner" id="spinner"></span>
@@ -148,6 +170,18 @@
 
 <script>
 (function () {
+    // ── Helper: Decode JWT payload (no library needed - just base64 parse) ──
+    function decodeJwt(token) {
+        try {
+            const payload = token.split('.')[1]
+            const decoded = JSON.parse(atob(payload))
+            return decoded
+        } catch (e) {
+            console.error('JWT decode error:', e)
+            return null
+        }
+    }
+
     // ── Guard: redirect away if already complete or not logged in ──
     const token = localStorage.getItem('authToken')
     const user  = JSON.parse(localStorage.getItem('user') || 'null')
@@ -156,7 +190,19 @@
         window.location.href = '/login.html'
         return
     }
-    if (user && user.profile_complete !== false) {
+
+    // Decode JWT to get the authoritative profile_complete flag
+    // (localStorage user object can be stale from prior sessions)
+    const tokenPayload = decodeJwt(token)
+    if (!tokenPayload) {
+        // Invalid token — redirect to login
+        localStorage.clear()
+        window.location.href = '/login.html'
+        return
+    }
+
+    // Guard: only allow users with profile_complete = false to stay on this page
+    if (tokenPayload.profile_complete !== false) {
         // Already complete — don't show this page
         window.location.href = '/home.html'
         return
@@ -169,7 +215,11 @@
 
     // ── Validation ──
     const usernameInput = document.getElementById('username')
-    const errEl         = document.getElementById('err-username')
+    const passwordInput  = document.getElementById('password')
+    const phoneInput     = document.getElementById('phone')
+    const errUsername   = document.getElementById('err-username')
+    const errPassword   = document.getElementById('err-password')
+    const errPhone      = document.getElementById('err-phone')
     const msgDiv        = document.getElementById('message')
 
     function validateUsername(v) {
@@ -181,30 +231,81 @@
         return null
     }
 
-    function showFieldError(msg) {
+    function validatePassword(p) {
+        if (!p) return 'Password is required.'
+        if (p.length < 8) return 'Must be at least 8 characters.'
+        if (!/[A-Z]/.test(p)) return 'Must contain at least one uppercase letter.'
+        if (!/[a-z]/.test(p)) return 'Must contain at least one lowercase letter.'
+        if (!/[0-9]/.test(p)) return 'Must contain at least one number.'
+        if (!/[!@#$%^&*()_+\-=\[\]{};':"\\|,.<>\/?]/.test(p)) 
+            return 'Must contain at least one special character (!@#$%^&* etc).'
+        return null
+    }
+
+    function validatePhone(ph) {
+        if (!ph) return 'Phone number is required.'
+        const cleaned = ph.replace(/\D/g, '')
+        if (cleaned.length < 10) return 'Phone number must be at least 10 digits.'
+        if (cleaned.length > 15) return 'Phone number must be 15 digits or fewer.'
+        return null
+    }
+
+    function showFieldError(fieldName, msg) {
+        let input, errEl
+        if (fieldName === 'username') {
+            input = usernameInput
+            errEl = errUsername
+        } else if (fieldName === 'password') {
+            input = passwordInput
+            errEl = errPassword
+        } else if (fieldName === 'phone') {
+            input = phoneInput
+            errEl = errPhone
+        }
+
         if (msg) {
-            usernameInput.classList.add('invalid')
-            usernameInput.classList.remove('valid')
+            input.classList.add('invalid')
+            input.classList.remove('valid')
             errEl.textContent = msg
             errEl.classList.add('visible')
         } else {
-            usernameInput.classList.remove('invalid')
-            usernameInput.classList.add('valid')
+            input.classList.remove('invalid')
+            input.classList.add('valid')
             errEl.textContent = ''
             errEl.classList.remove('visible')
         }
     }
 
-    // Block illegal characters live while typing
+    // Block illegal characters live while typing username
     usernameInput.addEventListener('keydown', (e) => {
         if (e.key.length === 1 && !/[a-zA-Z0-9_-]/.test(e.key)) e.preventDefault()
     })
     usernameInput.addEventListener('blur', () => {
-        showFieldError(validateUsername(usernameInput.value.trim()))
+        showFieldError('username', validateUsername(usernameInput.value.trim()))
     })
     usernameInput.addEventListener('input', () => {
-        if (errEl.classList.contains('visible')) {
-            showFieldError(validateUsername(usernameInput.value.trim()))
+        if (errUsername.classList.contains('visible')) {
+            showFieldError('username', validateUsername(usernameInput.value.trim()))
+        }
+    })
+
+    // Validate password on blur and while typing
+    passwordInput.addEventListener('blur', () => {
+        showFieldError('password', validatePassword(passwordInput.value))
+    })
+    passwordInput.addEventListener('input', () => {
+        if (errPassword.classList.contains('visible')) {
+            showFieldError('password', validatePassword(passwordInput.value))
+        }
+    })
+
+    // Validate phone on blur and while typing
+    phoneInput.addEventListener('blur', () => {
+        showFieldError('phone', validatePhone(phoneInput.value.trim()))
+    })
+    phoneInput.addEventListener('input', () => {
+        if (errPhone.classList.contains('visible')) {
+            showFieldError('phone', validatePhone(phoneInput.value.trim()))
         }
     })
 
@@ -219,8 +320,19 @@
     document.getElementById('completeProfileForm').addEventListener('submit', async (e) => {
         e.preventDefault()
         const username = usernameInput.value.trim()
-        const err = validateUsername(username)
-        if (err) { showFieldError(err); return }
+        const password = passwordInput.value
+        const phone = phoneInput.value.trim()
+
+        const usernameErr = validateUsername(username)
+        const passwordErr = validatePassword(password)
+        const phoneErr = validatePhone(phone)
+
+        if (usernameErr || passwordErr || phoneErr) {
+            if (usernameErr) showFieldError('username', usernameErr)
+            if (passwordErr) showFieldError('password', passwordErr)
+            if (phoneErr) showFieldError('phone', phoneErr)
+            return
+        }
 
         msgDiv.className = 'message'
         msgDiv.style.display = 'none'
@@ -233,7 +345,7 @@
                     'Content-Type': 'application/json',
                     'Authorization': 'Bearer ' + token
                 },
-                body: JSON.stringify({ username })
+                body: JSON.stringify({ username, password, phone })
             })
             const data = await res.json()
 
@@ -248,7 +360,7 @@
 
                 setTimeout(() => { window.location.href = '/home.html' }, 1200)
             } else if (res.status === 409) {
-                showFieldError(data.error || 'Username already taken.')
+                showFieldError('username', data.error || 'Username already taken.')
                 setLoading(false)
             } else {
                 msgDiv.textContent = data.error || 'Something went wrong. Please try again.'

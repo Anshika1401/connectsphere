@@ -8,7 +8,11 @@ const authMiddleware = (req, res, next) => {
             return res.status(401).json({ error: 'No token provided' })
         }
 
-        const decoded = jwt.verify(token, process.env.JWT_SECRET || 'your-secret-key')
+        if (!process.env.JWT_SECRET) {
+            return res.status(500).json({ error: 'Server configuration error: JWT_SECRET is not set' })
+        }
+
+        const decoded = jwt.verify(token, process.env.JWT_SECRET)
 
         // req.user now carries all JWT claims:
         //   For email/password users : { user_id, email, profile_complete: true }

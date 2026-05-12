@@ -128,7 +128,7 @@ const register = async (req, res) => {
     }
 }
 
-// Login user
+// Login user (supports both email/password and OAuth users with password)
 const login = async (req, res) => {
     try {
         const { username, password } = req.body
@@ -144,20 +144,31 @@ const login = async (req, res) => {
         })
 
         if (!user) {
-            return res.status(401).json({ error: 'Invalid username' })
+            return res.status(401).json({ error: 'Invalid username or password' })
         }
 
-        // Compare password
+        // Check if user has a password hash (required for password-based login)
+        if (!user.password_hash) {
+            return res.status(401).json({ 
+                error: 'Invalid username or password. If you signed up with OAuth, please use that provider to log in.' 
+            })
+        }
+
+        // Compare password with stored hash
         const passwordMatch = await bcrypt.compare(password, user.password_hash)
 
         if (!passwordMatch) {
-            return res.status(401).json({ error: 'Invalid password' })
+            return res.status(401).json({ error: 'Invalid username or password' })
         }
 
         // Generate JWT token
+        if (!process.env.JWT_SECRET) {
+            throw new Error('JWT_SECRET environment variable is not set')
+        }
+
         const token = jwt.sign(
-            { user_id: user.user_id, email: user.email },
-            process.env.JWT_SECRET || 'your-secret-key',
+            { user_id: user.user_id, email: user.email, profile_complete: true },
+            process.env.JWT_SECRET,
             { expiresIn: '7d' }
         )
 
@@ -474,9 +485,13 @@ const verifyOtp = async (req, res) => {
             return res.status(404).json({ error: 'User not found' })
         }
 
+        if (!process.env.JWT_SECRET) {
+            throw new Error('JWT_SECRET environment variable is not set')
+        }
+
         const token = jwt.sign(
-            { user_id: user.user_id, email: user.email },
-            process.env.JWT_SECRET || 'your-secret-key',
+            { user_id: user.user_id, email: user.email, profile_complete: true },
+            process.env.JWT_SECRET,
             { expiresIn: '7d' }
         )
 
