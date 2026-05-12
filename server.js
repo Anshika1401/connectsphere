@@ -28,6 +28,36 @@ const PORT = process.env.PORT || 3000
 app.use(cors())
 app.use(bodyParser.json())
 app.use(bodyParser.urlencoded({ extended: true }))
+
+// Inject Firebase public config as window globals into every HTML page
+app.use((req, res, next) => {
+    if (req.path.endsWith('.html') || req.path === '/' || !req.path.includes('.')) {
+        res.locals.firebaseConfig = JSON.stringify({
+            apiKey:            process.env.FIREBASE_API_KEY,
+            authDomain:        process.env.FIREBASE_AUTH_DOMAIN,
+            projectId:         process.env.FIREBASE_PROJECT_ID,
+            storageBucket:     process.env.FIREBASE_STORAGE_BUCKET,
+            messagingSenderId: process.env.FIREBASE_MESSAGING_SENDER_ID,
+            appId:             process.env.FIREBASE_APP_ID
+        })
+    }
+    next()
+})
+
+// ── Firebase public config endpoint ──
+// Frontend pages call this to get Firebase config at runtime.
+// Only exposes client-safe keys (no Admin SDK keys).
+app.get('/api/config/firebase', (req, res) => {
+    res.json({
+        apiKey:            process.env.FIREBASE_API_KEY,
+        authDomain:        process.env.FIREBASE_AUTH_DOMAIN,
+        projectId:         process.env.FIREBASE_PROJECT_ID,
+        storageBucket:     process.env.FIREBASE_STORAGE_BUCKET,
+        messagingSenderId: process.env.FIREBASE_MESSAGING_SENDER_ID,
+        appId:             process.env.FIREBASE_APP_ID
+    })
+})
+
 app.use(express.static(path.join(__dirname, 'public')))
 
 // Root route
@@ -43,6 +73,15 @@ app.get('/login', (req, res) => {
 // Serve register page
 app.get('/register', (req, res) => {
     res.sendFile(path.join(__dirname, 'public', 'register.html'))
+})
+
+// Serve complete-profile page (OAuth users without a username)
+app.get('/complete-profile', (req, res) => {
+    res.sendFile(path.join(__dirname, 'public', 'complete-profile.html'))
+})
+
+app.get('/complete-profile.html', (req, res) => {
+    res.sendFile(path.join(__dirname, 'public', 'complete-profile.html'))
 })
 
 // Serve admin skill management page

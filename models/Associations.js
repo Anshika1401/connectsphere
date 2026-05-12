@@ -11,6 +11,7 @@ const Connection = require('./Connection')
 const Post = require('./Post')
 const PostLike = require('./PostLike')
 const OtpVerification = require('./OtpVerification')
+const UserIdentity = require('./UserIdentity')
 const { DataTypes } = require('sequelize')
 const db = require('../config/db')
 
@@ -213,4 +214,20 @@ PostLike.belongsTo(Post, {
 PostLike.belongsTo(User, {
     foreignKey: 'user_id',
     as: 'liker'
+})
+
+// ── Firebase OAuth Identity Federation ──
+// NOTE: foreignKey 'internal_user_id' references Users.internal_id (not user_id).
+// Sequelize needs sourceKey specified because internal_id is NOT the primary key.
+User.hasMany(UserIdentity, {
+    foreignKey: 'internal_user_id',
+    sourceKey: 'internal_id',       // ← CRITICAL: tell Sequelize to use internal_id not user_id
+    as: 'identities',
+    onDelete: 'CASCADE'
+})
+
+UserIdentity.belongsTo(User, {
+    foreignKey: 'internal_user_id',
+    targetKey: 'internal_id',       // ← CRITICAL: same reason
+    as: 'user'
 })

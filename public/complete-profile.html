@@ -1,0 +1,267 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Complete Your Profile — ConnectSphere</title>
+    <meta name="description" content="Choose your ConnectSphere username to complete your profile setup.">
+    <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+        :root {
+            --blue: #0a66c2; --blue-hover: #004182;
+            --bg: #f3f2ef; --white: #fff; --border: #d0ccc8;
+            --text: #1d2226; --sub: rgba(0,0,0,0.6);
+            --error: #cc1016; --success: #057642;
+            --font: 'IBM Plex Sans', sans-serif;
+        }
+        body {
+            font-family: var(--font); background: var(--bg);
+            min-height: 100vh; display: flex; flex-direction: column;
+        }
+        nav {
+            background: var(--white); border-bottom: 1px solid var(--border);
+            padding: 0 24px; height: 56px; display: flex; align-items: center;
+        }
+        .nav-logo {
+            display: flex; align-items: center; gap: 6px;
+            font-size: 20px; font-weight: 700; color: var(--blue);
+        }
+        .nav-logo svg { width: 34px; height: 34px; }
+
+        main {
+            flex: 1; display: flex; flex-direction: column;
+            align-items: center; justify-content: center; padding: 40px 16px;
+        }
+        .card {
+            background: var(--white); border-radius: 10px; padding: 40px 40px;
+            width: 100%; max-width: 440px;
+            box-shadow: 0 2px 24px rgba(0,0,0,0.1);
+        }
+        .avatar-preview {
+            width: 72px; height: 72px; border-radius: 50%;
+            object-fit: cover; margin: 0 auto 16px;
+            display: block; border: 2px solid var(--border);
+        }
+        .card h1 {
+            font-size: 22px; font-weight: 600; color: var(--text);
+            text-align: center; margin-bottom: 8px;
+        }
+        .card p.subtitle {
+            font-size: 14px; color: var(--sub); text-align: center;
+            margin-bottom: 28px; line-height: 1.5;
+        }
+        .form-group { margin-bottom: 20px; }
+        .form-group label {
+            display: block; font-size: 13px; font-weight: 600;
+            color: var(--text); margin-bottom: 6px;
+        }
+        .input-wrap { position: relative; }
+        .prefix {
+            position: absolute; left: 12px; top: 50%;
+            transform: translateY(-50%); color: var(--sub); font-size: 15px;
+            pointer-events: none;
+        }
+        .form-group input {
+            width: 100%; padding: 11px 14px 11px 28px;
+            border: 1.5px solid #b0b0b0; border-radius: 5px;
+            font-size: 15px; color: var(--text); font-family: var(--font);
+            outline: none; transition: border-color 0.2s;
+        }
+        .form-group input:focus { border-color: var(--blue); }
+        .form-group input.valid   { border-color: var(--success); }
+        .form-group input.invalid { border-color: var(--error); }
+        .hint { display: block; margin-top: 4px; font-size: 11px; color: #999; }
+        .field-error { display: none; margin-top: 5px; font-size: 12px; color: var(--error); }
+        .field-error.visible { display: block; }
+
+        .btn-primary {
+            width: 100%; padding: 13px; border-radius: 28px;
+            background: var(--blue); border: none; color: #fff;
+            font-size: 16px; font-weight: 600; cursor: pointer;
+            font-family: var(--font); transition: background 0.2s; margin-top: 4px;
+        }
+        .btn-primary:hover { background: var(--blue-hover); }
+        .btn-primary:disabled { opacity: 0.6; cursor: not-allowed; }
+
+        .message { padding: 12px 14px; border-radius: 6px; margin-bottom: 16px; font-size: 13px; display: none; }
+        .message.success { background: #e7f3ee; color: var(--success); border: 1px solid #c3e6cb; display: block; }
+        .message.error   { background: #fdecea; color: var(--error);   border: 1px solid #f5c6c6; display: block; }
+
+        .spinner {
+            display: none; width: 18px; height: 18px;
+            border: 2px solid rgba(255,255,255,0.4); border-top-color: white;
+            border-radius: 50%; animation: spin 0.7s linear infinite; margin: 0 auto;
+        }
+        .spinner.active { display: inline-block; }
+        @keyframes spin { to { transform: rotate(360deg); } }
+    </style>
+</head>
+<body>
+
+<nav>
+    <div class="nav-logo">
+        <svg viewBox="0 0 34 34" xmlns="http://www.w3.org/2000/svg">
+            <rect width="34" height="34" rx="5" fill="#0A66C2"/>
+            <path d="M7 12h5v15H7V12zm2.5-7a2.5 2.5 0 1 1 0 5 2.5 2.5 0 0 1 0-5zM15 12h4.8v2h.07C20.6 12.6 22 12 24 12c4.4 0 5 2.9 5 6.6V27h-5v-7.5c0-1.8 0-4-2.5-4S19 17.5 19 19.5V27h-4V12z" fill="#fff"/>
+        </svg>
+        ConnectSphere
+    </div>
+</nav>
+
+<main>
+    <div class="card">
+        <!-- Avatar pulled from OAuth provider -->
+        <img id="avatarPreview" class="avatar-preview"
+             src="" alt="Your profile photo"
+             onerror="this.src='https://via.placeholder.com/72'">
+
+        <h1>One last step!</h1>
+        <p class="subtitle">
+            Choose a unique username for your ConnectSphere profile.<br>
+            This is how others will find and mention you.
+        </p>
+
+        <div id="message" class="message"></div>
+
+        <form id="completeProfileForm" novalidate>
+            <div class="form-group">
+                <label for="username">Username</label>
+                <div class="input-wrap">
+                    <span class="prefix">@</span>
+                    <input type="text" id="username" name="username"
+                           placeholder="yourname" maxlength="30"
+                           autocomplete="username" autocorrect="off"
+                           autocapitalize="none" spellcheck="false">
+                </div>
+                <span class="hint">3–30 chars · letters, numbers, _ and - only · no spaces</span>
+                <div class="field-error" id="err-username"></div>
+            </div>
+
+            <button type="submit" class="btn-primary" id="submitBtn">
+                <span id="btnText">Complete Profile</span>
+                <span class="spinner" id="spinner"></span>
+            </button>
+        </form>
+    </div>
+</main>
+
+<script>
+(function () {
+    // ── Guard: redirect away if already complete or not logged in ──
+    const token = localStorage.getItem('authToken')
+    const user  = JSON.parse(localStorage.getItem('user') || 'null')
+
+    if (!token) {
+        window.location.href = '/login.html'
+        return
+    }
+    if (user && user.profile_complete !== false) {
+        // Already complete — don't show this page
+        window.location.href = '/home.html'
+        return
+    }
+
+    // ── Pre-fill avatar from stored user data ──
+    if (user && user.dp_url) {
+        document.getElementById('avatarPreview').src = user.dp_url
+    }
+
+    // ── Validation ──
+    const usernameInput = document.getElementById('username')
+    const errEl         = document.getElementById('err-username')
+    const msgDiv        = document.getElementById('message')
+
+    function validateUsername(v) {
+        if (!v)           return 'Username is required.'
+        if (v.length < 3) return 'Must be at least 3 characters.'
+        if (v.length > 30) return 'Must be 30 characters or fewer.'
+        if (!/^[a-zA-Z0-9_-]+$/.test(v))
+            return 'Only letters, numbers, _ and - allowed.'
+        return null
+    }
+
+    function showFieldError(msg) {
+        if (msg) {
+            usernameInput.classList.add('invalid')
+            usernameInput.classList.remove('valid')
+            errEl.textContent = msg
+            errEl.classList.add('visible')
+        } else {
+            usernameInput.classList.remove('invalid')
+            usernameInput.classList.add('valid')
+            errEl.textContent = ''
+            errEl.classList.remove('visible')
+        }
+    }
+
+    // Block illegal characters live while typing
+    usernameInput.addEventListener('keydown', (e) => {
+        if (e.key.length === 1 && !/[a-zA-Z0-9_-]/.test(e.key)) e.preventDefault()
+    })
+    usernameInput.addEventListener('blur', () => {
+        showFieldError(validateUsername(usernameInput.value.trim()))
+    })
+    usernameInput.addEventListener('input', () => {
+        if (errEl.classList.contains('visible')) {
+            showFieldError(validateUsername(usernameInput.value.trim()))
+        }
+    })
+
+    // ── Loading state ──
+    function setLoading(on) {
+        document.getElementById('submitBtn').disabled = on
+        document.getElementById('btnText').style.display = on ? 'none' : ''
+        document.getElementById('spinner').classList.toggle('active', on)
+    }
+
+    // ── Form submission ──
+    document.getElementById('completeProfileForm').addEventListener('submit', async (e) => {
+        e.preventDefault()
+        const username = usernameInput.value.trim()
+        const err = validateUsername(username)
+        if (err) { showFieldError(err); return }
+
+        msgDiv.className = 'message'
+        msgDiv.style.display = 'none'
+        setLoading(true)
+
+        try {
+            const res = await fetch('/api/auth/complete-profile', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'Authorization': 'Bearer ' + token
+                },
+                body: JSON.stringify({ username })
+            })
+            const data = await res.json()
+
+            if (res.ok) {
+                // Update localStorage with the finalized user + new full token
+                localStorage.setItem('authToken', data.token)
+                localStorage.setItem('token', data.token)
+                localStorage.setItem('user', JSON.stringify(data.user))
+
+                msgDiv.textContent = 'Profile complete! Taking you to your dashboard...'
+                msgDiv.className = 'message success'
+
+                setTimeout(() => { window.location.href = '/home.html' }, 1200)
+            } else if (res.status === 409) {
+                showFieldError(data.error || 'Username already taken.')
+                setLoading(false)
+            } else {
+                msgDiv.textContent = data.error || 'Something went wrong. Please try again.'
+                msgDiv.className = 'message error'
+                setLoading(false)
+            }
+        } catch (fetchErr) {
+            msgDiv.textContent = 'Network error. Please check your connection.'
+            msgDiv.className = 'message error'
+            setLoading(false)
+        }
+    })
+})()
+</script>
+</body>
+</html>

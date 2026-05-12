@@ -1,17 +1,19 @@
-const cloudinary = require('cloudinary').v2;
-const { CloudinaryStorage } = require('multer-storage-cloudinary');
-const multer = require('multer');
 const jwt = require('jsonwebtoken');
 const User = require('../models/User');
 const Connection = require('../models/Connection');
 const { Op } = require('sequelize');
+const cloudinary = require('cloudinary').v2;
+const CloudinaryStorage = require('multer-storage-cloudinary');
+const multer = require('multer');
 
+// Configure Cloudinary
 cloudinary.config({
     cloud_name: process.env.CLOUDINARY_CLOUD_NAME,
     api_key: process.env.CLOUDINARY_API_KEY,
     api_secret: process.env.CLOUDINARY_API_SECRET
 });
 
+// Define storage configurations before creating multer instances
 const storage = new CloudinaryStorage({
     cloudinary: cloudinary,
     params: {
@@ -30,6 +32,7 @@ const postMediaStorage = new CloudinaryStorage({
     }
 });
 
+// Initialize multer instances
 const upload = multer({ storage: storage });
 const uploadPostMedia = multer({ storage: postMediaStorage });
 
