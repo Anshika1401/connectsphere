@@ -78,7 +78,7 @@ async function handleAccountLinking(originalProvider, msgEl) {
             
             // Route based on profile completion
             if (data.profile_complete === false) {
-                window.location.href = '/complete-profile.html'
+                window.location.href = '/user-profile-dashboard.html'
             } else {
                 const redirect = sessionStorage.getItem('redirectAfterLogin') || '/home.html'
                 sessionStorage.removeItem('redirectAfterLogin')
@@ -176,7 +176,7 @@ async function oauthSignIn(providerName, btnEl, msgEl) {
         // Route based on profile completion status
         if (data.profile_complete === false) {
             // New OAuth user — must pick a username first
-            window.location.href = '/complete-profile.html'
+            window.location.href = '/user-profile-dashboard.html'
         } else {
             // Returning user or merged account — go to app
             const redirect = sessionStorage.getItem('redirectAfterLogin') || '/home.html'

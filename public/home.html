@@ -1218,8 +1218,8 @@ img { loading: lazy; decoding: async; }
           <div id="dropdownName" style="font-weight:600; font-size:14px; color:var(--li-text-primary);">My Account</div>
           <div id="dropdownHeadline" style="font-size:12px; color:var(--li-text-secondary); margin-top:2px;">Professional</div>
         </div>
-        <a href="/edit-profile.html">Edit Profile</a>
-        <a href="/user-profile-dashboard.html">View Profile</a>
+        <!-- <a href="/edit-profile.html">Edit Profile</a> -->
+        <a href="/user-profile-dashboard.html">Your Profile</a>
         <a href="/application-tracker-dashboard.html">My Applications</a>
         <a href="/companies.html">Companies</a>
         <a href="#" onclick="logout(); return false;" style="border-top:1px solid var(--li-border); margin-top:4px;">Sign Out</a>
@@ -1302,7 +1302,7 @@ img { loading: lazy; decoding: async; }
               <span class="social-stat-label">Connections</span>
             </div>
           </div>
-          <button class="btn-secondary profile-edit-cta" onclick="goToProfileEdit()">Edit Profile</button>
+          <button class="btn-secondary profile-edit-cta" onclick="goToProfileEdit()">Your Profile</button>
         </div>
       </div>
       <div class="card" style="margin-top:8px;">
@@ -3143,7 +3143,7 @@ function initializeSocialStats() {
 }
 
 function goToProfileEdit() {
-  window.location.href = '/edit-profile';
+  window.location.href = '/user-profile-dashboard.html';
 }
 
 function setupGlobalSearch() {

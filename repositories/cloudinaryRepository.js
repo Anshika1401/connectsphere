@@ -3,7 +3,7 @@ const cloudinary = require('../config/cloudinary')
 class CloudinaryRepository {
     async uploadProfilePicture(filePath, username) {
         try {
-            const result = await cloudinary.uploader.upload(filePath, {
+            const result = await cloudinary.v2.uploader.upload(filePath, {
                 folder: `connectsphere/users/${username}/profile`,
                 transformation: [{ width: 400, height: 400, crop: 'fill' }],
                 resource_type: 'image'
@@ -16,7 +16,7 @@ class CloudinaryRepository {
 
     async uploadBackgroundImage(filePath, username) {
         try {
-            const result = await cloudinary.uploader.upload(filePath, {
+            const result = await cloudinary.v2.uploader.upload(filePath, {
                 folder: `connectsphere/users/${username}/background`,
                 transformation: [{ width: 1200, height: 300, crop: 'fill' }],
                 resource_type: 'image'
@@ -29,7 +29,7 @@ class CloudinaryRepository {
 
     async uploadCompanyLogo(filePath, companyId) {
         try {
-            const result = await cloudinary.uploader.upload(filePath, {
+            const result = await cloudinary.v2.uploader.upload(filePath, {
                 folder: `connectsphere/companies/${companyId}/logo`,
                 transformation: [{ width: 300, height: 300, crop: 'fill' }],
                 resource_type: 'image'
@@ -42,7 +42,7 @@ class CloudinaryRepository {
 
     async uploadCompanyBanner(filePath, companyId) {
         try {
-            const result = await cloudinary.uploader.upload(filePath, {
+            const result = await cloudinary.v2.uploader.upload(filePath, {
                 folder: `connectsphere/companies/${companyId}/banner`,
                 transformation: [{ width: 1200, height: 300, crop: 'fill' }],
                 resource_type: 'image'
@@ -55,7 +55,7 @@ class CloudinaryRepository {
 
     async uploadResume(filePath, username) {
         try {
-            const result = await cloudinary.uploader.upload(filePath, {
+            const result = await cloudinary.v2.uploader.upload(filePath, {
                 folder: `connectsphere/users/${username}/resumes`,
                 resource_type: 'raw',
                 format: 'pdf'
@@ -68,7 +68,7 @@ class CloudinaryRepository {
 
     async deleteFile(public_id, resource_type = 'image') {
         try {
-            const result = await cloudinary.uploader.destroy(public_id, { resource_type })
+            const result = await cloudinary.v2.uploader.destroy(public_id, { resource_type })
             return result
         } catch (err) {
             throw new Error(`Delete file failed: ${err.message}`)
@@ -77,7 +77,7 @@ class CloudinaryRepository {
 
     async getFileUrl(public_id, resource_type = 'image') {
         try {
-            return cloudinary.url(public_id, {
+            return cloudinary.v2.url(public_id, {
                 secure: true,
                 resource_type
             })

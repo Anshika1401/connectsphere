@@ -292,12 +292,12 @@ const getLikers = async (req, res) => {
  */
 const searchPosts = async (req, res) => {
   try {
-    const { q, limit = 20, offset = 0 } = req.query
+    const { q, author, limit = 20, offset = 0 } = req.query
     const viewerId = req.user.user_id
 
     // Validate query
-    if (!q || !q.trim()) {
-      return res.status(400).json({ error: 'Search query is required' })
+    if ((!q || !q.trim()) && !author) {
+      return res.status(400).json({ error: 'Search query or author is required' })
     }
 
     // Get follower_ids of viewer (for private post access)
@@ -323,13 +323,23 @@ const searchPosts = async (req, res) => {
       ]
     }
 
+    // Build base find condition
+    const searchWhere = {
+      ...visibilityWhere,
+      visibility: { [Op.ne]: 'archived' }
+    }
+
+    if (q && q.trim()) {
+      searchWhere.content = { [Op.like]: `%${q.trim()}%` }
+    }
+
+    if (author) {
+      searchWhere.author_id = author
+    }
+
     // Search posts
     const posts = await Post.findAll({
-      where: {
-        content: { [Op.like]: `%${q.trim()}%` },
-        ...visibilityWhere,
-        visibility: { [Op.ne]: 'archived' }
-      },
+      where: searchWhere,
       include: {
         model: User,
         as: 'author',

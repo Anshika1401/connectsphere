@@ -13,7 +13,7 @@ const profileGuard = (req, res, next) => {
     if (req.user && req.user.profile_complete === false) {
         return res.status(403).json({
             error:    'Profile incomplete',
-            redirect: '/complete-profile.html',
+            redirect: '/user-profile-dashboard.html',
             message:  'Please choose a username before accessing this resource.'
         })
     }

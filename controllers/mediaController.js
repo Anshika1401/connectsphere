@@ -2,16 +2,9 @@ const jwt = require('jsonwebtoken');
 const User = require('../models/User');
 const Connection = require('../models/Connection');
 const { Op } = require('sequelize');
-const cloudinary = require('cloudinary').v2;
+const cloudinary = require('../config/cloudinary');
 const CloudinaryStorage = require('multer-storage-cloudinary');
 const multer = require('multer');
-
-// Configure Cloudinary
-cloudinary.config({
-    cloud_name: process.env.CLOUDINARY_CLOUD_NAME,
-    api_key: process.env.CLOUDINARY_API_KEY,
-    api_secret: process.env.CLOUDINARY_API_SECRET
-});
 
 // Define storage configurations before creating multer instances
 const storage = new CloudinaryStorage({
@@ -38,7 +31,12 @@ const uploadPostMedia = multer({ storage: postMediaStorage });
 
 const uploadProfilePicture = async (req, res) => {
     try {
+        console.log('Upload DP request received');
+        console.log('req.file:', req.file);
+        console.log('req.user:', req.user ? { user_id: req.user.user_id } : 'undefined');
+        
         if (!req.file) {
+            console.log('Error: No file provided');
             return res.status(400).json({ error: 'No image file provided' });
         }
         
@@ -47,29 +45,32 @@ const uploadProfilePicture = async (req, res) => {
         
         const user = await User.findByPk(userId);
         if (!user) {
+            console.log('Error: User not found:', userId);
             return res.status(404).json({ error: 'User not found' });
         }
         
         // Delete old image from cloudinary if exists
         if (user.dp_cloudinary_id) {
             try {
-                await cloudinary.uploader.destroy(user.dp_cloudinary_id);
+                await cloudinary.v2.uploader.destroy(user.dp_cloudinary_id);
             } catch (err) {
                 console.error('Failed to delete old image:', err);
             }
         }
         
         // multer-storage-cloudinary provides:
-        // - req.file.filename: Cloudinary public_id
-        // - req.file.path: secure URL
-        const cloudinaryId = req.file.filename;
-        const cloudinaryUrl = req.file.path;
+        const cloudinaryId = req.file.filename || req.file.public_id;
+        const cloudinaryUrl = req.file.path || req.file.secure_url || req.file.url;
+        
+        console.log('Cloudinary upload details:', { cloudinaryId, cloudinaryUrl, fileData: req.file });
         
         await user.update({
             dp_cloudinary_id: cloudinaryId,
             dp_privacy: privacy,
             dp_url: cloudinaryUrl || user.dp_url
         });
+        
+        console.log('User updated successfully');
         
         res.status(200).json({
             message: 'Profile picture updated successfully',
@@ -78,7 +79,7 @@ const uploadProfilePicture = async (req, res) => {
         });
     } catch (err) {
         console.error('Upload error:', err);
-        res.status(500).json({ error: 'Failed to upload image' });
+        res.status(500).json({ error: 'Failed to upload image', details: err.message });
     }
 };
 
@@ -143,7 +144,7 @@ const serveProfileImage = async (req, res) => {
             return res.redirect(process.env.DEFAULT_DP);
         }
 
-        const cloudinaryUrl = cloudinary.url(user.dp_cloudinary_id, {
+        const cloudinaryUrl = cloudinary.v2.url(user.dp_cloudinary_id, {
             secure: true,
             fetch_format: 'auto',
             quality: 'auto'
@@ -190,7 +191,7 @@ const removeProfilePicture = async (req, res) => {
 
         if (user.dp_cloudinary_id) {
             try {
-                await cloudinary.uploader.destroy(user.dp_cloudinary_id);
+                await cloudinary.v2.uploader.destroy(user.dp_cloudinary_id);
             } catch (err) {
                 console.error('Cloudinary delete on remove failed:', err);
             }
@@ -214,11 +215,26 @@ const uploadPostImages = async (req, res) => {
             return res.status(400).json({ error: 'No image files provided' });
         }
 
-        const mediaUrls = req.files.map(file => file.path);
+        console.log('Post media upload request received');
+        console.log('Number of files:', req.files.length);
+        console.log('File details:', req.files.map(f => ({ path: f.path, secure_url: f.secure_url, url: f.url, filename: f.filename })));
+
+        // Extract media URLs with fallback properties (like uploadProfilePicture does)
+        const mediaUrls = req.files.map(file => file.path || file.secure_url || file.url);
+        
+        // Filter out any undefined URLs
+        const validMediaUrls = mediaUrls.filter(url => url && typeof url === 'string');
+
+        console.log('Extracted media URLs:', validMediaUrls);
+
+        if (validMediaUrls.length === 0) {
+            console.error('Error: No valid media URLs extracted from files');
+            return res.status(500).json({ error: 'Failed to extract media URLs from uploaded files' });
+        }
 
         res.status(200).json({
             message: 'Images uploaded successfully',
-            media_urls: mediaUrls
+            media_urls: validMediaUrls
         });
     } catch (err) {
         console.error('Post media upload error:', err);

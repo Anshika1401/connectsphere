@@ -75,13 +75,13 @@ app.get('/register', (req, res) => {
     res.sendFile(path.join(__dirname, 'public', 'register.html'))
 })
 
-// Serve complete-profile page (OAuth users without a username)
+// Serve complete-profile page (OAuth users without a username) - Now points to new dashboard
 app.get('/complete-profile', (req, res) => {
-    res.sendFile(path.join(__dirname, 'public', 'complete-profile.html'))
+    res.sendFile(path.join(__dirname, 'public', 'user-profile-dashboard.html'))
 })
 
 app.get('/complete-profile.html', (req, res) => {
-    res.sendFile(path.join(__dirname, 'public', 'complete-profile.html'))
+    res.sendFile(path.join(__dirname, 'public', 'user-profile-dashboard.html'))
 })
 
 // Serve admin skill management page
@@ -91,7 +91,7 @@ app.get('/admin', (req, res) => {
 
 // Serve edit profile page
 app.get('/edit-profile', (req, res) => {
-    res.sendFile(path.join(__dirname, 'public', 'edit-profile.html'))
+    res.sendFile(path.join(__dirname, 'public', 'user-profile-dashboard.html'))
 })
 
 // Serve dashboard page
@@ -196,7 +196,7 @@ const start = async () => {
 
     try {
         const cloudinary = require('./config/cloudinary')
-        await cloudinary.api.ping()
+        await cloudinary.v2.api.ping()
         console.log('Cloudinary Connection Successful')
     } catch (err) {
         console.log('Cloudinary Connection Unsuccessful')
