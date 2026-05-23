@@ -363,7 +363,10 @@ function renderDiscoveryCarousel(el, items, append = false) {
         const u = s; // based on discovery route
         const uid = escapeHtml(u.user_id || u.id || '');
         const name = escapeHtml(u.full_name || uid);
-        const ind = escapeHtml(u.industry || '');
+        const isBusiness = u.account_type === 'business';
+        const ind = isBusiness ? 'Company Profile' : escapeHtml(u.industry || '');
+        const indColor = isBusiness ? '#0a66c2' : 'var(--li-text-secondary)';
+        const companyBadge = isBusiness ? '<div style="font-size:10px;background:#e8f1fb;color:#0a66c2;border-radius:10px;padding:2px 7px;margin:0 auto 4px;display:inline-block;font-weight:600;">🏢 Company</div>' : '';
         const btnState = NetworkState.getConnectionState(uid);
         const idStr = \`sugg-btn-\${uid}\`;
         return \`
@@ -388,7 +391,8 @@ function renderConnectionRoster(el, connections) {
         const u = conn.peer_user || {};
         const uid = escapeHtml(u.user_id || '');
         const name = escapeHtml(u.full_name || uid);
-        const ind = escapeHtml(u.industry || '');
+        const isBiz = u.account_type === 'business';
+        const ind = isBiz ? 'Company Profile' : escapeHtml(u.industry || '');
         return \`
         <div class="connection-card connection-item" style="display:flex; padding:12px; border-bottom:1px solid var(--li-border); align-items:center;">
             \${renderAvatarHtml(u.dp_url, name, 'post-avi')}

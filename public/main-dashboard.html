@@ -310,14 +310,6 @@
                     <div class="stat-label">Profile Completion</div>
                     <div class="stat-value" id="statCompletion">0%</div>
                 </div>
-                <div class="stat">
-                    <div class="stat-label">My Companies</div>
-                    <div class="stat-value" id="statCompanies">0</div>
-                </div>
-                <div class="stat">
-                    <div class="stat-label">Job Postings</div>
-                    <div class="stat-value" id="statJobs">0</div>
-                </div>
             </div>
         </div>
 
@@ -332,26 +324,6 @@
                     Complete and manage your professional profile, update your skills, and set your availability.
                 </div>
                 <a href="user-profile-dashboard.html" class="card-action">Go to Profile →</a>
-            </div>
-
-            <!-- Company Management Card -->
-            <div class="card" onclick="navigateTo('corporate/company-dashboard')">
-                <div class="card-icon">🏢</div>
-                <div class="card-title">My Companies</div>
-                <div class="card-description">
-                    Create and manage companies, add admins, and oversee all company operations from one place.
-                </div>
-                <a href="/corporate/company-dashboard" class="card-action">Manage Companies →</a>
-            </div>
-
-            <!-- Job Management Card -->
-            <div class="card" onclick="navigateTo('corporate/job-management')">
-                <div class="card-icon">💼</div>
-                <div class="card-title">Post Jobs</div>
-                <div class="card-description">
-                    Create and manage job openings, track applications, and communicate with candidates.
-                </div>
-                <a href="/corporate/job-management" class="card-action">Manage Jobs →</a>
             </div>
 
             <!-- Job Discovery Card -->
@@ -392,37 +364,10 @@
             
             <div class="faq-item">
                 <div class="faq-question" onclick="toggleFAQ(this)">
-                    ▶ How do I create a company on ConnectSphere?
-                </div>
-                <div class="faq-answer">
-                    Go to "My Companies" and click "Create Company". Fill in your company details including name, industry, and size. Once created, you can add admins and post job openings.
-                </div>
-            </div>
-
-            <div class="faq-item">
-                <div class="faq-question" onclick="toggleFAQ(this)">
-                    ▶ How can I post a job opening?
-                </div>
-                <div class="faq-answer">
-                    Navigate to "Post Jobs" and click "Create Job Opening". Fill in the job details, requirements, and deadline. Your job will immediately appear in the job discovery section.
-                </div>
-            </div>
-
-            <div class="faq-item">
-                <div class="faq-question" onclick="toggleFAQ(this)">
                     ▶ How does the job matching system work?
                 </div>
                 <div class="faq-answer">
                     Our system analyzes your skills and preferences to match you with relevant job opportunities. The match percentage indicates how well your profile aligns with the job requirements.
-                </div>
-            </div>
-
-            <div class="faq-item">
-                <div class="faq-question" onclick="toggleFAQ(this)">
-                    ▶ Can I manage multiple companies?
-                </div>
-                <div class="faq-answer">
-                    Yes! You can be an admin for multiple companies. Each company can have its own set of admins and job postings. Manage all of them from the "My Companies" section.
                 </div>
             </div>
 
@@ -448,7 +393,7 @@
 
     <script>
         document.addEventListener('DOMContentLoaded', function() {
-            const token = localStorage.getItem('token');
+            const token = localStorage.getItem('authToken') || localStorage.getItem('token');
             if (!token) {
                 window.location.href = '/login';
                 return;
@@ -458,7 +403,7 @@
 
         async function loadUserDashboardData() {
             try {
-                const token = localStorage.getItem('token');
+                const token = localStorage.getItem('authToken') || localStorage.getItem('token');
                 
                 // Load user profile
                 const profileResponse = await fetch('/api/auth/profile', {
@@ -482,28 +427,9 @@
 
                 if (appResponse.ok) {
                     const appData = await appResponse.json();
-                    document.getElementById('statApplications').textContent = (appData.applications || []).length;
+                    document.getElementById('statApplications').textContent = (Array.isArray(appData) ? appData : (appData.applications || [])).length;
                 }
 
-                // Load companies count
-                const compResponse = await fetch('/corporate/api/companies/my-companies', {
-                    headers: { 'Authorization': `Bearer ${token}` }
-                });
-
-                if (compResponse.ok) {
-                    const compData = await compResponse.json();
-                    document.getElementById('statCompanies').textContent = (compData.companies || []).length;
-                }
-
-                // Load jobs count
-                const jobResponse = await fetch('/corporate/api/jobs/company-jobs', {
-                    headers: { 'Authorization': `Bearer ${token}` }
-                });
-
-                if (jobResponse.ok) {
-                    const jobData = await jobResponse.json();
-                    document.getElementById('statJobs').textContent = (jobData.jobs || []).length;
-                }
             } catch (error) {
                 console.error('Error loading dashboard data:', error);
             }

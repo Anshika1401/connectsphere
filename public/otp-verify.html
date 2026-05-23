@@ -244,9 +244,26 @@ document.getElementById('otpVerifyBtn').addEventListener('click', async () => {
                 localStorage.setItem('authToken', data.token)
                 localStorage.setItem('token', data.token)
                 localStorage.setItem('user', JSON.stringify(data.user))
+
+                // Business portal: auto-create company if pending
+                const pendingCompany = localStorage.getItem('pendingCompany')
+                const portalType = localStorage.getItem('portalType')
+                if (portalType === 'business' && pendingCompany) {
+                    try {
+                        const companyPayload = JSON.parse(pendingCompany)
+                        await fetch('/api/companies', {
+                            method: 'POST',
+                            headers: { 'Authorization': `Bearer ${data.token}`, 'Content-Type': 'application/json' },
+                            body: JSON.stringify(companyPayload)
+                        })
+                        localStorage.removeItem('pendingCompany')
+                        localStorage.removeItem('pendingUserId')
+                    } catch(e) { /* non-fatal */ }
+                }
             }
 
-            setTimeout(() => { window.location.href = successRedirect }, 1500)
+            const redirect = successRedirect || (localStorage.getItem('portalType') === 'business' ? '/company-dashboard.html' : '/complete-profile.html')
+            setTimeout(() => { window.location.href = redirect }, 1500)
 
         } else {
             if (data.attempts_left !== undefined && data.attempts_left > 0) {

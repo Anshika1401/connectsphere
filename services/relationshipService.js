@@ -437,7 +437,11 @@ const searchUsers = async (viewerId, query = '', limit = 20, offset = 0) => {
     const whereClause = {
         user_id: {
             [Op.ne]: viewerId
-        }
+        },
+        [Op.or]: [
+            { account_type: 'student' },
+            { account_type: null }
+        ]
     }
 
     if (trimmedQuery) {
@@ -597,7 +601,8 @@ const listConnections = async (userId, { limit = 20, offset = 0, query = '', sor
     const users = await User.findAll({
         where: {
             user_id: { [Op.in]: [...new Set(counterpartIds)] },
-            ...nameFilter
+            ...nameFilter,
+            [Op.or]: [{ account_type: 'student' }, { account_type: null }]
         },
         attributes: ['user_id', 'full_name', 'dp_url', 'industry', 'location'],
         order: sort === 'alphabetical' ? [['full_name', 'ASC']] : [['full_name', 'ASC']],

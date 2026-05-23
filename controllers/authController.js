@@ -41,7 +41,7 @@ async function sendResetOtpEmail(toEmail, otpCode) {
 
 const register = async (req, res) => {
     try {
-        const { username, full_name, email, phone, password } = req.body
+        const { username, full_name, email, phone, password, account_type } = req.body
 
         // Validation
         if (!username || !full_name || !email || !phone || !password) {
@@ -94,7 +94,8 @@ const register = async (req, res) => {
             full_name: full_name,
             email: email,
             phone: phone,
-            password_hash: hashedPassword
+            password_hash: hashedPassword,
+            account_type: (account_type === 'business') ? 'business' : 'student'
         })
 
         // Generate OTP
@@ -128,46 +129,49 @@ const register = async (req, res) => {
     }
 }
 
-// Login user (supports both email/password and OAuth users with password)
-const login = async (req, res) => {
+// Internal login helper
+async function performLogin(req, res, requiredRole) {
     try {
         const { username, password } = req.body
 
-        // Validation
         if (!username || !password) {
             return res.status(400).json({ error: 'Username and password are required' })
         }
 
-        // Find user by username (user_id)
+        // Find user by username or email
         const user = await User.findOne({
-            where: { user_id: username }
+            where: { [Op.or]: [{ user_id: username }, { email: username }] }
         })
 
         if (!user) {
             return res.status(401).json({ error: 'Invalid username or password' })
         }
 
-        // Check if user has a password hash (required for password-based login)
         if (!user.password_hash) {
             return res.status(401).json({ 
                 error: 'Invalid username or password. If you signed up with OAuth, please use that provider to log in.' 
             })
         }
 
-        // Compare password with stored hash
         const passwordMatch = await bcrypt.compare(password, user.password_hash)
-
         if (!passwordMatch) {
             return res.status(401).json({ error: 'Invalid username or password' })
         }
 
-        // Generate JWT token
+        // Role-based access enforcement
+        if (requiredRole === 'business' && user.account_type !== 'business') {
+            return res.status(403).json({ error: 'This account is not a business account. Please use the student login instead.' })
+        }
+        if (requiredRole === 'student' && user.account_type === 'business') {
+            return res.status(403).json({ error: 'This is a business account. Please use the business portal to sign in.' })
+        }
+
         if (!process.env.JWT_SECRET) {
             throw new Error('JWT_SECRET environment variable is not set')
         }
 
         const token = jwt.sign(
-            { user_id: user.user_id, email: user.email, profile_complete: true },
+            { user_id: user.user_id, email: user.email, profile_complete: true, account_type: user.account_type },
             process.env.JWT_SECRET,
             { expiresIn: '7d' }
         )
@@ -178,7 +182,8 @@ const login = async (req, res) => {
                 user_id: user.user_id,
                 full_name: user.full_name,
                 email: user.email,
-                phone: user.phone
+                phone: user.phone,
+                account_type: user.account_type
             },
             token: token
         })
@@ -187,6 +192,10 @@ const login = async (req, res) => {
         res.status(500).json({ error: 'Login failed' })
     }
 }
+
+// Login user (supports both email/password and OAuth users with password)
+const login = (req, res) => performLogin(req, res, 'student')
+const loginBusiness = (req, res) => performLogin(req, res, 'business')
 
 // Get user profile
 const getUserProfile = async (req, res) => {
@@ -823,6 +832,7 @@ const resetPassword = async (req, res) => {
 module.exports = {
     register,
     login,
+    loginBusiness,
     getUserProfile,
     updateUserProfile,
     getMyProfile,

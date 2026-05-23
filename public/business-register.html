@@ -1,0 +1,232 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Create Business Account - ConnectSphere</title>
+    <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+        :root {
+            --blue: #0a66c2; --blue-hover: #004182; --blue-light: #e8f1fb; --green: #057642; --bg: #eef3f8; --white: #fff;
+            --border: #d0ccc8; --text: #1d2226; --sub: rgba(0,0,0,0.6);
+            --error: #cc1016; --font: 'IBM Plex Sans', sans-serif;
+        }
+        body { font-family: var(--font); background: var(--bg); min-height: 100vh; display: flex; flex-direction: column; }
+        nav { background: var(--white); border-bottom: 1px solid var(--border); padding: 0 24px; height: 56px; display: flex; align-items: center; }
+        .nav-logo { display: flex; align-items: center; gap: 6px; font-size: 20px; font-weight: 700; color: var(--blue); text-decoration: none; }
+        .nav-logo svg { width: 34px; height: 34px; }
+        .nav-links { margin-left: auto; display: flex; gap: 6px; align-items: center; }
+        .nav-links a { font-size: 13px; color: var(--sub); text-decoration: none; padding: 6px 10px; border-radius: 4px; }
+        .nav-links a:hover { color: var(--blue); }
+        .btn-signin { font-size: 13px; font-weight: 600; color: var(--blue); padding: 6px 16px; border: 1.5px solid var(--blue); border-radius: 24px; }
+
+        main { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 32px 16px; }
+        .hero { text-align: center; margin-bottom: 24px; }
+        .business-badge { display: inline-flex; align-items: center; gap: 6px; background: #e8f1fb; color: var(--blue); font-size: 12px; font-weight: 600; padding: 4px 12px; border-radius: 20px; margin-bottom: 12px; }
+        .hero h1 { font-size: 26px; font-weight: 400; color: var(--text); line-height: 1.3; }
+        .hero p { font-size: 14px; color: var(--sub); margin-top: 6px; }
+
+        .card { background: var(--white); border-radius: 10px; padding: 32px 36px; width: 100%; max-width: 460px; box-shadow: 0 2px 24px rgba(0,0,0,0.1); }
+        .card h2 { font-size: 20px; font-weight: 600; color: var(--text); margin-bottom: 8px; }
+        .card .subtitle { font-size: 13px; color: var(--sub); margin-bottom: 24px; }
+
+        .section-title { font-size: 12px; font-weight: 700; color: var(--sub); text-transform: uppercase; letter-spacing: 0.5px; margin: 20px 0 12px; border-bottom: 1px solid var(--border); padding-bottom: 8px; }
+        .section-title:first-of-type { margin-top: 0; }
+
+        .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+        .form-group { margin-bottom: 14px; }
+        .form-group label { display: block; font-size: 13px; font-weight: 600; color: var(--text); margin-bottom: 5px; }
+        .form-group input, .form-group select, .form-group textarea { width: 100%; padding: 10px 13px; border: 1.5px solid #b0b0b0; border-radius: 5px; font-size: 14px; color: var(--text); font-family: var(--font); outline: none; transition: border-color 0.2s; background: var(--white); }
+        .form-group input:focus, .form-group select:focus, .form-group textarea:focus { border-color: var(--blue); }
+        .form-group textarea { resize: vertical; min-height: 70px; }
+        .form-group .hint { font-size: 11px; color: var(--sub); margin-top: 4px; }
+
+        .btn-submit { width: 100%; padding: 13px; background: var(--blue); color: white; border: none; border-radius: 24px; font-size: 16px; font-weight: 600; cursor: pointer; font-family: var(--font); transition: background 0.2s; }
+        .btn-submit:hover { background: var(--blue-hover); }
+        .btn-submit:disabled { opacity: 0.6; cursor: not-allowed; }
+
+        .footer-link { text-align: center; margin-top: 16px; font-size: 14px; color: var(--sub); }
+        .footer-link a { color: var(--blue); font-weight: 600; text-decoration: none; }
+
+        .error-msg { background: #fde8e8; color: var(--error); padding: 12px 14px; border-radius: 5px; font-size: 13px; margin-bottom: 16px; display: none; border-left: 3px solid var(--error); }
+        .error-msg.show { display: block; }
+        .success-msg { background: #e8f1fb; color: var(--blue); padding: 12px 14px; border-radius: 5px; font-size: 13px; margin-bottom: 16px; display: none; border-left: 3px solid var(--blue); }
+        .success-msg.show { display: block; }
+    </style>
+</head>
+<body>
+<nav>
+    <a href="/index.html" class="nav-logo">
+        <svg viewBox="0 0 34 34" xmlns="http://www.w3.org/2000/svg"><rect width="34" height="34" rx="5" fill="#0A66C2"/><path d="M7 12h5v15H7V12zm2.5-7a2.5 2.5 0 1 1 0 5 2.5 2.5 0 0 1 0-5zM15 12h4.8v2h.07C20.6 12.6 22 12 24 12c4.4 0 5 2.9 5 6.6V27h-5v-7.5c0-1.8 0-4-2.5-4S19 17.5 19 19.5V27h-4V12z" fill="#fff"/></svg>
+        ConnectSphere
+    </a>
+    <div class="nav-links">
+        <a href="/business-login.html" class="btn-signin">Sign In</a>
+    </div>
+</nav>
+
+<main>
+    <div class="hero">
+        <div class="business-badge">🏢 Business Portal</div>
+        <h1>Create your Business Account</h1>
+        <p>Set up your company profile and start hiring today</p>
+    </div>
+    <div class="card">
+        <h2>Business Registration</h2>
+        <div class="subtitle">Your account + company profile in one step</div>
+        <div id="errorMsg" class="error-msg"></div>
+        <div id="successMsg" class="success-msg"></div>
+
+        <div class="section-title">Account Details</div>
+        <div class="form-row">
+            <div class="form-group">
+                <label for="fullName">Full Name *</label>
+                <input type="text" id="fullName" placeholder="Your name">
+            </div>
+            <div class="form-group">
+                <label for="username">Username *</label>
+                <input type="text" id="username" placeholder="username" autocomplete="username">
+            </div>
+        </div>
+        <div class="form-group">
+            <label for="email">Email *</label>
+            <input type="email" id="email" placeholder="Work email address">
+        </div>
+        <div class="form-row">
+            <div class="form-group">
+                <label for="phone">Phone *</label>
+                <input type="tel" id="phone" placeholder="+91...">
+            </div>
+            <div class="form-group">
+                <label for="password">Password *</label>
+                <input type="password" id="password" placeholder="Min. 8 characters">
+            </div>
+        </div>
+
+        <div class="section-title">Company Details</div>
+        <div class="form-row">
+            <div class="form-group">
+                <label for="companyName">Company Name *</label>
+                <input type="text" id="companyName" placeholder="Acme Corp">
+            </div>
+            <div class="form-group">
+                <label for="companyHandle">Company Handle *</label>
+                <input type="text" id="companyHandle" placeholder="acme-corp" oninput="autoHandle()">
+                <div class="hint">Letters, numbers, hyphens only</div>
+            </div>
+        </div>
+        <div class="form-row">
+            <div class="form-group">
+                <label for="industry">Industry</label>
+                <select id="industry">
+                    <option value="">Select industry</option>
+                    <option>Technology</option>
+                    <option>Finance</option>
+                    <option>Healthcare</option>
+                    <option>Education</option>
+                    <option>Manufacturing</option>
+                    <option>Retail</option>
+                    <option>Media</option>
+                    <option>Consulting</option>
+                    <option>Other</option>
+                </select>
+            </div>
+            <div class="form-group">
+                <label for="size">Company Size</label>
+                <select id="size">
+                    <option value="">Select size</option>
+                    <option>1-10</option>
+                    <option>11-50</option>
+                    <option>51-200</option>
+                    <option>201-500</option>
+                    <option>500+</option>
+                </select>
+            </div>
+        </div>
+        <div class="form-group">
+            <label for="website">Website URL</label>
+            <input type="url" id="website" placeholder="https://yourcompany.com">
+        </div>
+
+        <button class="btn-submit" id="submitBtn" onclick="handleRegister()">Create Business Account</button>
+        <div class="footer-link">Already have an account? <a href="/business-login.html">Sign in</a></div>
+    </div>
+</main>
+
+<script>
+let autoHandleEnabled = true;
+document.getElementById('companyName').addEventListener('input', () => {
+    if (autoHandleEnabled) {
+        const name = document.getElementById('companyName').value;
+        document.getElementById('companyHandle').value = name.toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-+|-+$/g,'').slice(0,30);
+    }
+});
+function autoHandle() { autoHandleEnabled = false; }
+
+async function handleRegister() {
+    const fullName = document.getElementById('fullName').value.trim();
+    const username = document.getElementById('username').value.trim();
+    const email = document.getElementById('email').value.trim();
+    const phone = document.getElementById('phone').value.trim();
+    const password = document.getElementById('password').value;
+    const companyName = document.getElementById('companyName').value.trim();
+    const companyHandle = document.getElementById('companyHandle').value.trim().toLowerCase().replace(/[^a-z0-9-]/g,'-');
+    const industry = document.getElementById('industry').value;
+    const size = document.getElementById('size').value;
+    const website = document.getElementById('website').value.trim();
+
+    const errEl = document.getElementById('errorMsg');
+    const sucEl = document.getElementById('successMsg');
+    errEl.classList.remove('show');
+    sucEl.classList.remove('show');
+
+    if (!fullName || !username || !email || !phone || !password) { showError('Please fill all account fields.'); return; }
+    if (!companyName || !companyHandle) { showError('Company name and handle are required.'); return; }
+    if (password.length < 8) { showError('Password must be at least 8 characters.'); return; }
+
+    const btn = document.getElementById('submitBtn');
+    btn.disabled = true; btn.textContent = 'Creating account...';
+
+    try {
+        // Step 1: Register user
+        const regRes = await fetch('/api/auth/register', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ username, full_name: fullName, email, phone, password, account_type: 'business' })
+        });
+        const regData = await regRes.json();
+        if (!regRes.ok) { showError(regData.error || 'Registration failed'); return; }
+
+        // Store pending company data for after OTP verification
+        localStorage.setItem('pendingCompany', JSON.stringify({ full_name: companyName, handle: companyHandle, industry, size, website_url: website }));
+        localStorage.setItem('pendingUserId', regData.user_id);
+        localStorage.setItem('portalType', 'business');
+
+        sucEl.textContent = 'Account created! Please verify your email OTP, then your company will be set up automatically.';
+        sucEl.classList.add('show');
+
+        // Store in sessionStorage for OTP page (which reads from sessionStorage)
+        sessionStorage.setItem('reset_user_id', regData.user_id);
+        sessionStorage.setItem('reset_user_email', email);
+        sessionStorage.setItem('otp_flow_purpose', 'signup');
+        sessionStorage.setItem('otp_success_redirect', '/company-dashboard.html');
+
+        setTimeout(() => {
+            window.location.href = `/otp-verify.html`;
+        }, 1500);
+    } catch (err) {
+        showError('Network error. Please try again.');
+    } finally {
+        btn.disabled = false; btn.textContent = 'Create Business Account';
+    }
+}
+
+function showError(msg) {
+    const el = document.getElementById('errorMsg');
+    el.textContent = msg;
+    el.classList.add('show');
+}
+</script>
+</body>
+</html>

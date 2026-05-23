@@ -53,6 +53,7 @@ const User = db.define('User', {
     industry:         { type: DataTypes.STRING(100) },
     website_url:      { type: DataTypes.STRING(500) },
 
+    account_type:           { type: DataTypes.ENUM('student', 'business'), defaultValue: 'student' },
     is_open_to_work:        { type: DataTypes.BOOLEAN, defaultValue: false },
     open_to_work_roles:     { type: DataTypes.JSON, defaultValue: [] },
     open_to_work_locations: { type: DataTypes.JSON, defaultValue: [] },

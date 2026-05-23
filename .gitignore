@@ -1,4 +1,8 @@
 node_modules/
-.env
+
 plans/
-*.md
+
+.env
+
+*.txt
+

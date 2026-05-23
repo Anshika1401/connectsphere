@@ -314,8 +314,13 @@ form.addEventListener('submit', async (e) => {
             sessionStorage.removeItem('redirectAfterLogin');
             setTimeout(() => { window.location.href = redirect; }, 1200);
         } else {
-            messageDiv.textContent = data.error || 'Invalid credentials. Please try again.';
+            let errMsg = data.error || 'Invalid credentials. Please try again.';
+            messageDiv.textContent = errMsg;
             messageDiv.className = 'message error';
+            // Show business portal link if this is a business account
+            if (errMsg.includes('business account')) {
+                messageDiv.innerHTML = errMsg + ' <a href="/business-login.html" style="color:inherit;font-weight:700;text-decoration:underline;">Go to Business Portal →</a>';
+            }
         }
     } catch (err) {
         messageDiv.textContent = 'Network error. Please check your connection.';

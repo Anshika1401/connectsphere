@@ -4,6 +4,7 @@ const router  = express.Router()
 const {
     register,
     login,
+    loginBusiness,
     getUserProfile,
     updateUserProfile,
     getMyProfile,
@@ -24,6 +25,7 @@ const profileGuard   = require('../middleware/profileGuard')
 // ── Email / password routes (unchanged) ──────────────────────────────────────
 router.post('/register',         register)
 router.post('/login',            login)
+router.post('/login/business',   loginBusiness)
 router.post('/forgot-password',  forgotPassword)
 router.post('/verify-reset-otp', verifyResetOtp)
 router.post('/reset-password',   resetPassword)

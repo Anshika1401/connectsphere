@@ -1,6 +1,21 @@
 const Message = require('../models/Message')
 const User = require('../models/User')
+const Connection = require('../models/Connection')
 const { Op } = require('sequelize')
+
+// Helper: check if two users are connected (accepted)
+async function areConnected(userA, userB) {
+    const conn = await Connection.findOne({
+        where: {
+            status: { [Op.in]: ['accepted', 'Connected'] },
+            [Op.or]: [
+                { requester_id: userA, [Op.or]: [{ addressee_id: userB }, { recipient_id: userB }, { receiver_id: userB }] },
+                { requester_id: userB, [Op.or]: [{ addressee_id: userA }, { recipient_id: userA }, { receiver_id: userA }] }
+            ]
+        }
+    })
+    return !!conn
+}
 
 // Send a message
 const sendMessage = async (req, res) => {
@@ -10,6 +25,12 @@ const sendMessage = async (req, res) => {
 
         if (!receiver_id || !content || !content.trim()) {
             return res.status(400).json({ error: 'receiver_id and content are required' })
+        }
+
+        // Only connected users can message each other
+        const connected = await areConnected(sender_id, receiver_id)
+        if (!connected) {
+            return res.status(403).json({ error: 'You can only message your connections' })
         }
 
         const message = await Message.create({
@@ -120,4 +141,17 @@ const markRead = async (req, res) => {
     }
 }
 
-module.exports = { sendMessage, getConversation, getThreads, markRead }
+// Get total unread message count for current user
+const getUnreadCount = async (req, res) => {
+    try {
+        const myId = req.user.user_id
+        const count = await Message.count({
+            where: { receiver_id: myId, is_read: false }
+        })
+        return res.json({ unread_count: count })
+    } catch (err) {
+        return res.status(500).json({ error: 'Failed to get unread count' })
+    }
+}
+
+module.exports = { sendMessage, getConversation, getThreads, markRead, getUnreadCount }

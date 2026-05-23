@@ -309,9 +309,15 @@ async function getSuggestions(viewerId, { limit = 10, cursor = null } = {}) {
     const nextItem = sorted[startIdx + safeLimit]
     const nextCursor = nextItem ? encodeCursor(nextItem.score, nextItem.user_id) : null
 
-    // Fetch full user profiles for the page
+    // Fetch full user profiles for the page — exclude business accounts
     const users = await User.findAll({
-        where: { user_id: { [Op.in]: page.map(p => p.user_id) } },
+        where: {
+            user_id: { [Op.in]: page.map(p => p.user_id) },
+            [Op.or]: [
+                { account_type: 'student' },
+                { account_type: null }
+            ]
+        },
         attributes: [
             'user_id',
             'full_name',

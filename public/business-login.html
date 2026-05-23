@@ -1,0 +1,180 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Business Sign In - ConnectSphere</title>
+    <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+        :root {
+            --blue: #0a66c2; --blue-hover: #004182; --blue-light: #e8f1fb;
+            --blue-mid: #0073b1; --bg: #eef3f8; --white: #fff;
+            --border: #d0dce8; --text: #1d2226; --sub: #56687a;
+            --error: #cc1016; --success: #057642; --font: 'IBM Plex Sans', sans-serif;
+        }
+        body { font-family: var(--font); background: var(--bg); min-height: 100vh; display: flex; flex-direction: column; }
+        nav { background: var(--white); border-bottom: 1px solid var(--border); padding: 0 24px; height: 58px; display: flex; align-items: center; box-shadow: 0 1px 3px rgba(10,102,194,.08); }
+        .nav-logo { display: flex; align-items: center; gap: 8px; font-size: 20px; font-weight: 700; color: var(--blue); text-decoration: none; letter-spacing: -0.3px; }
+        .nav-logo svg { width: 34px; height: 34px; }
+        .nav-links { margin-left: auto; display: flex; gap: 8px; align-items: center; }
+        .nav-links a { font-size: 13px; color: var(--sub); text-decoration: none; padding: 6px 12px; border-radius: 4px; font-weight: 500; transition: color 0.15s; }
+        .nav-links a:hover { color: var(--blue); }
+        .btn-nav-blue { font-size: 13px; font-weight: 600; color: var(--white) !important; background: var(--blue); padding: 7px 18px !important; border-radius: 24px; transition: background 0.15s !important; }
+        .btn-nav-blue:hover { background: var(--blue-hover) !important; color: var(--white) !important; }
+
+        main { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 48px 16px; }
+        .hero { text-align: center; margin-bottom: 28px; }
+        .business-badge { display: inline-flex; align-items: center; gap: 6px; background: var(--blue-light); color: var(--blue); font-size: 12px; font-weight: 700; padding: 5px 14px; border-radius: 20px; margin-bottom: 14px; letter-spacing: 0.2px; border: 1px solid #c4daef; }
+        .hero h1 { font-size: 30px; font-weight: 300; color: var(--text); line-height: 1.3; }
+        .hero h1 strong { font-weight: 600; color: var(--blue); }
+        .hero p { font-size: 14px; color: var(--sub); margin-top: 8px; }
+
+        .card { background: var(--white); border-radius: 12px; padding: 36px 40px; width: 100%; max-width: 420px; box-shadow: 0 4px 24px rgba(10,102,194,.12), 0 1px 4px rgba(0,0,0,.06); }
+        .card-title { font-size: 22px; font-weight: 600; color: var(--text); margin-bottom: 6px; }
+        .card-sub { font-size: 13px; color: var(--sub); margin-bottom: 26px; }
+
+        .form-group { margin-bottom: 18px; }
+        .form-group label { display: block; font-size: 13px; font-weight: 600; color: var(--text); margin-bottom: 6px; }
+        .form-group input { width: 100%; padding: 12px 16px; border: 1.5px solid #c8d8e8; border-radius: 6px; font-size: 15px; color: var(--text); font-family: var(--font); outline: none; transition: border-color 0.2s, box-shadow 0.2s; background: var(--white); }
+        .form-group input:focus { border-color: var(--blue); box-shadow: 0 0 0 3px rgba(10,102,194,.12); }
+        .form-group input::placeholder { color: #9eb3c6; }
+
+        .btn-submit { width: 100%; padding: 14px; background: var(--blue); color: white; border: none; border-radius: 28px; font-size: 16px; font-weight: 600; cursor: pointer; font-family: var(--font); transition: background 0.2s, transform 0.1s; letter-spacing: 0.1px; }
+        .btn-submit:hover { background: var(--blue-hover); }
+        .btn-submit:active { transform: scale(0.99); }
+        .btn-submit:disabled { opacity: 0.55; cursor: not-allowed; transform: none; }
+
+        .divider { text-align: center; margin: 22px 0 18px; color: var(--sub); font-size: 13px; position: relative; }
+        .divider::before, .divider::after { content: ''; position: absolute; top: 50%; height: 1px; width: 43%; background: var(--border); }
+        .divider::before { left: 0; } .divider::after { right: 0; }
+
+        .footer-link { text-align: center; margin-top: 18px; font-size: 14px; color: var(--sub); }
+        .footer-link a { color: var(--blue); font-weight: 600; text-decoration: none; }
+        .footer-link a:hover { text-decoration: underline; }
+        .student-link { text-align: center; margin-top: 10px; font-size: 13px; }
+        .student-link a { color: var(--sub); text-decoration: none; font-weight: 500; border-bottom: 1px solid transparent; transition: color 0.15s, border-color 0.15s; }
+        .student-link a:hover { color: var(--blue); border-color: var(--blue); }
+
+        .error-msg { background: #fde8e8; color: var(--error); padding: 12px 16px; border-radius: 6px; font-size: 13px; margin-bottom: 18px; display: none; border-left: 3px solid var(--error); line-height: 1.5; }
+        .error-msg.show { display: block; }
+        .success-msg { background: var(--blue-light); color: var(--blue); padding: 12px 16px; border-radius: 6px; font-size: 13px; margin-bottom: 18px; display: none; border-left: 3px solid var(--blue); }
+        .success-msg.show { display: block; }
+
+        .features { display: flex; gap: 16px; justify-content: center; margin-top: 24px; flex-wrap: wrap; }
+        .feature { display: flex; align-items: center; gap: 6px; font-size: 12px; color: var(--sub); font-weight: 500; }
+        .feature-icon { width: 18px; height: 18px; background: var(--blue-light); border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 10px; color: var(--blue); flex-shrink: 0; }
+
+        @media (max-width: 480px) {
+            .card { padding: 28px 24px; }
+            .hero h1 { font-size: 24px; }
+            nav { padding: 0 16px; }
+        }
+    </style>
+</head>
+<body>
+<nav>
+    <a href="/index.html" class="nav-logo">
+        <svg viewBox="0 0 34 34" xmlns="http://www.w3.org/2000/svg"><rect width="34" height="34" rx="5" fill="#0A66C2"/><path d="M7 12h5v15H7V12zm2.5-7a2.5 2.5 0 1 1 0 5 2.5 2.5 0 0 1 0-5zM15 12h4.8v2h.07C20.6 12.6 22 12 24 12c4.4 0 5 2.9 5 6.6V27h-5v-7.5c0-1.8 0-4-2.5-4S19 17.5 19 19.5V27h-4V12z" fill="#fff"/></svg>
+        ConnectSphere
+    </a>
+    <div class="nav-links">
+        <a href="/login.html">Student Login</a>
+        <a href="/business-register.html" class="btn-nav-blue">Create Business Account</a>
+    </div>
+</nav>
+
+<main>
+    <div class="hero">
+        <div class="business-badge">🏢 Business Portal</div>
+        <h1>Sign in to your<br><strong>Business Account</strong></h1>
+        <p>Manage your company, post jobs, and review applicants</p>
+    </div>
+    <div class="card">
+        <div class="card-title">Business Sign In</div>
+        <div class="card-sub">Access your company dashboard and hiring tools</div>
+        <div id="errorMsg" class="error-msg"></div>
+        <div id="successMsg" class="success-msg"></div>
+        <div class="form-group">
+            <label for="username">Username or Email</label>
+            <input type="text" id="username" placeholder="Enter your username or email" autocomplete="username">
+        </div>
+        <div class="form-group">
+            <label for="password">Password</label>
+            <input type="password" id="password" placeholder="Enter your password" autocomplete="current-password">
+        </div>
+        <button class="btn-submit" id="submitBtn" onclick="handleLogin()">Sign In to Business Portal</button>
+        <div class="divider">or</div>
+        <div class="footer-link">New to business portal? <a href="/business-register.html">Create account</a></div>
+        <div class="student-link"><a href="/login.html">← Sign in as a student instead</a></div>
+    </div>
+    <div class="features">
+        <span class="feature"><span class="feature-icon">✓</span> Post Jobs</span>
+        <span class="feature"><span class="feature-icon">✓</span> Review Applicants</span>
+        <span class="feature"><span class="feature-icon">✓</span> Company Dashboard</span>
+    </div>
+</main>
+
+<script>
+document.addEventListener('keydown', e => { if (e.key === 'Enter') handleLogin(); });
+
+async function handleLogin() {
+    const username = document.getElementById('username').value.trim();
+    const password = document.getElementById('password').value;
+    const btn = document.getElementById('submitBtn');
+    const errEl = document.getElementById('errorMsg');
+    const sucEl = document.getElementById('successMsg');
+
+    errEl.classList.remove('show');
+    sucEl.classList.remove('show');
+
+    if (!username || !password) { showError('Please enter your username/email and password.'); return; }
+
+    btn.disabled = true;
+    btn.textContent = 'Signing in…';
+
+    try {
+        const res = await fetch('/api/auth/login/business', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ username, password })
+        });
+        const data = await res.json();
+        if (!res.ok) {
+            let errMsg = data.error || 'Login failed. Please check your credentials.';
+            if (errMsg.includes('student login') || errMsg.includes('not a business')) {
+                errMsg += ' <a href="/login.html" style="color:inherit;font-weight:700;text-decoration:underline;">Go to Student Login →</a>';
+                document.getElementById('errorMsg').innerHTML = errMsg;
+                document.getElementById('errorMsg').classList.add('show');
+            } else {
+                showError(errMsg);
+            }
+            return;
+        }
+
+        const token = data.token;
+        localStorage.setItem('authToken', token);
+        localStorage.setItem('token', token);
+        localStorage.setItem('user', JSON.stringify(data.user));
+        localStorage.setItem('portalType', 'business');
+
+        sucEl.textContent = 'Signed in successfully! Redirecting to your dashboard…';
+        sucEl.classList.add('show');
+
+        setTimeout(() => { window.location.href = '/company-dashboard.html'; }, 800);
+    } catch (err) {
+        showError('Network error. Please try again.');
+    } finally {
+        btn.disabled = false;
+        btn.textContent = 'Sign In to Business Portal';
+    }
+}
+
+function showError(msg) {
+    const el = document.getElementById('errorMsg');
+    el.textContent = msg;
+    el.classList.add('show');
+}
+</script>
+</body>
+</html>

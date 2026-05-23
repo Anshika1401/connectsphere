@@ -529,16 +529,91 @@
     <!-- Navigation Bar -->
     <nav class="nav">
         <div class="nav-inner">
-            <div class="nav-logo">📊</div>
+            <a href="/business-login.html" style="text-decoration:none;flex-shrink:0;width:34px;height:34px;background:#057642;border-radius:4px;display:flex;align-items:center;justify-content:center;font-weight:700;color:white;font-size:16px;margin-right:8px;">CS</a>
+            <span style="font-size:14px;font-weight:600;color:var(--li-text-secondary);">Business Portal</span>
             <div style="flex: 1;"></div>
             <div class="nav-items">
-                <button class="nav-item active" onclick="navigateTo('/')">Home</button>
-                <button class="nav-item" onclick="navigateTo('/dashboard')">Dashboard</button>
-                <button class="nav-item" onclick="navigateTo('#profile')">Profile</button>
-                <button class="nav-item" onclick="logout()">Sign Out</button>
+                <a href="/company-dashboard.html" class="nav-item active" style="text-decoration:none;">
+                  <svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor"><path d="M10 20v-6h4v6h5v-8h3L12 3 2 12h3v8z"/></svg>
+                  <span>Dashboard</span>
+                </a>
+                <a href="/job-management-dashboard.html" class="nav-item" style="text-decoration:none;">
+                  <svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor"><path d="M20 6h-2.18c.07-.44.18-.86.18-1a3 3 0 0 0-6 0c0 .14.11.56.18 1H4a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2zM12 3a1 1 0 1 1 0 2 1 1 0 0 1 0-2z"/></svg>
+                  <span>Jobs</span>
+                </a>
+                <button class="nav-item" onclick="logout()" style="border:none;background:none;font-family:var(--font);">
+                  <svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor"><path d="M17 7l-1.41 1.41L18.17 11H8v2h10.17l-2.58 2.58L17 17l5-5zM4 5h8V3H4c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h8v-2H4V5z"/></svg>
+                  <span>Sign Out</span>
+                </button>
             </div>
         </div>
     </nav>
+
+    <!-- Company Profile Banner -->
+    <div id="companyProfileBanner" style="background:var(--li-white);border-bottom:1px solid var(--li-border);display:none;">
+      <div style="max-width:1128px;margin:0 auto;padding:0 16px;">
+        <!-- Cover -->
+        <div id="companyCoverBg" style="height:120px;background:linear-gradient(135deg,#0a66c2,#004182);border-radius:0 0 4px 4px;position:relative;">
+        </div>
+        <!-- Logo + info row -->
+        <div style="display:flex;align-items:flex-end;gap:16px;padding:0 0 16px;margin-top:-32px;position:relative;z-index:1;">
+          <div id="companyLogoWrap" style="width:72px;height:72px;border-radius:8px;border:3px solid #fff;background:#e0e0e0;overflow:hidden;flex-shrink:0;display:flex;align-items:center;justify-content:center;font-size:28px;font-weight:700;color:#0a66c2;">
+            ?
+          </div>
+          <div style="flex:1;min-width:0;padding-bottom:4px;">
+            <div id="companyBannerName" style="font-size:20px;font-weight:700;color:var(--li-text-primary);">Company Name</div>
+            <div id="companyBannerIndustry" style="font-size:13px;color:var(--li-text-secondary);margin-top:2px;"></div>
+          </div>
+          <div style="display:flex;gap:8px;padding-bottom:4px;">
+            <button onclick="openEditCompanyModal()" style="padding:7px 16px;border:1px solid var(--li-blue);color:var(--li-blue);border-radius:20px;background:none;font-size:13px;font-weight:600;cursor:pointer;font-family:var(--font);">Edit Profile</button>
+            <label style="padding:7px 16px;border:1px solid var(--li-border);color:var(--li-text-primary);border-radius:20px;background:none;font-size:13px;font-weight:600;cursor:pointer;font-family:var(--font);">Upload Logo<input type="file" accept="image/*" onchange="uploadCompanyLogo(this)" style="display:none;"></label>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Edit Company Modal -->
+    <div id="editCompanyModal" class="modal-overlay hidden">
+      <div class="modal-content" style="max-width:480px;">
+        <div class="modal-header">
+          <span>Edit Company Profile</span>
+          <button class="modal-close" onclick="closeEditCompanyModal()">×</button>
+        </div>
+        <div style="padding:20px;display:flex;flex-direction:column;gap:12px;">
+          <div><label style="font-size:12px;color:var(--li-text-secondary);">Company Name</label><input id="editCompanyName" style="width:100%;padding:8px 12px;border:1px solid var(--li-border);border-radius:4px;font-size:14px;margin-top:4px;font-family:var(--font);"></div>
+          <div><label style="font-size:12px;color:var(--li-text-secondary);">Industry</label><input id="editCompanyIndustry" style="width:100%;padding:8px 12px;border:1px solid var(--li-border);border-radius:4px;font-size:14px;margin-top:4px;font-family:var(--font);"></div>
+          <div><label style="font-size:12px;color:var(--li-text-secondary);">Size</label><select id="editCompanySize" style="width:100%;padding:8px 12px;border:1px solid var(--li-border);border-radius:4px;font-size:14px;margin-top:4px;font-family:var(--font);">
+            <option value="">Select size</option>
+            <option value="1-10">1-10</option><option value="11-50">11-50</option><option value="51-200">51-200</option><option value="201-500">201-500</option><option value="501-1000">501-1000</option><option value="1000+">1000+</option>
+          </select></div>
+          <div><label style="font-size:12px;color:var(--li-text-secondary);">Website</label><input id="editCompanyWebsite" style="width:100%;padding:8px 12px;border:1px solid var(--li-border);border-radius:4px;font-size:14px;margin-top:4px;font-family:var(--font);" type="url" placeholder="https://"></div>
+          <div><label style="font-size:12px;color:var(--li-text-secondary);">About</label><textarea id="editCompanySummary" rows="3" style="width:100%;padding:8px 12px;border:1px solid var(--li-border);border-radius:4px;font-size:14px;margin-top:4px;font-family:var(--font);resize:vertical;"></textarea></div>
+          <button onclick="saveCompanyEdit()" style="padding:10px;background:var(--li-blue);color:#fff;border:none;border-radius:20px;font-size:14px;font-weight:600;cursor:pointer;font-family:var(--font);">Save Changes</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Stats Row -->
+    <div id="companyStatsRow" style="max-width:1128px;margin:16px auto 0;padding:0 16px;display:none;">
+      <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:16px;">
+        <div style="background:#fff;border-radius:8px;padding:16px;box-shadow:0 0 0 1px var(--li-border);text-align:center;">
+          <div id="statJobCount" style="font-size:28px;font-weight:700;color:#0a66c2;">0</div>
+          <div style="font-size:12px;color:var(--li-text-secondary);margin-top:2px;">Active Jobs</div>
+        </div>
+        <div style="background:#fff;border-radius:8px;padding:16px;box-shadow:0 0 0 1px var(--li-border);text-align:center;">
+          <div id="statAppCount" style="font-size:28px;font-weight:700;color:#057642;">0</div>
+          <div style="font-size:12px;color:var(--li-text-secondary);margin-top:2px;">Total Applicants</div>
+        </div>
+        <div style="background:#fff;border-radius:8px;padding:16px;box-shadow:0 0 0 1px var(--li-border);text-align:center;">
+          <div id="statPendingCount" style="font-size:28px;font-weight:700;color:#b46e00;">0</div>
+          <div style="font-size:12px;color:var(--li-text-secondary);margin-top:2px;">Under Review</div>
+        </div>
+        <div style="background:#fff;border-radius:8px;padding:16px;box-shadow:0 0 0 1px var(--li-border);text-align:center;">
+          <div id="statSelectedCount" style="font-size:28px;font-weight:700;color:#c1433f;">0</div>
+          <div style="font-size:12px;color:var(--li-text-secondary);margin-top:2px;">Selected</div>
+        </div>
+      </div>
+    </div>
 
     <!-- Main Page -->
     <div class="page">
@@ -738,11 +813,11 @@
 
         // Initialize on page load
         document.addEventListener('DOMContentLoaded', async function() {
-            const token = localStorage.getItem('token');
+            const token = localStorage.getItem('authToken') || localStorage.getItem('token');
             if (!token) {
                 // Store the current URL to redirect back after login
                 sessionStorage.setItem('redirectAfterLogin', window.location.href);
-                window.location.href = '/login.html';
+                window.location.href = '/business-login.html';
                 return;
             }
             
@@ -754,7 +829,7 @@
 
         async function loadCompanyData() {
             try {
-                const token = localStorage.getItem('token');
+                const token = localStorage.getItem('authToken') || localStorage.getItem('token');
                 const response = await fetch('/corporate/api/companies/my-companies', {
                     headers: { 'Authorization': `Bearer ${token}` }
                 });
@@ -769,11 +844,13 @@
                 } else if (data.companies && data.companies.length > 0) {
                     currentCompany = data.companies[0];
                 } else {
-                    showAlert('No company associated with this account', 'error');
+                    // Show create company UI
+                    showCreateCompanyBanner();
                     return;
                 }
                 
                 console.log('Current company set to:', currentCompany);
+                showCompanyBanner(currentCompany);
             } catch (error) {
                 console.error('Error loading company:', error);
                 showAlert('Error loading company: ' + error.message, 'error');
@@ -787,7 +864,7 @@
                     return;
                 }
                 
-                const token = localStorage.getItem('token');
+                const token = localStorage.getItem('authToken') || localStorage.getItem('token');
                 const response = await fetch(`/corporate/api/jobs/company/${currentCompany.handle}`, {
                     headers: { 'Authorization': `Bearer ${token}` }
                 });
@@ -806,6 +883,18 @@
 
         function displayJobOpenings() {
             const container = document.getElementById('jobListings');
+            // Update stats row
+            const statsRow = document.getElementById('companyStatsRow');
+            if (statsRow) statsRow.style.display = 'block';
+            const totalJobs = jobOpenings.length;
+            const totalApps = jobOpenings.reduce((s,j) => s + ((j.applications && j.applications.length) || 0), 0);
+            const pending = jobOpenings.reduce((s,j) => s + ((j.applications || []).filter(a => a.status === 'Pending' || a.status === 'Applied').length), 0);
+            const selected = jobOpenings.reduce((s,j) => s + ((j.applications || []).filter(a => a.status === 'Selected').length), 0);
+            const el = id => document.getElementById(id);
+            if (el('statJobCount')) el('statJobCount').textContent = totalJobs;
+            if (el('statAppCount')) el('statAppCount').textContent = totalApps;
+            if (el('statPendingCount')) el('statPendingCount').textContent = pending;
+            if (el('statSelectedCount')) el('statSelectedCount').textContent = selected;
             
             if (jobOpenings.length === 0) {
                 container.innerHTML = `
@@ -870,7 +959,7 @@
             if (!newStatus) return;
             
             try {
-                const token = localStorage.getItem('token');
+                const token = localStorage.getItem('authToken') || localStorage.getItem('token');
                 const response = await fetch(`/corporate/api/jobs/${appId}/status`, {
                     method: 'PUT',
                     headers: {
@@ -899,7 +988,7 @@
                     return;
                 }
                 
-                const token = localStorage.getItem('token');
+                const token = localStorage.getItem('authToken') || localStorage.getItem('token');
                 let allApplications = [];
                 
                 // Fetch applications for each job
@@ -911,7 +1000,8 @@
                         
                         if (response.ok) {
                             const data = await response.json();
-                            const appData = data.data || data.applications || [];
+                            // API returns array directly or wrapped
+                            const appData = Array.isArray(data) ? data : (data.data || data.applications || []);
                             allApplications = allApplications.concat(appData);
                         }
                     } catch (err) {
@@ -995,7 +1085,7 @@
             console.log('Sending job data:', formData);
 
             try {
-                const token = localStorage.getItem('token');
+                const token = localStorage.getItem('authToken') || localStorage.getItem('token');
                 const response = await fetch('/corporate/api/jobs/create', {
                     method: 'POST',
                     headers: {
@@ -1069,7 +1159,7 @@
 
         async function respondToApplication(appId, status) {
             try {
-                const token = localStorage.getItem('token');
+                const token = localStorage.getItem('authToken') || localStorage.getItem('token');
                 const response = await fetch(`/corporate/api/jobs/${appId}/status`, {
                     method: 'PUT',
                     headers: {
@@ -1094,6 +1184,134 @@
 
         function closeApplicationModal() {
             document.getElementById('applicationModal').classList.remove('show');
+        }
+
+
+
+        function showCompanyBanner(company) {
+            const banner = document.getElementById('companyProfileBanner');
+            if (!banner) return;
+            banner.style.display = 'block';
+            document.getElementById('companyBannerName').textContent = company.full_name || company.name || '';
+            document.getElementById('companyBannerIndustry').textContent = [company.industry, company.size ? company.size + ' employees' : '', company.website_url ? company.website_url : ''].filter(Boolean).join(' · ');
+            const logoWrap = document.getElementById('companyLogoWrap');
+            if (company.logo_url) {
+                logoWrap.innerHTML = `<img src="${company.logo_url}" style="width:100%;height:100%;object-fit:cover;" alt="logo">`;
+            } else {
+                logoWrap.textContent = (company.full_name || '?')[0].toUpperCase();
+            }
+        }
+
+        function openEditCompanyModal() {
+            if (!currentCompany) return;
+            document.getElementById('editCompanyName').value = currentCompany.full_name || '';
+            document.getElementById('editCompanyIndustry').value = currentCompany.industry || '';
+            document.getElementById('editCompanySize').value = currentCompany.size || '';
+            document.getElementById('editCompanyWebsite').value = currentCompany.website_url || '';
+            document.getElementById('editCompanySummary').value = currentCompany.summary || '';
+            document.getElementById('editCompanyModal').classList.remove('hidden');
+        }
+
+        function closeEditCompanyModal() {
+            document.getElementById('editCompanyModal').classList.add('hidden');
+        }
+
+        async function saveCompanyEdit() {
+            if (!currentCompany) return;
+            const payload = {
+                full_name: document.getElementById('editCompanyName').value.trim(),
+                industry: document.getElementById('editCompanyIndustry').value.trim(),
+                size: document.getElementById('editCompanySize').value,
+                website_url: document.getElementById('editCompanyWebsite').value.trim(),
+                summary: document.getElementById('editCompanySummary').value.trim()
+            };
+            try {
+                const token = localStorage.getItem('authToken') || localStorage.getItem('token');
+                const res = await fetch(`/api/companies/${currentCompany.handle}`, {
+                    method: 'PUT',
+                    headers: { 'Authorization': 'Bearer ' + token, 'Content-Type': 'application/json' },
+                    body: JSON.stringify(payload)
+                });
+                const d = await res.json();
+                if (!res.ok) { showAlert(d.error || 'Update failed', 'error'); return; }
+                Object.assign(currentCompany, payload);
+                showCompanyBanner(currentCompany);
+                closeEditCompanyModal();
+                showAlert('Company profile updated!', 'success');
+            } catch (e) { showAlert('Failed to update', 'error'); }
+        }
+
+        async function uploadCompanyLogo(input) {
+            if (!currentCompany || !input.files[0]) return;
+            const formData = new FormData();
+            formData.append('file', input.files[0]);
+            try {
+                const token = localStorage.getItem('authToken') || localStorage.getItem('token');
+                const res = await fetch('/api/media/upload', {
+                    method: 'POST',
+                    headers: { 'Authorization': 'Bearer ' + token },
+                    body: formData
+                });
+                const d = await res.json();
+                if (!res.ok) { showAlert(d.error || 'Upload failed', 'error'); return; }
+                const logoUrl = d.url || d.secure_url || d.logo_url;
+                if (!logoUrl) { showAlert('Upload failed', 'error'); return; }
+                // Update company logo
+                const res2 = await fetch(`/api/companies/${currentCompany.handle}`, {
+                    method: 'PUT',
+                    headers: { 'Authorization': 'Bearer ' + token, 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ logo_url: logoUrl })
+                });
+                if (res2.ok) {
+                    currentCompany.logo_url = logoUrl;
+                    showCompanyBanner(currentCompany);
+                    showAlert('Logo updated!', 'success');
+                }
+            } catch (e) { showAlert('Upload error', 'error'); }
+        }
+
+        function showCreateCompanyBanner() {
+            const main = document.querySelector('.main-content') || document.querySelector('.page') || document.body;
+            const banner = document.createElement('div');
+            banner.id = 'createCompanyBanner';
+            banner.style.cssText = 'max-width:600px;margin:40px auto;background:#fff;border-radius:12px;padding:40px;text-align:center;box-shadow:0 0 0 1px var(--li-border);';
+            banner.innerHTML = `
+                <div style="font-size:48px;margin-bottom:16px;">🏢</div>
+                <h2 style="font-size:20px;font-weight:700;color:var(--li-text-primary);margin-bottom:8px;">Set Up Your Company</h2>
+                <p style="color:var(--li-text-secondary);font-size:14px;margin-bottom:24px;">Create your company profile to post jobs and manage applicants.</p>
+                <div style="display:flex;flex-direction:column;gap:12px;max-width:320px;margin:0 auto;">
+                  <input id="newCompanyName" placeholder="Company name *" style="padding:10px 12px;border:1px solid var(--li-border);border-radius:6px;font-size:14px;font-family:var(--font);">
+                  <input id="newCompanyHandle" placeholder="Handle (e.g. acme-corp) *" style="padding:10px 12px;border:1px solid var(--li-border);border-radius:6px;font-size:14px;font-family:var(--font);">
+                  <input id="newCompanyIndustry" placeholder="Industry" style="padding:10px 12px;border:1px solid var(--li-border);border-radius:6px;font-size:14px;font-family:var(--font);">
+                  <input id="newCompanyWebsite" placeholder="Website URL" style="padding:10px 12px;border:1px solid var(--li-border);border-radius:6px;font-size:14px;font-family:var(--font);">
+                  <button onclick="submitCreateCompany()" style="padding:11px;background:var(--li-blue);color:#fff;border:none;border-radius:20px;font-size:14px;font-weight:600;cursor:pointer;font-family:var(--font);">Create Company</button>
+                </div>`;
+            const existing = document.getElementById('createCompanyBanner');
+            if (existing) existing.remove();
+            if (main) main.prepend(banner); else document.body.prepend(banner);
+        }
+
+        async function submitCreateCompany() {
+            const name = document.getElementById('newCompanyName').value.trim();
+            const handle = document.getElementById('newCompanyHandle').value.trim().toLowerCase().replace(/[^a-z0-9-]/g,'-');
+            const industry = document.getElementById('newCompanyIndustry').value.trim();
+            const website = document.getElementById('newCompanyWebsite').value.trim();
+            if (!name || !handle) { showAlert('Company name and handle are required', 'error'); return; }
+            try {
+                const token = localStorage.getItem('authToken') || localStorage.getItem('token');
+                const res = await fetch('/api/companies', {
+                    method: 'POST',
+                    headers: { 'Authorization': 'Bearer ' + token, 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ full_name: name, handle, industry, website_url: website })
+                });
+                const d = await res.json();
+                if (!res.ok) { showAlert(d.error || 'Failed to create company', 'error'); return; }
+                showAlert('Company created!', 'success');
+                document.getElementById('createCompanyBanner').remove();
+                await loadCompanyData();
+                await loadJobOpenings();
+                await loadTopApplications();
+            } catch (e) { showAlert('Error creating company', 'error'); }
         }
 
         function showAlert(message, type) {
@@ -1179,7 +1397,7 @@
 
         async function deleteJob(jobId) {
             try {
-                const token = localStorage.getItem('token');
+                const token = localStorage.getItem('authToken') || localStorage.getItem('token');
                 const response = await fetch(`/corporate/api/jobs/${jobId}`, {
                     method: 'DELETE',
                     headers: { 'Authorization': `Bearer ${token}` }
@@ -1196,11 +1414,14 @@
         }
 
         function navigateTo(path) {
+            window.location.href = path;
+        }
 
         function logout() {
             localStorage.removeItem('token');
             localStorage.removeItem('authToken');
-            window.location.href = '/login.html';
+            localStorage.removeItem('portalType');
+            window.location.href = '/business-login.html';
         }
     </script>
 </body>

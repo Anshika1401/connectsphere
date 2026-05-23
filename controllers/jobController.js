@@ -4,6 +4,7 @@ const User = require('../models/User')
 const Company = require('../models/Company')
 const Skill = require('../models/Skill')
 const { Op } = require('sequelize')
+const { createNotification } = require('./notificationController')
 
 // Get all jobs with pagination
 const getAllJobs = async (req, res) => {
@@ -141,6 +142,39 @@ const applyToJob = async (req, res) => {
             message: 'Application submitted successfully',
             application: application
         })
+
+        // Notify company admins about new application (fire-and-forget)
+        try {
+            const jobWithCompany = await Job.findByPk(jobId, { include: [{ model: Company, as: 'company' }] })
+            const applicant = await User.findByPk(userId, { attributes: ['full_name'] })
+            if (jobWithCompany) {
+                const db = require('../config/db')
+                const admins = await db.query(
+                    'SELECT user_id FROM company_admin WHERE company_id = ?',
+                    { replacements: [jobWithCompany.company_id], type: require('sequelize').QueryTypes.SELECT }
+                )
+                const applicantName = applicant ? applicant.full_name : 'Someone'
+                for (const admin of admins) {
+                    await createNotification({
+                        user_id: admin.user_id,
+                        actor_id: userId,
+                        type: 'job_application',
+                        message: `${applicantName} applied for "${jobWithCompany.title}"`,
+                        reference_id: application.application_id
+                    })
+                }
+                // Also notify the applicant
+                await createNotification({
+                    user_id: userId,
+                    actor_id: userId,
+                    type: 'job_application',
+                    message: `Your application for "${jobWithCompany.title}" at ${jobWithCompany.company ? jobWithCompany.company.full_name : ''} was submitted successfully`,
+                    reference_id: application.application_id
+                })
+            }
+        } catch (notifErr) {
+            console.error('Notification error (non-fatal):', notifErr)
+        }
     } catch (err) {
         console.error('Apply to job error:', err)
         res.status(500).json({ error: 'Failed to apply for job' })
@@ -460,6 +494,20 @@ const updateApplicationStatus = async (req, res) => {
 
         application.status = status
         await application.save()
+
+        // Notify applicant of status change
+        try {
+            const jobTitle = application.job ? application.job.title : 'your job'
+            await createNotification({
+                user_id: application.user_id,
+                actor_id: userId,
+                type: 'application_update',
+                message: `Your application for "${jobTitle}" has been updated to: ${status}`,
+                reference_id: applicationId
+            })
+        } catch (notifErr) {
+            console.error('Status notification error (non-fatal):', notifErr)
+        }
 
         res.status(200).json({
             message: 'Application status updated successfully',

@@ -407,7 +407,7 @@
                     return;
                 }
 
-                const token = localStorage.getItem('token');
+                const token = localStorage.getItem('authToken') || localStorage.getItem('token');
                 const userStr = localStorage.getItem('user');
                 if (!userStr || !token) {
                     sessionStorage.setItem('redirectAfterLogin', window.location.href);
@@ -465,14 +465,14 @@
 
         async function checkApplicationStatus() {
             try {
-                const token = localStorage.getItem('token');
+                const token = localStorage.getItem('authToken') || localStorage.getItem('token');
                 const response = await fetch('/api/jobs/my-applications', {
                     headers: { 'Authorization': `Bearer ${token}` }
                 });
 
                 if (response.ok) {
                     const data = await response.json();
-                    const applications = data.data || data.applications || [];
+                    const applications = Array.isArray(data) ? data : (data.data || data.applications || []);
                     const alreadyApplied = applications.some(app => app.job_id === currentJob.job_id);
 
                     if (alreadyApplied) {
@@ -492,7 +492,7 @@
             if (!currentJob) return;
 
             try {
-                const token = localStorage.getItem('token');
+                const token = localStorage.getItem('authToken') || localStorage.getItem('token');
                 const response = await fetch('/api/jobs/apply', {
                     method: 'POST',
                     headers: {

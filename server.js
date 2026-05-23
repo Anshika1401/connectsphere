@@ -20,6 +20,7 @@ const feedRoutes = require('./routes/feedRoutes')
 const discoveryRoutes = require('./routes/discoveryRoutes')
 const networkRoutes = require('./routes/networkRoutes')
 const messageRoutes = require('./routes/messageRoutes')
+const notificationRoutes = require('./routes/notificationRoutes')
 
 const app = express()
 const PORT = process.env.PORT || 3000
@@ -89,8 +90,13 @@ app.get('/admin', (req, res) => {
     res.sendFile(path.join(__dirname, 'public', 'admin.html'))
 })
 
-// Serve edit profile page
+// Serve unified profile page (own profile edit + visitor view)
 app.get('/edit-profile', (req, res) => {
+    res.sendFile(path.join(__dirname, 'public', 'user-profile-dashboard.html'))
+})
+
+// Clean /profile alias – also supports ?user_id=<id> for viewing others
+app.get('/profile', (req, res) => {
     res.sendFile(path.join(__dirname, 'public', 'user-profile-dashboard.html'))
 })
 
@@ -99,9 +105,17 @@ app.get('/edit-profile', (req, res) => {
 //     res.sendFile(path.join(__dirname, 'public', 'dashboard.html'))
 // })
 
-// Serve companies page
+// Redirect old companies page to company portal
 app.get('/companies', (req, res) => {
-    res.sendFile(path.join(__dirname, 'public', 'companies.html'))
+    res.redirect('/company-dashboard')
+})
+
+// Business portal routes
+app.get('/business-login', (req, res) => {
+    res.sendFile(path.join(__dirname, 'public', 'business-login.html'))
+})
+app.get('/business-register', (req, res) => {
+    res.sendFile(path.join(__dirname, 'public', 'business-register.html'))
 })
 
 // Serve company dashboard page
@@ -116,11 +130,11 @@ app.get('/company-dashboard.html', (req, res) => {
 
 // Corporate interface routes (same server/port, separate URL space)
 app.get('/corporate', (req, res) => {
-    res.sendFile(path.join(__dirname, 'public', 'companies.html'))
+    res.redirect('/company-dashboard')
 })
 
 app.get('/corporate/companies', (req, res) => {
-    res.sendFile(path.join(__dirname, 'public', 'companies.html'))
+    res.redirect('/company-dashboard')
 })
 
 app.get('/corporate/company-dashboard', (req, res) => {
@@ -137,6 +151,14 @@ app.get('/corporate/job-management', (req, res) => {
 
 app.get('/corporate/job-management-dashboard.html', (req, res) => {
     res.sendFile(path.join(__dirname, 'public', 'job-management-dashboard.html'))
+})
+
+app.get('/corporate/business-applicants', (req, res) => {
+    res.sendFile(path.join(__dirname, 'public', 'business-applicants-dashboard.html'))
+})
+
+app.get('/corporate/business-applicants-dashboard.html', (req, res) => {
+    res.sendFile(path.join(__dirname, 'public', 'business-applicants-dashboard.html'))
 })
 
 // Short alias for future DNS split
@@ -159,6 +181,7 @@ app.use('/api/feed', feedRoutes)
 app.use('/api/discover', discoveryRoutes)
 app.use('/api/network', networkRoutes)
 app.use('/api/messages', messageRoutes)
+app.use('/api/notifications', notificationRoutes)
 
 // Corporate API namespaces
 app.use('/corporate/api/companies', companyRoutes)

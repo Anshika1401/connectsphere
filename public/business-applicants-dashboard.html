@@ -1,0 +1,364 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Applicants — ConnectSphere Business</title>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    :root {
+      --li-blue: #0a66c2; --li-blue-hover: #004182;
+      --li-bg: #f3f2ee; --li-white: #ffffff;
+      --li-border: #e0e0e0; --li-text-primary: #191919;
+      --li-text-secondary: #666666; --li-text-tertiary: #999999;
+      --li-shadow: 0 0 0 1px rgba(0,0,0,.08), 0 2px 8px rgba(0,0,0,.06);
+      --li-shadow-hover: 0 0 0 1px rgba(0,0,0,.12), 0 4px 16px rgba(0,0,0,.10);
+      --li-radius: 8px; --success: #057642; --danger: #cc1016; --warning: #e7a33e;
+      --sidebar-w: 240px;
+    }
+    body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; background: var(--li-bg); color: var(--li-text-primary); min-height: 100vh; font-size: 14px; }
+
+    .topnav { position: sticky; top: 0; z-index: 100; background: var(--li-white); border-bottom: 1px solid var(--li-border); height: 52px; display: flex; align-items: center; padding: 0 20px; gap: 16px; }
+    .topnav-brand { display: flex; align-items: center; gap: 8px; font-size: 20px; font-weight: 700; color: var(--li-blue); text-decoration: none; }
+    .topnav-brand svg { width: 28px; height: 28px; fill: var(--li-blue); }
+    .topnav-title { font-size: 14px; font-weight: 600; color: var(--li-text-secondary); padding-left: 16px; border-left: 1px solid var(--li-border); }
+    .topnav-spacer { flex: 1; }
+    .topnav-btn { display: flex; align-items: center; gap: 6px; padding: 6px 14px; border-radius: 20px; font-size: 13px; font-weight: 600; cursor: pointer; transition: all 0.15s; border: none; }
+    .btn-ghost { background: transparent; color: var(--li-blue); border: 1.5px solid var(--li-blue); }
+    .btn-ghost:hover { background: rgba(10,102,194,.08); }
+    .btn-sm { padding: 5px 12px; font-size: 12px; }
+    .btn-primary { background: var(--li-blue); color: #fff; border: none; }
+    .btn-primary:hover { background: var(--li-blue-hover); }
+
+    .layout { display: flex; max-width: 1280px; margin: 20px auto; padding: 0 16px; gap: 20px; }
+    .sidebar { width: var(--sidebar-w); flex-shrink: 0; }
+    .sidebar-card { background: var(--li-white); border-radius: var(--li-radius); box-shadow: var(--li-shadow); overflow: hidden; margin-bottom: 12px; }
+    .sidebar-header { padding: 14px 16px; border-bottom: 1px solid var(--li-border); font-weight: 700; font-size: 12px; color: var(--li-text-secondary); text-transform: uppercase; letter-spacing: .5px; }
+    .sidebar-nav a { display: flex; align-items: center; gap: 10px; padding: 11px 16px; text-decoration: none; color: var(--li-text-primary); font-size: 14px; font-weight: 500; transition: background 0.12s; border-left: 3px solid transparent; }
+    .sidebar-nav a:hover { background: rgba(0,0,0,.04); }
+    .sidebar-nav a.active { color: var(--li-blue); border-left-color: var(--li-blue); background: rgba(10,102,194,.06); font-weight: 600; }
+    .sidebar-nav a svg { width: 18px; height: 18px; flex-shrink: 0; }
+    .stat-list { padding: 10px 16px; }
+    .stat-row { display: flex; justify-content: space-between; align-items: center; padding: 7px 0; border-bottom: 1px solid var(--li-border); font-size: 13px; }
+    .stat-row:last-child { border-bottom: none; }
+    .stat-label-sm { color: var(--li-text-secondary); }
+    .stat-val { font-weight: 700; font-size: 18px; color: var(--li-blue); }
+    .stat-val.green { color: var(--success); }
+    .stat-val.orange { color: var(--warning); }
+    .stat-val.red { color: var(--danger); }
+
+    .main { flex: 1; min-width: 0; }
+    .page-header { background: var(--li-white); border-radius: var(--li-radius); box-shadow: var(--li-shadow); padding: 20px 24px; margin-bottom: 16px; display: flex; align-items: center; gap: 12px; }
+    .page-header-icon { width: 44px; height: 44px; border-radius: 8px; background: linear-gradient(135deg, var(--li-blue), #0073b1); display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+    .page-header-icon svg { width: 24px; height: 24px; fill: #fff; }
+    .page-header-text h1 { font-size: 20px; font-weight: 700; }
+    .page-header-text p { color: var(--li-text-secondary); font-size: 13px; margin-top: 2px; }
+
+    .filter-bar { background: var(--li-white); border-radius: var(--li-radius); box-shadow: var(--li-shadow); padding: 12px 20px; margin-bottom: 16px; display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+    .filter-bar input, .filter-bar select { border: 1.5px solid var(--li-border); border-radius: 20px; padding: 6px 14px; font-size: 13px; color: var(--li-text-primary); background: var(--li-white); outline: none; transition: border-color 0.15s; }
+    .filter-bar input:focus, .filter-bar select:focus { border-color: var(--li-blue); }
+    .filter-bar input { min-width: 200px; }
+
+    .card { background: var(--li-white); border-radius: var(--li-radius); box-shadow: var(--li-shadow); margin-bottom: 12px; }
+
+    /* Job group */
+    .job-group { margin-bottom: 16px; }
+    .job-group-header { background: var(--li-white); border-radius: var(--li-radius); box-shadow: var(--li-shadow); padding: 16px 20px; display: flex; align-items: center; gap: 12px; cursor: pointer; transition: box-shadow 0.15s; user-select: none; }
+    .job-group-header:hover { box-shadow: var(--li-shadow-hover); }
+    .job-group-title { flex: 1; }
+    .job-group-title h3 { font-size: 15px; font-weight: 700; }
+    .job-group-title p { font-size: 12px; color: var(--li-text-secondary); margin-top: 2px; }
+    .job-group-count { background: var(--li-blue); color: #fff; font-size: 11px; font-weight: 700; padding: 3px 10px; border-radius: 20px; }
+    .job-group-chevron { font-size: 12px; color: var(--li-text-secondary); transition: transform 0.2s; }
+    .job-group-chevron.open { transform: rotate(180deg); }
+    .job-group-body { background: var(--li-white); border-radius: 0 0 var(--li-radius) var(--li-radius); box-shadow: 0 2px 8px rgba(0,0,0,.05); overflow: hidden; }
+
+    /* Applicant row */
+    .applicant-row { display: flex; align-items: center; gap: 14px; padding: 14px 20px; border-bottom: 1px solid var(--li-border); transition: background 0.12s; }
+    .applicant-row:last-child { border-bottom: none; }
+    .applicant-row:hover { background: rgba(10,102,194,.03); }
+    .applicant-avatar { width: 42px; height: 42px; border-radius: 50%; background: #e8f1fb; display: flex; align-items: center; justify-content: center; font-weight: 700; font-size: 16px; color: var(--li-blue); flex-shrink: 0; overflow: hidden; }
+    .applicant-avatar img { width: 100%; height: 100%; object-fit: cover; }
+    .applicant-info { flex: 1; min-width: 0; }
+    .applicant-name { font-weight: 600; font-size: 14px; }
+    .applicant-meta { font-size: 12px; color: var(--li-text-secondary); margin-top: 2px; }
+    .applicant-date { font-size: 11px; color: var(--li-text-tertiary); white-space: nowrap; }
+    .status-badge { display: inline-block; padding: 3px 10px; border-radius: 20px; font-size: 11px; font-weight: 700; white-space: nowrap; }
+    .status-Pending { background: #e8f1fb; color: var(--li-blue); }
+    .status-Applied { background: #fff8e1; color: #f57c00; }
+    .status-Selected { background: #e6f4ea; color: var(--success); }
+    .status-Rejected { background: #fce8e6; color: var(--danger); }
+    .status-select { border: 1px solid var(--li-border); border-radius: 4px; padding: 4px 8px; font-size: 12px; cursor: pointer; background: var(--li-white); outline: none; }
+    .status-select:focus { border-color: var(--li-blue); }
+
+    .empty-state { text-align: center; padding: 40px 20px; color: var(--li-text-secondary); }
+    .empty-state svg { width: 48px; height: 48px; opacity: .3; margin-bottom: 12px; }
+    .empty-state p { font-weight: 600; color: var(--li-text-primary); margin-bottom: 4px; }
+
+    #alertContainer { position: fixed; top: 64px; right: 20px; z-index: 500; }
+    .alert { padding: 10px 18px; border-radius: 6px; font-size: 13px; font-weight: 600; box-shadow: 0 4px 16px rgba(0,0,0,.15); margin-bottom: 8px; animation: slideIn 0.2s ease; }
+    @keyframes slideIn { from { transform: translateX(20px); opacity: 0; } to { transform: none; opacity: 1; } }
+    .alert-success { background: #e6f4ea; color: var(--success); border-left: 4px solid var(--success); }
+    .alert-error { background: #fce8e6; color: var(--danger); border-left: 4px solid var(--danger); }
+
+    @media (max-width: 768px) { .sidebar { display: none; } .filter-bar input { min-width: 140px; } }
+  </style>
+</head>
+<body>
+
+<nav class="topnav">
+  <a class="topnav-brand" href="/company-dashboard.html">
+    <svg viewBox="0 0 24 24"><path d="M20.5 2h-17A1.5 1.5 0 002 3.5v17A1.5 1.5 0 003.5 22h17a1.5 1.5 0 001.5-1.5v-17A1.5 1.5 0 0020.5 2zM8 19H5v-9h3zM6.5 8.25A1.75 1.75 0 118.3 6.5a1.78 1.78 0 01-1.8 1.75zM19 19h-3v-4.74c0-1.42-.6-1.93-1.38-1.93A1.74 1.74 0 0013 14.19V19h-3v-9h2.9v1.3a3.11 3.11 0 012.7-1.4c1.55 0 3.36.86 3.36 3.66z"/></svg>
+    ConnectSphere
+  </a>
+  <span class="topnav-title">Business Portal</span>
+  <div class="topnav-spacer"></div>
+  <button class="topnav-btn btn-ghost btn-sm" onclick="window.location.href='/job-management-dashboard.html'">← Job Management</button>
+</nav>
+
+<div id="alertContainer"></div>
+
+<div class="layout">
+  <aside class="sidebar">
+    <div class="sidebar-card">
+      <div class="sidebar-header">Navigation</div>
+      <nav class="sidebar-nav">
+        <a href="/company-dashboard.html">
+          <svg viewBox="0 0 24 24" fill="currentColor"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg>
+          Company Home
+        </a>
+        <a href="/job-management-dashboard.html">
+          <svg viewBox="0 0 24 24" fill="currentColor"><path d="M20 6h-4V4c0-1.1-.9-2-2-2h-4c-1.1 0-2 .9-2 2v2H4c-1.1 0-2 .9-2 2v11c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V8c0-1.1-.9-2-2-2zm-10-2h4v2h-4V4zm10 15H4V8h16v11z"/></svg>
+          Job Postings
+        </a>
+        <a href="/business-applicants-dashboard.html" class="active">
+          <svg viewBox="0 0 24 24" fill="currentColor"><path d="M16 11c1.66 0 2.99-1.34 2.99-3S17.66 5 16 5c-1.66 0-3 1.34-3 3s1.34 3 3 3zm-8 0c1.66 0 2.99-1.34 2.99-3S9.66 5 8 5C6.34 5 5 6.34 5 8s1.34 3 3 3zm0 2c-2.33 0-7 1.17-7 3.5V19h14v-2.5c0-2.33-4.67-3.5-7-3.5zm8 0c-.29 0-.62.02-.97.05 1.16.84 1.97 1.97 1.97 3.45V19h6v-2.5c0-2.33-4.67-3.5-7-3.5z"/></svg>
+          Applicants
+        </a>
+      </nav>
+    </div>
+    <div class="sidebar-card">
+      <div class="sidebar-header">Overview</div>
+      <div class="stat-list">
+        <div class="stat-row"><span class="stat-label-sm">Total</span><span class="stat-val" id="statTotal">—</span></div>
+        <div class="stat-row"><span class="stat-label-sm">Pending</span><span class="stat-val" id="statPending">—</span></div>
+        <div class="stat-row"><span class="stat-label-sm">Selected</span><span class="stat-val green" id="statSelected">—</span></div>
+        <div class="stat-row"><span class="stat-label-sm">Rejected</span><span class="stat-val red" id="statRejected">—</span></div>
+      </div>
+    </div>
+  </aside>
+
+  <main class="main">
+    <div class="page-header">
+      <div class="page-header-icon">
+        <svg viewBox="0 0 24 24"><path d="M16 11c1.66 0 2.99-1.34 2.99-3S17.66 5 16 5c-1.66 0-3 1.34-3 3s1.34 3 3 3zm-8 0c1.66 0 2.99-1.34 2.99-3S9.66 5 8 5C6.34 5 5 6.34 5 8s1.34 3 3 3zm0 2c-2.33 0-7 1.17-7 3.5V19h14v-2.5c0-2.33-4.67-3.5-7-3.5zm8 0c-.29 0-.62.02-.97.05 1.16.84 1.97 1.97 1.97 3.45V19h6v-2.5c0-2.33-4.67-3.5-7-3.5z"/></svg>
+      </div>
+      <div class="page-header-text">
+        <h1>Applicants Management</h1>
+        <p>Review, manage, and update application statuses across all job postings</p>
+      </div>
+    </div>
+
+    <div class="filter-bar">
+      <input type="text" id="searchBox" placeholder="🔍  Search applicants…" oninput="applyFilters()">
+      <select id="statusFilter" onchange="applyFilters()">
+        <option value="">All Statuses</option>
+        <option value="Pending">Pending</option>
+        <option value="Applied">Reviewed</option>
+        <option value="Selected">Selected</option>
+        <option value="Rejected">Rejected</option>
+      </select>
+      <select id="jobFilter" onchange="applyFilters()">
+        <option value="">All Jobs</option>
+      </select>
+    </div>
+
+    <div id="applicantsContainer">
+      <div class="card">
+        <div class="empty-state">
+          <svg viewBox="0 0 24 24" fill="currentColor"><path d="M16 11c1.66 0 2.99-1.34 2.99-3S17.66 5 16 5c-1.66 0-3 1.34-3 3s1.34 3 3 3zm-8 0c1.66 0 2.99-1.34 2.99-3S9.66 5 8 5C6.34 5 5 6.34 5 8s1.34 3 3 3zm0 2c-2.33 0-7 1.17-7 3.5V19h14v-2.5c0-2.33-4.67-3.5-7-3.5zm8 0c-.29 0-.62.02-.97.05 1.16.84 1.97 1.97 1.97 3.45V19h6v-2.5c0-2.33-4.67-3.5-7-3.5z"/></svg>
+          <p>Loading applicants…</p>
+        </div>
+      </div>
+    </div>
+  </main>
+</div>
+
+<script>
+  let allJobs = [];
+  let allApplicants = []; // [{...app, jobTitle, jobId}]
+
+  document.addEventListener('DOMContentLoaded', async () => {
+    const token = localStorage.getItem('authToken') || localStorage.getItem('token');
+    if (!token) { window.location.href = '/login'; return; }
+    await loadAll(token);
+  });
+
+  async function loadAll(token) {
+    try {
+      const res = await fetch('/corporate/api/jobs/company-jobs', { headers: { 'Authorization': `Bearer ${token}` } });
+      if (!res.ok) throw new Error('Failed to load jobs');
+      const data = await res.json();
+      allJobs = data.jobs || [];
+
+      // Populate job filter
+      const jobFilter = document.getElementById('jobFilter');
+      allJobs.forEach(j => {
+        const opt = document.createElement('option');
+        opt.value = j.job_id;
+        opt.textContent = j.title;
+        jobFilter.appendChild(opt);
+      });
+
+      // Fetch applications for all jobs
+      const token2 = localStorage.getItem('authToken') || localStorage.getItem('token');
+      const fetches = allJobs.map(j =>
+        fetch(`/corporate/api/jobs/${j.job_id}/applications`, { headers: { 'Authorization': `Bearer ${token2}` } })
+          .then(r => r.ok ? r.json() : [])
+          .then(d => {
+            const apps = Array.isArray(d) ? d : (d.applications || []);
+            return apps.map(a => ({ ...a, _jobTitle: j.title, _jobId: j.job_id }));
+          })
+          .catch(() => [])
+      );
+      const results = await Promise.all(fetches);
+      allApplicants = results.flat();
+      updateStats();
+      applyFilters();
+    } catch (e) {
+      document.getElementById('applicantsContainer').innerHTML = '<div class="card"><div class="empty-state"><p>Failed to load applicants</p></div></div>';
+    }
+  }
+
+  function updateStats() {
+    document.getElementById('statTotal').textContent = allApplicants.length;
+    document.getElementById('statPending').textContent = allApplicants.filter(a => a.status === 'Pending').length;
+    document.getElementById('statSelected').textContent = allApplicants.filter(a => a.status === 'Selected').length;
+    document.getElementById('statRejected').textContent = allApplicants.filter(a => a.status === 'Rejected').length;
+  }
+
+  function applyFilters() {
+    const q = document.getElementById('searchBox').value.toLowerCase();
+    const status = document.getElementById('statusFilter').value;
+    const jobId = document.getElementById('jobFilter').value;
+
+    let filtered = allApplicants.filter(a => {
+      const name = ((a.applicant?.full_name) || '').toLowerCase();
+      const email = ((a.applicant?.email) || '').toLowerCase();
+      return (!q || name.includes(q) || email.includes(q))
+          && (!status || a.status === status)
+          && (!jobId || a._jobId === jobId);
+    });
+
+    renderApplicants(filtered);
+  }
+
+  function renderApplicants(apps) {
+    const container = document.getElementById('applicantsContainer');
+    if (!apps.length) {
+      container.innerHTML = '<div class="card"><div class="empty-state"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M16 11c1.66 0 2.99-1.34 2.99-3S17.66 5 16 5c-1.66 0-3 1.34-3 3s1.34 3 3 3zm-8 0c1.66 0 2.99-1.34 2.99-3S9.66 5 8 5C6.34 5 5 6.34 5 8s1.34 3 3 3zm0 2c-2.33 0-7 1.17-7 3.5V19h14v-2.5c0-2.33-4.67-3.5-7-3.5zm8 0c-.29 0-.62.02-.97.05 1.16.84 1.97 1.97 1.97 3.45V19h6v-2.5c0-2.33-4.67-3.5-7-3.5z"/></svg><p>No applicants found</p><span>Try adjusting your filters</span></div></div>';
+      return;
+    }
+
+    // Group by job
+    const groups = {};
+    apps.forEach(a => {
+      if (!groups[a._jobId]) groups[a._jobId] = { title: a._jobTitle, apps: [] };
+      groups[a._jobId].apps.push(a);
+    });
+
+    container.innerHTML = Object.entries(groups).map(([jobId, group]) => `
+      <div class="job-group">
+        <div class="job-group-header" onclick="toggleGroup('${jobId}')">
+          <div style="width:36px;height:36px;border-radius:6px;background:#e8f1fb;display:flex;align-items:center;justify-content:center;flex-shrink:0;">💼</div>
+          <div class="job-group-title">
+            <h3>${esc(group.title)}</h3>
+            <p>${group.apps.length} applicant${group.apps.length !== 1 ? 's' : ''}</p>
+          </div>
+          <span class="job-group-count">${group.apps.length}</span>
+          <span class="job-group-chevron open" id="chevron-${jobId}">▼</span>
+        </div>
+        <div class="job-group-body" id="group-${jobId}">
+          ${group.apps.map(app => renderApplicantRow(app)).join('')}
+        </div>
+      </div>
+    `).join('');
+  }
+
+  function renderApplicantRow(app) {
+    const applicant = app.applicant || {};
+    const name = esc(applicant.full_name || 'Applicant');
+    const email = esc(applicant.email || '');
+    const location = esc(applicant.location || '');
+    const status = app.status || 'Pending';
+    const initial = (name.charAt(0) || 'A').toUpperCase();
+    const dateStr = app.applied_at ? new Date(app.applied_at).toLocaleDateString('en-US', {month:'short',day:'numeric',year:'numeric'}) : '';
+    return `
+      <div class="applicant-row" id="row-${app.application_id}">
+        <div class="applicant-avatar">${initial}</div>
+        <div class="applicant-info">
+          <div class="applicant-name">${name}</div>
+          <div class="applicant-meta">${email}${location ? ' · ' + location : ''}</div>
+        </div>
+        <div class="applicant-date">${dateStr}</div>
+        <span class="status-badge status-${esc(status)}" id="badge-${app.application_id}">${esc(status)}</span>
+        <select class="status-select" onchange="updateStatus('${app.application_id}', this.value, this)">
+          <option value="">Change…</option>
+          <option value="Pending">Pending</option>
+          <option value="Applied">Reviewed</option>
+          <option value="Selected">Selected</option>
+          <option value="Rejected">Rejected</option>
+        </select>
+      </div>`;
+  }
+
+  function toggleGroup(jobId) {
+    const body = document.getElementById('group-' + jobId);
+    const chevron = document.getElementById('chevron-' + jobId);
+    if (!body) return;
+    const isOpen = body.style.display !== 'none';
+    body.style.display = isOpen ? 'none' : '';
+    if (chevron) chevron.classList.toggle('open', !isOpen);
+  }
+
+  async function updateStatus(applicationId, status, selectEl) {
+    if (!status) return;
+    try {
+      const token = localStorage.getItem('authToken') || localStorage.getItem('token');
+      const res = await fetch(`/corporate/api/jobs/applications/${applicationId}/status`, {
+        method: 'PUT',
+        headers: { 'Authorization': `Bearer ${token}`, 'Content-Type': 'application/json' },
+        body: JSON.stringify({ status })
+      });
+      if (!res.ok) throw new Error('Failed');
+      // Update local state
+      const app = allApplicants.find(a => a.application_id === applicationId);
+      if (app) app.status = status;
+      // Update badge
+      const badge = document.getElementById('badge-' + applicationId);
+      if (badge) { badge.className = 'status-badge status-' + status; badge.textContent = status; }
+      selectEl.value = '';
+      updateStats();
+      showAlert('Status updated to ' + status, 'success');
+    } catch {
+      showAlert('Failed to update status', 'error');
+      selectEl.value = '';
+    }
+  }
+
+  function esc(s) {
+    return String(s || '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+  }
+
+  function showAlert(msg, type) {
+    const c = document.getElementById('alertContainer');
+    const d = document.createElement('div');
+    d.className = 'alert alert-' + type;
+    d.textContent = msg;
+    c.innerHTML = '';
+    c.appendChild(d);
+    setTimeout(() => d.remove(), 3000);
+  }
+</script>
+</body>
+</html>
