@@ -86,7 +86,19 @@ app.get('/complete-profile.html', (req, res) => {
 })
 
 // Serve admin skill management page
-app.get('/admin', (req, res) => {
+const adminAuth = (req, res, next) => {
+    const b64auth = (req.headers.authorization || '').split(' ')[1] || ''
+    const [login, password] = Buffer.from(b64auth, 'base64').toString().split(':')
+    const adminUser = process.env.ADMIN_USERNAME || 'admin'
+    const adminPass = process.env.ADMIN_PASSWORD || 'admin123'
+    if (login && password && login === adminUser && password === adminPass) {
+        return next()
+    }
+    res.set('WWW-Authenticate', 'Basic realm="Admin Area"')
+    res.status(401).send('Authentication required.')
+}
+
+app.get('/admin', adminAuth, (req, res) => {
     res.sendFile(path.join(__dirname, 'public', 'admin.html'))
 })
 
