@@ -1,8 +1,0 @@
-﻿        <!-- Own profile actions -->
-        <div class="profile-actions" id="ownProfileActions" style="display:none">
-          <a href="/edit-profile.html" class="btn-edit-profile" id="editProfileBtn">
-            âœï¸ Edit Profile
-          </a>
-          <button class="btn-ghost-sm" onclick="window.location.href='/home'">View Feed</button>
-        </div>
-        <!-- External profile actions -->

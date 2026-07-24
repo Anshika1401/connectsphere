@@ -1,0 +1,4498 @@
+<!-- <!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Profile · ConnectSphere</title>
+  <meta name="description"
+    content="View and edit your ConnectSphere professional profile — skills, experience, education, activity and more.">
+  <style>
+    /* ═══════════════════════════════════════
+       RESET
+    ═══════════════════════════════════════ */
+    *,
+    *::before,
+    *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    /* ═══════════════════════════════════════
+       LINKEDIN DESIGN TOKENS
+    ═══════════════════════════════════════ */
+    :root {
+      /* Brand */
+      --li-blue: #0a66c2;
+      --li-blue-hover: #004182;
+      --li-blue-pale: #e8f3ff;
+      --li-blue-mid: #0073b1;
+
+      /* Surface */
+      --li-bg: #f3f2ef;
+      --li-card: #ffffff;
+      --li-border: rgba(0, 0, 0, 0.08);
+      --li-border-md: #d0ccc8;
+
+      /* Text */
+      --li-text: rgba(0, 0, 0, 0.9);
+      --li-text-sec: rgba(0, 0, 0, 0.6);
+      --li-text-ter: rgba(0, 0, 0, 0.45);
+
+      /* Status */
+      --li-green: #057642;
+      --li-green-bg: #f0faf5;
+      --li-amber: #915907;
+      --li-red: #cc1016;
+
+      /* Nav */
+      --li-nav-h: 52px;
+
+      /* Geometry */
+      --r-card: 8px;
+      --r-sm: 4px;
+      --r-pill: 24px;
+
+      /* Shadows */
+      --sh-card: 0 0 0 1px rgba(0, 0, 0, 0.08), 0 2px 4px rgba(0, 0, 0, 0.04);
+      --sh-drop: 0 4px 12px rgba(0, 0, 0, 0.15);
+
+      /* Transitions */
+      --t: 0.15s ease;
+
+      /* Font */
+      --font: -apple-system, system-ui, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    }
+
+    /* ═══════════════════════════════════════
+       BASE
+    ═══════════════════════════════════════ */
+    html {
+      font-size: 14px;
+    }
+
+    body {
+      font-family: var(--font);
+      background: var(--li-bg);
+      color: var(--li-text);
+      line-height: 1.5;
+      -webkit-font-smoothing: antialiased;
+      min-height: 100vh;
+    }
+
+    a {
+      color: var(--li-blue);
+      text-decoration: none;
+    }
+
+    a:hover {
+      text-decoration: underline;
+    }
+
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+
+    ::-webkit-scrollbar-track {
+      background: transparent;
+    }
+
+    ::-webkit-scrollbar-thumb {
+      background: var(--li-border-md);
+      border-radius: 3px;
+    }
+
+    /* ═══════════════════════════════════════
+       TOP NAV
+    ═══════════════════════════════════════ */
+    /* NAVBAR */
+.nav {
+  position: sticky;
+  top: 0;
+  z-index: 200;
+  background: var(--li-white);
+  border-bottom: 1px solid var(--li-border);
+  height: var(--nav-height);
+}
+.nav-inner {
+  max-width: 1128px;
+  margin: 0 auto;
+  padding: 0 16px;
+  height: 100%;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.nav-logo {
+  flex-shrink: 0;
+  width: 34px;
+  height: 34px;
+  background: var(--li-blue);
+  border-radius: 4px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin-right: 4px;
+}
+.nav-logo svg { width: 22px; height: 22px; fill: white; }
+.nav-search {
+  display: flex;
+  align-items: center;
+  background: #eef3f8;
+  border: 1px solid transparent;
+  border-radius: 4px;
+  padding: 6px 10px;
+  gap: 8px;
+  width: 280px;
+  transition: border-color 0.15s, background 0.15s;
+  cursor: text;
+  position: relative;
+}
+.nav-search:hover { border-color: var(--li-blue); }
+.nav-search svg { width: 16px; height: 16px; flex-shrink: 0; fill: var(--li-text-secondary); }
+.nav-search input {
+  border: none;
+  background: transparent;
+  font-family: var(--font);
+  font-size: 14px;
+  color: var(--li-text-primary);
+  outline: none;
+  width: 100%;
+}
+.nav-search input::placeholder { color: var(--li-text-secondary); }
+.search-results {
+  position: absolute;
+  top: calc(100% + 6px);
+  left: 0;
+  right: 0;
+  background: var(--li-white);
+  border: 1px solid var(--li-border);
+  border-radius: 6px;
+  box-shadow: 0 8px 24px rgba(0,0,0,0.14);
+  display: none;
+  max-height: 360px;
+  overflow-y: auto;
+  z-index: 300;
+}
+.search-results.open { display: block; }
+.search-result-row {
+  display: flex;
+  gap: 10px;
+  padding: 10px;
+  cursor: pointer;
+  border-bottom: 1px solid var(--li-border);
+}
+.search-result-row:last-child { border-bottom: none; }
+.search-result-row:hover { background: #f7f9fb; }
+.search-result-name { font-weight: 600; color: var(--li-text-primary); }
+.search-result-meta { font-size: 12px; color: var(--li-text-secondary); }
+.person-name-link {
+  border: none;
+  background: transparent;
+  color: var(--li-text-primary);
+  cursor: pointer;
+  font: inherit;
+  font-weight: 600;
+  padding: 0;
+  text-align: left;
+}
+.person-name-link:hover { color: var(--li-blue); text-decoration: underline; }
+.nav-divider { width: 1px; height: 32px; background: var(--li-border); margin: 0 4px; }
+.nav-items {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  margin-left: auto;
+}
+.nav-item {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 0 12px;
+  height: var(--nav-height);
+  justify-content: center;
+  gap: 3px;
+  color: var(--li-text-secondary);
+  text-decoration: none;
+  font-size: 11px;
+  font-weight: 400;
+  border-bottom: 2px solid transparent;
+  cursor: pointer;
+  transition: color 0.1s, border-color 0.1s;
+  white-space: nowrap;
+  background: none;
+  border-left: none;
+  border-right: none;
+  border-top: none;
+  font-family: var(--font);
+}
+.nav-item svg { width: 20px; height: 20px; fill: currentColor; }
+.nav-item:hover, .nav-item.active { color: var(--li-text-primary); border-bottom-color: var(--li-text-primary); }
+.nav-item.active { color: var(--li-text-primary); font-weight: 600; }
+.nav-avatar {
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  background: var(--li-blue);
+  color: white;
+  font-size: 11px;
+  font-weight: 700;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-family: var(--font);
+}
+
+
+.me-dropdown-container:hover .me-dropdown,
+.me-dropdown-container:focus-within .me-dropdown {
+  display: block;
+}
+.me-dropdown {
+  display: none;
+  position: absolute;
+  top: 100%;
+  right: 0;
+  background: white;
+  border: 1px solid var(--li-border);
+  border-radius: 4px;
+  box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+  min-width: 150px;
+  z-index: 1000;
+  padding: 8px 0;
+}
+.me-dropdown a {
+  display: block;
+  padding: 8px 16px;
+  color: var(--li-text-primary);
+  text-decoration: none;
+  font-size: 14px;
+  text-align: left;
+}
+.me-dropdown a:hover {
+  background: var(--li-bg);
+}
+
+    /* PROFILE CARD */
+    .profile-card {
+      position: sticky;
+      top: calc(var(--nav-height) + 16px);
+    }
+
+    .profile-banner {
+      height: 56px;
+      background: linear-gradient(135deg, #1b4f72 0%, #0a66c2 60%, #1a8fd1 100%);
+    }
+
+    .profile-body {
+      padding: 0 16px 16px;
+      position: relative;
+    }
+
+    .profile-avi-wrap {
+      position: relative;
+      margin-top: -28px;
+      margin-bottom: 8px;
+      width: fit-content;
+    }
+
+    .profile-avi {
+      width: 56px;
+      height: 56px;
+      border-radius: 50%;
+      background: var(--li-blue);
+      border: 2px solid var(--li-white);
+      color: white;
+      font-family: var(--font);
+      font-size: 22px;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+    }
+
+    .profile-name {
+      font-size: 16px;
+      font-weight: 600;
+      color: var(--li-text-primary);
+      line-height: 1.3;
+    }
+
+    .profile-headline {
+      font-size: 12px;
+      color: var(--li-text-secondary);
+      margin-top: 2px;
+    }
+
+    .profile-divider {
+      height: 1px;
+      background: var(--li-border);
+      margin: 12px 0;
+    }
+
+    .social-stats-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+      margin-top: 10px;
+    }
+
+    .social-stat {
+      background: #f7f9fb;
+      border: 1px solid var(--li-border);
+      border-radius: 6px;
+      text-align: center;
+      padding: 10px 8px;
+      transition: background 0.1s;
+    }
+
+    .social-stat:hover {
+      background: rgba(0, 0, 0, 0.03);
+    }
+
+    .social-stat-num {
+      display: block;
+      font-size: 16px;
+      font-weight: 700;
+      color: var(--li-blue);
+    }
+
+    .social-stat-label {
+      display: block;
+      font-size: 11px;
+      color: var(--li-text-secondary);
+      margin-top: 3px;
+    }
+
+    .profile-edit-cta {
+      width: 100%;
+      margin-top: 12px;
+    }
+
+    .profile-clickable {
+      cursor: pointer;
+    }
+
+    .profile-clickable:hover {
+      color: var(--li-blue);
+    }
+  </style>
+</head>
+
+<body>
+
+  <!-- ═══ TOAST ═══ -->
+<div class="toast" id="toast"></div>
+
+<!-- ═══ TOPNAV ═══ -->
+<!-- NAV -->
+<nav class="nav">
+  <div class="nav-inner">
+    <!-- Logo -->
+    <div class="nav-logo">
+      <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+        <path
+          d="M20.447 20.452h-3.554v-5.569c0-1.328-.027-3.037-1.852-3.037-1.853 0-2.136 1.445-2.136 2.939v5.667H9.351V9h3.414v1.561h.046c.477-.9 1.637-1.85 3.37-1.85 3.601 0 4.267 2.37 4.267 5.455v6.286zM5.337 7.433c-1.144 0-2.063-.926-2.063-2.065 0-1.138.92-2.063 2.063-2.063 1.14 0 2.064.925 2.064 2.063 0 1.139-.925 2.065-2.064 2.065zm1.782 13.019H3.555V9h3.564v11.452zM22.225 0H1.771C.792 0 0 .774 0 1.729v20.542C0 23.227.792 24 1.771 24h20.451C23.2 24 24 23.227 24 22.271V1.729C24 .774 23.2 0 22.222 0h.003z" />
+      </svg>
+    </div>
+
+    <!-- Search Bar -->
+    <div class="nav-search">
+      <svg viewBox="0 0 24 24">
+        <path
+          d="M21.7 20.3l-4.5-4.5c1.2-1.5 2-3.4 2-5.3C19.2 6 15.2 2 10.2 2S1.2 6 1.2 10.5s4 8.5 9 8.5c1.9 0 3.7-.6 5.1-1.7l4.5 4.5c.2.2.4.2.6.2s.4-.1.6-.2c.3-.4.3-.9-.3-1.5zm-11.5-3.8c-3.4 0-6.2-2.8-6.2-6.1s2.8-6.1 6.2-6.1 6.2 2.8 6.2 6.1-2.8 6.1-6.2 6.1z" />
+      </svg>
+      <input id="globalSearchInput" type="text" placeholder="Search ConnectSphere">
+      <div id="globalSearchResults" class="search-results"></div>
+    </div>
+
+    <!-- Spacer -->
+    <div style="flex:1"></div>
+
+    <!-- Nav Items -->
+    <div class="nav-items">
+      <button id="navBtnHome" class="nav-item active" onclick="window.location.href='/home.html'">
+        <svg viewBox="0 0 24 24">
+          <path d="M23 9.01l-11-9-11 9V10h2v11h7v-5h4v5h7V10h2V9.01z" />
+        </svg>
+        Home
+      </button>
+      <button id="navBtnJobs" class="nav-item" onclick="window.location.href='/home.html#jobs'">
+        <svg viewBox="0 0 24 24">
+          <path
+            d="M20 6h-2.18c.07-.44.18-.88.18-1.36 0-2.57-2.1-4.64-4.67-4.64-2.57 0-4.67 2.07-4.67 4.64C8.66 5.12 8.77 5.56 8.84 6H7C5.9 6 5 6.9 5 8v12c0 1.1.9 2 2 2h12c1.1 0 2-.9 2-2V8c0-1.1-.9-2-2-2zm-6.67-4c1.47 0 2.67 1.19 2.67 2.64 0 .48-.13.93-.35 1.36H11.35c-.22-.43-.35-.88-.35-1.36C11 3.19 12.2 2 13.67 2z" />
+        </svg>
+        Jobs
+      </button>
+      <button id="navBtnNetwork" class="nav-item" onclick="window.location.href='/home.html#network'">
+        <svg viewBox="0 0 24 24">
+          <path
+            d="M16 11c1.66 0 2.99-1.34 2.99-3S17.66 5 16 5c-1.66 0-3 1.34-3 3s1.34 3 3 3zm-8 0c1.66 0 2.99-1.34 2.99-3S9.66 5 8 5C6.34 5 5 6.34 5 8s1.34 3 3 3zm0 2c-2.33 0-7 1.17-7 3.5V19h14v-2.5c0-2.33-4.67-3.5-7-3.5zm8 0c-.29 0-.62.02-.97.05 1.16.84 1.97 1.97 1.97 3.45V19h6v-2.5c0-2.33-4.67-3.5-7-3.5z" />
+        </svg>
+        My Network
+      </button>
+      <button id="navBtnNotifications" class="nav-item" onclick="window.location.href='/home.html#notifications'"
+        style="position:relative;">
+        <svg viewBox="0 0 24 24">
+          <path
+            d="M12 22c1.1 0 2-.9 2-2h-4c0 1.1.9 2 2 2zm6-6v-5c0-3.07-1.64-5.64-4.5-6.32V4c0-.83-.67-1.5-1.5-1.5s-1.5.67-1.5 1.5v.68C7.63 5.36 6 7.92 6 11v5l-2 2v1h16v-1l-2-2z" />
+        </svg>
+        <span id="notifBadge"
+          style="display:none; position:absolute; top:6px; right:8px; background:#cc1016; color:#fff; border-radius:50%; width:16px; height:16px; font-size:10px; font-weight:700; text-align:center; line-height:16px;"></span>
+        Notifications
+      </button>
+      <button id="navBtnMessaging" class="nav-item" onclick="window.location.href='/home.html#messaging'"
+        style="position:relative;">
+        <svg viewBox="0 0 24 24">
+          <path d="M20 2H4c-1.1 0-2 .9-2 2v18l4-4h14c1.1 0 2-.9 2-2V4c0-1.1-.9-2-2-2z" />
+        </svg>
+        <span id="msgNavBadge"
+          style="display:none; position:absolute; top:6px; right:8px; background:#cc1016; color:#fff; border-radius:50%; width:16px; height:16px; font-size:10px; font-weight:700; text-align:center; line-height:16px;"></span>
+        Messaging
+      </button>
+    </div>
+    <!-- Dark mode toggle -->
+    <button id="darkToggle" onclick="toggleDark()" title="Toggle dark mode"
+      style="background:none; border:none; cursor:pointer; padding:8px; border-radius:50%; color:var(--li-text-secondary); display:flex; align-items:center; justify-content:center; transition:background 0.15s; width:36px; height:36px;">
+      <svg id="darkIcon" viewBox="0 0 24 24" width="18" height="18" fill="currentColor">
+        <path
+          d="M20 8.69V4h-4.69L12 .69 8.69 4H4v4.69L.69 12 4 15.31V20h4.69L12 23.31 15.31 20H20v-4.69L23.31 12 20 8.69zm-2 2.42V18h-3.58L12 20.58 9.58 18H6v-3.58L3.42 12 6 9.58V6h3.58L12 3.42 14.42 6H18v3.58L20.58 12 18 14.42zM12 6.5c-3.04 0-5.5 2.46-5.5 5.5s2.46 5.5 5.5 5.5 5.5-2.46 5.5-5.5-2.46-5.5-5.5-5.5z" />
+      </svg>
+    </button>
+
+
+    <!-- Vertical Divider -->
+    <div class="nav-divider"></div>
+
+    <!-- Avatar Dropdown -->
+    <div class="nav-item me-dropdown-container" style="position:relative;">
+      <div id="navAvatar" class="nav-avatar">U</div>
+      <!-- JS populates navAvatar with DP image -->
+      <span>Me â–¾</span>
+      <div class="me-dropdown">
+        <div style="padding:12px 16px 8px; border-bottom:1px solid var(--li-border);">
+          <div id="dropdownName" style="font-weight:600; font-size:14px; color:var(--li-text-primary);">My Account</div>
+          <div id="dropdownHeadline" style="font-size:12px; color:var(--li-text-secondary); margin-top:2px;">
+            Professional</div>
+        </div>
+        <!-- <a href="/edit-profile.html">Edit Profile</a> -->
+        <a href="/user-profile-dashboard.html">Your Profile</a>
+        <a href="/application-tracker-dashboard.html">My Applications</a>
+        <a href="#" onclick="logout(); return false;"
+          style="border-top:1px solid var(--li-border); margin-top:4px;">Sign Out</a>
+      </div>
+    </div>
+  </div>
+</nav>
+
+<!-- ═══ PAGE ROOT — 3-COLUMN GRID ═══ -->
+<div class="page-root">
+
+  <!-- ════════ CENTER COLUMN ════════ -->
+  <main class="col-center" id="colMain">
+
+    <!-- ── CARD 1: PROFILE HEADER ── -->
+    <div class="card" id="headerCard">
+      <div class="profile-banner"></div>
+
+      <div class="profile-identity">
+        <!-- Avatar -->
+        <div class="profile-avatar-wrap" id="avatarWrap">
+          <div class="avatar-circle" id="avatarCircle">U</div>
+          <button class="avatar-edit-btn" id="avatarEditBtn" style="display:none" title="Change photo"
+            onclick="document.getElementById('dpInput').click()">✏</button>
+          <input id="dpInput" type="file" accept="image/*" style="display:none">
+        </div>
+
+        <!-- Name / identity row -->
+        <div class="identity-row">
+          <div class="identity-info">
+            <div class="identity-name" id="hdName">Loading…</div>
+            <div class="identity-headline" id="hdHeadline"></div>
+            <div class="identity-meta" id="hdMeta"></div>
+            <!-- OTW badge inline -->
+            <div id="hdOtwBadge" style="display:none; margin-top:8px;">
+              <span class="open-badge"><span class="dot"></span>Open to Work</span>
+            </div>
+            <div class="identity-actions" id="hdActions">
+              <!-- filled by JS -->
+            </div>
+          </div>
+
+          <!-- Visitor-only connect/follow -->
+          <div class="visitor-actions" id="visitorActions" style="display:none">
+            <button class="btn btn-primary btn-sm btn-connect" id="connectBtn" onclick="sendConnect()">Connect</button>
+            <button class="btn btn-outline btn-sm btn-follow" id="followBtn" onclick="toggleFollow()">Follow</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Owner inline edit panel -->
+      <div class="header-edit-panel" id="headerEditPanel">
+        <div class="panel-section-label" style="padding:16px 24px 0">Edit Profile</div>
+        <div style="padding: 0 24px; display:flex; flex-direction:column; gap:14px;">
+          <div class="form-grid-2">
+            <div class="form-group">
+              <label>Full Name <span class="req">*</span></label>
+              <input type="text" id="fullName">
+            </div>
+            <div class="form-group">
+              <label>Location</label>
+              <input type="text" id="location">
+            </div>
+          </div>
+          <div class="form-grid-2">
+            <div class="form-group">
+              <label>Email</label>
+              <input type="email" id="email" disabled>
+            </div>
+            <div class="form-group">
+              <label>Phone</label>
+              <input type="tel" id="phone">
+            </div>
+          </div>
+          <div class="form-grid-2">
+            <div class="form-group">
+              <label>Date of Birth</label>
+              <input type="date" id="dob">
+            </div>
+            <div class="form-group">
+              <label>Website / Portfolio</label>
+              <input type="url" id="websiteUrl">
+            </div>
+          </div>
+          <div class="form-group">
+            <label>Industry</label>
+            <select id="industry">
+              <option value="">Select industry</option>
+              <option value="Technology">Technology</option>
+              <option value="Finance">Finance</option>
+              <option value="Healthcare">Healthcare</option>
+              <option value="Education">Education</option>
+              <option value="Manufacturing">Manufacturing</option>
+              <option value="Retail">Retail</option>
+              <option value="Media">Media &amp; Entertainment</option>
+              <option value="Consulting">Consulting</option>
+              <option value="Other">Other</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label>Professional Summary</label>
+            <textarea id="summary"></textarea>
+          </div>
+
+          <!-- Photo controls (owner only) -->
+          <div>
+            <div class="panel-section-label" style="margin-bottom:8px">Profile Photo</div>
+            <div class="photo-controls">
+              <button class="btn btn-outline btn-sm" onclick="document.getElementById('dpInput').click()">Upload
+                photo</button>
+              <button class="btn btn-danger btn-sm" onclick="removeDp()">Remove photo</button>
+              <select id="dpPrivacy" onchange="updateDpPrivacy()" style="width:auto;font-size:13px;padding:5px 10px;">
+                <option value="PUBLIC">Everyone</option>
+                <option value="CONNECTIONS">Connections only</option>
+                <option value="PRIVATE">Only me</option>
+              </select>
+            </div>
+            <div class="crop-panel" id="cropPanel">
+              <p style="font-size:12px;color:var(--li-text-sec);text-align:center">Drag to reposition · scroll to zoom
+              </p>
+              <canvas id="cropCanvas" width="320" height="320"></canvas>
+              <div class="range-row"><span style="width:50px">Zoom</span><input type="range" id="zoom" min="1" max="3"
+                  step="0.01" value="1"></div>
+              <div class="range-row"><span style="width:50px">Offset</span><input type="range" id="offsetX" min="-200"
+                  max="200" value="0"></div>
+              <button class="btn btn-primary btn-sm" onclick="uploadCroppedDp()">Apply &amp; save photo</button>
+            </div>
+          </div>
+        </div><!-- /padding wrapper -->
+      </div>
+
+      <!-- Stats bar -->
+      <div class="profile-stats" id="profileStats">
+        <div class="stat-item">
+          <div class="stat-num" id="statSkillsBar">0</div>
+          <div class="stat-lbl">Skills</div>
+        </div>
+        <div class="stat-item" onclick="openSocialModal('connections')" style="cursor:pointer;"
+          title="View Connections">
+          <div class="stat-num" id="statConnectionsBar">-</div>
+          <div class="stat-lbl">Connections</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ── CARD 2: SKILLS & WORK STATUS ── -->
+    <div class="card" id="skillsCard">
+      <div class="card-header">
+        <span class="card-title">Skills &amp; Work Status</span>
+        <button class="btn btn-ghost btn-sm" id="saveSkillsBtn" style="display:none"
+          onclick="saveSkillsAndOtw()">Save</button>
+      </div>
+      <div class="card-body">
+        <!-- OTW toggle (owner only) -->
+        <div id="otwSection" style="display:none">
+          <div class="otw-row">
+            <div class="toggle-wrap">
+              <div class="toggle-sw" id="otwToggle" onclick="toggleOtw()"></div>
+              <span class="toggle-label" id="otwLabel">Open to Work</span>
+            </div>
+          </div>
+          <div class="otw-fields" id="otwFields">
+            <div class="form-grid-2">
+              <div class="form-group">
+                <label>Roles you're open to</label>
+                <input id="openRoles">
+                <span class="hint">Comma-separated</span>
+              </div>
+              <div class="form-group">
+                <label>Preferred locations</label>
+                <input id="openLocations">
+                <span class="hint">Comma-separated</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Skills display -->
+        <div class="panel-section-label" style="margin:4px 0 10px">Skills</div>
+        <div class="skill-chips" id="skillChips">
+          <span class="empty-chip">No skills added yet</span>
+        </div>
+
+        <!-- Skill search (owner only) -->
+        <div id="skillSearchSection" style="display:none; margin-top:4px;">
+          <div class="skill-search-wrap">
+            <span class="skill-search-icon">⌕</span>
+            <input type="text" id="skillSearchInput" autocomplete="off" oninput="renderSkillSuggestions()"
+              onfocus="renderSkillSuggestions()">
+            <div class="skill-dropdown" id="skillDropdown"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ── CARD 3: ACTIVITY ── -->
+    <div class="card" id="activityCard">
+      <div class="card-header">
+        <span class="card-title">Activity</span>
+      </div>
+      <div class="card-body">
+        <div id="postsList">
+          <div class="posts-empty">Loading posts…</div>
+        </div>
+        <button class="posts-load-more" id="loadMorePostsBtn" style="display:none" onclick="loadMorePosts()">
+          Show more activity ›
+        </button>
+      </div>
+    </div>
+
+    <!-- ── CARD 4: EXPERIENCE ── -->
+    <div class="card" id="experienceCard">
+      <div class="card-header">
+        <span class="card-title">Experience</span>
+        <button class="btn btn-ghost btn-sm" id="addExpBtn" style="display:none" onclick="toggleExpForm(true)">
+          + Add experience
+        </button>
+      </div>
+      <div class="card-body">
+        <!-- Collapsible Add/Edit Form (owner only) -->
+        <div class="collapsible-form" id="expForm">
+          <div class="form-grid-3">
+            <div class="form-group"><label>Job Title <span class="req">*</span></label><input id="expTitle"></div>
+            <div class="form-group"><label>Company <span class="req">*</span></label><input id="expCompany"></div>
+            <div class="form-group"><label>Employment Type</label>
+              <select id="expEmployment">
+                <option value="">Select</option>
+                <option>Full-time</option>
+                <option>Part-time</option>
+                <option>Contract</option>
+                <option>Internship</option>
+                <option>Freelance</option>
+                <option>Self-employed</option>
+              </select>
+            </div>
+            <div class="form-group"><label>Location</label><input id="expLocation"></div>
+            <div class="form-group"><label>Location Type</label>
+              <select id="expLocationType">
+                <option value="">Select</option>
+                <option>On-site</option>
+                <option>Hybrid</option>
+                <option>Remote</option>
+              </select>
+            </div>
+            <div class="form-group"><label>Industry</label><input id="expIndustry"></div>
+            <div class="form-group"><label>Start Date</label><input type="date" id="expStart"></div>
+            <div class="form-group"><label>End Date</label><input type="date" id="expEnd"></div>
+            <div class="form-group"><label>Profile Headline</label><input id="expHeadline"></div>
+          </div>
+          <label class="check-row">
+            <input type="checkbox" id="expCurrent" onchange="toggleCurrentExp()"> I'm currently working here
+          </label>
+          <div class="form-group"><label>Description</label><textarea id="expDescription"></textarea></div>
+          <div class="form-group">
+            <label>Skills Used</label>
+            <input id="expSkills">
+            <span class="hint">Comma-separated</span>
+          </div>
+          <div class="form-footer">
+            <button class="btn btn-primary btn-sm" onclick="saveExperience()"><span id="expBtnLabel">Add
+                experience</span></button>
+            <button class="btn btn-ghost btn-sm" id="expCancelBtn" style="display:none"
+              onclick="cancelExp()">Cancel</button>
+            <span class="edit-label" id="expEditLabel"></span>
+          </div>
+        </div>
+
+        <!-- Experience List -->
+        <div class="entry-list" id="expList">
+          <div class="posts-empty">No experience added yet.</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ── CARD 5: EDUCATION ── -->
+    <div class="card" id="educationCard">
+      <div class="card-header">
+        <span class="card-title">Education</span>
+        <button class="btn btn-ghost btn-sm" id="addEduBtn" style="display:none" onclick="toggleEduForm(true)">
+          + Add education
+        </button>
+      </div>
+      <div class="card-body">
+        <!-- Collapsible Form (owner only) -->
+        <div class="collapsible-form" id="eduForm">
+          <div class="form-grid-3">
+            <div class="form-group"><label>School / University <span class="req">*</span></label><input id="eduSchool">
+            </div>
+            <div class="form-group"><label>Degree</label><input id="eduDegree"></div>
+            <div class="form-group"><label>Field of Study</label><input id="eduField">
+            </div>
+            <div class="form-group"><label>Start Date</label><input type="date" id="eduStart"></div>
+            <div class="form-group"><label>End Date</label><input type="date" id="eduEnd"></div>
+            <div class="form-group"><label>Grade / CGPA</label><input id="eduGrade"></div>
+          </div>
+          <div class="form-group"><label>Description</label><textarea id="eduDescription"></textarea></div>
+          <div class="form-group">
+            <label>Related Skills</label>
+            <input id="eduSkills">
+            <span class="hint">Comma-separated</span>
+          </div>
+          <div class="form-footer">
+            <button class="btn btn-primary btn-sm" onclick="saveEducation()"><span id="eduBtnLabel">Add
+                education</span></button>
+            <button class="btn btn-ghost btn-sm" id="eduCancelBtn" style="display:none"
+              onclick="cancelEdu()">Cancel</button>
+            <span class="edit-label" id="eduEditLabel"></span>
+          </div>
+        </div>
+
+        <!-- Education List -->
+        <div class="entry-list" id="eduList">
+          <div class="posts-empty">No education added yet.</div>
+        </div>
+      </div>
+    </div>
+
+  </main>
+
+  <!-- ════════ RIGHT COLUMN ════════ -->
+  <aside class="col-right">
+
+    <div class="card profile-card" id="rightProfileCard">
+      <div class="profile-banner"></div>
+      <div class="profile-body">
+        <div class="profile-avi-wrap">
+          <div class="profile-avi" id="rightProfileAvi">U</div>
+          <span id="rightOTWBadge"
+            style="display:none; position:absolute; bottom:2px; left:50%; transform:translateX(-50%); background:#057642; color:white; font-size:9px; font-weight:700; padding:2px 5px; border-radius:3px; white-space:nowrap;">#OpenToWork</span>
+        </div>
+        <div class="profile-name" id="rightProfileName">User Name</div>
+        <div class="profile-headline" id="rightProfileHeadline">Professional · ConnectSphere</div>
+        <div class="profile-divider"></div>
+        <div class="social-stats-grid">
+          <div class="social-stat" onclick="openSocialModal('followers')" style="cursor:pointer;"
+            title="View Followers">
+            <span class="social-stat-num" id="followersCount">0</span>
+            <span class="social-stat-label">Followers</span>
+          </div>
+          <div class="social-stat" onclick="openSocialModal('following')" style="cursor:pointer;"
+            title="View Following">
+            <span class="social-stat-num" id="followingCount">0</span>
+            <span class="social-stat-label">Following</span>
+          </div>
+          <div class="social-stat" onclick="openSocialModal('connections')" style="cursor:pointer;"
+            title="View Connections">
+            <span class="social-stat-num" id="connectionsCount">0</span>
+            <span class="social-stat-label">Connections</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- People You May Know -->
+    <div class="card" style="margin-top:8px;" id="suggestionsCard">
+      <div style="padding:14px 16px; border-bottom:1px solid var(--li-border);">
+        <span style="font-size:15px; font-weight:600; color:var(--li-text-primary);">People you may know</span>
+      </div>
+      <div id="suggestionList" style="padding:8px 0;">
+        <div class="posts-empty">Loading suggestions…</div>
+      </div>
+    </div>
+  </aside>
+
+</div><!-- .page-root -->
+
+<!-- Social Modal -->
+<div id="socialModal"
+  style="display:none; position:fixed; inset:0; background:rgba(0,0,0,0.55); z-index:600; align-items:center; justify-content:center;">
+  <div
+    style="background:var(--li-bg); width:400px; max-width:90%; border-radius:8px; box-shadow:0 4px 12px rgba(0,0,0,0.15); display:flex; flex-direction:column; max-height:80vh;">
+    <div
+      style="display:flex; justify-content:space-between; align-items:center; padding:16px 24px; border-bottom:1px solid var(--li-border);">
+      <h3 id="socialModalTitle" style="margin:0; font-size:16px; font-weight:600; color:var(--li-text-primary);">List
+      </h3>
+      <button onclick="closeSocialModal()"
+        style="background:none; border:none; font-size:20px; cursor:pointer; color:var(--li-text-secondary);">×</button>
+    </div>
+    <div id="socialModalList" style="overflow-y:auto; flex:1;">
+      <!-- JS populates this -->
+    </div>
+  </div>
+</div>
+
+<script>
+  /* ══════════════════════════════════════════════
+     STATE
+  ══════════════════════════════════════════════ */
+  const S = {
+    user: null,
+    allSkills: [],
+    userSkills: [],
+    educations: [],
+    experiences: [],
+    posts: [],
+    postsOffset: 0,
+    postsLimit: 10,
+    postsEnd: false,
+    isOtw: false,
+    editingEduId: null,
+    editingExpId: null,
+    crop: { image: null, zoom: 1, offsetX: 0 },
+    dpPreviewUrl: null,
+    dpUploadInProgress: false,
+    IS_OWNER: false,
+    viewedUserId: null,
+  };
+
+  /* ── UTILS ── */
+  const tok = () => ({ Authorization: `Bearer ${localStorage.getItem('authToken') || localStorage.getItem('token')}` });
+  const csv = v => (v || '').split(',').map(x => x.trim()).filter(Boolean);
+  function dur(start, end) {
+    if (!start) return '';
+    const s = new Date(start), e = end ? new Date(end) : new Date();
+    const mo = (e.getFullYear() - s.getFullYear()) * 12 + (e.getMonth() - s.getMonth());
+    if (mo < 0) return '';
+    const y = Math.floor(mo / 12), m = mo % 12;
+    return `${y ? y + ' yr' + (y > 1 ? 's' : '') : ''}${y && m ? ' · ' : ''}${m ? m + ' mo' + (m > 1 ? 's' : '') : ''}` || '< 1 month';
+  }
+  function fmtDate(d) { if (!d) return ''; return new Date(d).toLocaleDateString('en-US', { month: 'short', year: 'numeric' }); }
+  function relTime(iso) {
+    const diff = Date.now() - new Date(iso); const s = diff / 1000;
+    if (s < 60) return 'just now';
+    if (s < 3600) return Math.floor(s / 60) + 'm ago';
+    if (s < 86400) return Math.floor(s / 3600) + 'h ago';
+    return Math.floor(s / 86400) + 'd ago';
+  }
+  function esc(str) {
+    return String(str || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+  }
+  function initials(name) {
+    return (name || 'U').split(' ').slice(0, 2).map(w => w[0] || '').join('').toUpperCase() || 'U';
+  }
+  function truncate(s, n) { return s.length > n ? s.slice(0, n) + '…' : s; }
+
+  /* ── TOAST ── */
+  let toastTimer;
+  function toast(msg, type = 'ok') {
+    const el = document.getElementById('toast');
+    el.textContent = msg; el.className = `toast ${type} show`;
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => el.className = 'toast', 3400);
+  }
+
+  /* ══════════════════════════════════════════════
+     INIT
+  ══════════════════════════════════════════════ */
+  document.addEventListener('DOMContentLoaded', async () => {
+    const token = localStorage.getItem('authToken') || localStorage.getItem('token');
+    if (!token) return (window.location.href = '/login');
+
+    const params = new URLSearchParams(window.location.search);
+    S.viewedUserId = params.get('user_id') || null;
+    const storedUser = JSON.parse(localStorage.getItem('user') || 'null');
+    S.IS_OWNER = !S.viewedUserId || S.viewedUserId === storedUser?.user_id;
+
+    if (S.IS_OWNER) document.getElementById('navSaveBtn').style.display = '';
+
+    try {
+      await loadProfile();
+      await Promise.all([
+        loadSkills(),
+        loadEducation(),
+        loadExperience(),
+        loadPosts(),
+        loadSuggestions()
+      ]);
+    } catch (e) {
+      toast('Failed to load profile data', 'err');
+      console.error(e);
+    }
+
+    document.addEventListener('click', e => {
+      if (!e.target.closest('.skill-search-wrap')) {
+        document.getElementById('skillDropdown').classList.remove('open');
+      }
+    });
+
+    document.getElementById('zoom').addEventListener('input', e => { S.crop.zoom = Number(e.target.value); drawCrop(); });
+    document.getElementById('offsetX').addEventListener('input', e => { S.crop.offsetX = Number(e.target.value); drawCrop(); });
+    document.getElementById('dpInput').addEventListener('change', onDpFileSelect);
+    window.addEventListener('beforeunload', clearDpObjUrl);
+    document.getElementById('navSearchInput').addEventListener('input', debounce(navSearch, 300));
+  });
+
+  /* ══════════════════════════════════════════════
+     PROFILE LOAD
+  ══════════════════════════════════════════════ */
+  async function loadProfile() {
+    const url = S.IS_OWNER ? '/api/auth/profile' : `/api/auth/user/${encodeURIComponent(S.viewedUserId)}`;
+    const res = await fetch(url, { headers: tok() });
+    if (!res.ok) { if (res.status === 401) window.location.href = '/login'; throw new Error('Profile load failed'); }
+    const data = await res.json();
+    S.user = data.user || data;
+    renderHeader();
+    applyOwnerOrVisitorUI();
+  }
+
+  function renderHeader() {
+    const u = S.user;
+    document.title = `${u.full_name || 'Profile'} · ConnectSphere`;
+
+    const ini = initials(u.full_name);
+
+    // Nav avatar
+    setAvatarEl(document.getElementById('navAvatar'), u, 12);
+
+    // Update Dropdown Name/Headline
+    const dropdownName = document.getElementById('dropdownName');
+    const dropdownHeadline = document.getElementById('dropdownHeadline');
+    if (dropdownName) dropdownName.textContent = u.full_name || u.user_id;
+    if (dropdownHeadline) dropdownHeadline.textContent = u.industry || 'Professional';
+
+    // Main avatar
+    setAvatarEl(document.getElementById('avatarCircle'), u, 42);
+
+    document.getElementById('hdName').textContent = u.full_name || u.user_id || 'Unknown';
+    document.getElementById('hdHeadline').textContent = u.industry || '';
+    document.getElementById('hdMeta').innerHTML = u.location
+      ? `${esc(u.location)}${u.connections_count ? ` · <span>${u.connections_count} connections</span>` : ''}` : '';
+    document.getElementById('hdOtwBadge').style.display = u.is_open_to_work ? '' : 'none';
+
+    // Stats
+    document.getElementById('statConnectionsBar').textContent = u.connections_count ?? '–';
+
+    S.isOtw = !!u.is_open_to_work;
+    setOtwUI();
+
+    // Right Profile Card
+    const displayName = u.full_name || u.user_id || 'User';
+    const displayHeadline = (u.industry || 'Professional') + ' · ConnectSphere';
+    document.getElementById('rightProfileName').textContent = displayName;
+    document.getElementById('rightProfileHeadline').textContent = displayHeadline;
+    setAvatarEl(document.getElementById('rightProfileAvi'), u, 16);
+    document.getElementById('rightOTWBadge').style.display = S.isOtw ? 'inline-block' : 'none';
+
+    initializeSocialStats();
+  }
+
+  function initializeSocialStats() {
+    const followersEl = document.getElementById('followersCount');
+    const followingEl = document.getElementById('followingCount');
+    const connectionsEl = document.getElementById('connectionsCount');
+
+    const urlParams = S.IS_OWNER ? '' : `?user_id=${S.user.user_id}`;
+
+    Promise.all([
+      fetch(`/api/relationships/followers${urlParams}`, { headers: tok() }).then(r => r.ok ? r.json() : {}),
+      fetch(`/api/relationships/following${urlParams}`, { headers: tok() }).then(r => r.ok ? r.json() : {}),
+      fetch(`/api/relationships/connections${urlParams}`, { headers: tok() }).then(r => r.ok ? r.json() : {})
+    ]).then(([followers, following, connections]) => {
+      const getCount = (d, keys) => {
+        for (const k of keys) if (typeof d[k] === 'number') return d[k];
+        for (const k of keys) if (Array.isArray(d[k])) return d[k].length;
+        return 0;
+      };
+      if (followersEl) followersEl.textContent = getCount(followers, ['count', 'total', 'followers']);
+      if (followingEl) followingEl.textContent = getCount(following, ['count', 'total', 'following']);
+      if (connectionsEl) connectionsEl.textContent = getCount(connections, ['count', 'total', 'connections']);
+      const statConnectionsBar = document.getElementById('statConnectionsBar');
+      if (statConnectionsBar) statConnectionsBar.textContent = getCount(connections, ['count', 'total', 'connections']);
+    }).catch(() => {
+      if (followersEl) followersEl.textContent = '0';
+      if (followingEl) followingEl.textContent = '0';
+      if (connectionsEl) connectionsEl.textContent = '0';
+      const statConnectionsBar = document.getElementById('statConnectionsBar');
+      if (statConnectionsBar) statConnectionsBar.textContent = '0';
+    });
+  }
+
+  function setAvatarEl(el, u, fontSize) {
+    if (!el) return;
+    if (u.dp_url) {
+      fetchWithAuth(u.dp_url).then(blob => {
+        if (!blob) { el.innerHTML = ''; el.textContent = initials(u.full_name); el.style.fontSize = fontSize + 'px'; return; }
+        const url = URL.createObjectURL(blob);
+        el.innerHTML = `<img src="${url}" alt="${esc(u.full_name)}" style="width:100%;height:100%;object-fit:cover;border-radius:50%;">`;
+      }).catch(() => { el.textContent = initials(u.full_name); el.style.fontSize = fontSize + 'px'; });
+    } else {
+      el.innerHTML = '';
+      el.textContent = initials(u.full_name);
+      el.style.fontSize = fontSize + 'px';
+    }
+  }
+
+  async function fetchWithAuth(url) {
+    if (!url) return null;
+    try {
+      const res = await fetch(url, { headers: tok() });
+      return res.ok ? await res.blob() : null;
+    } catch { return null; }
+  }
+
+  /* ══════════════════════════════════════════════
+     OWNER vs VISITOR UI
+  ══════════════════════════════════════════════ */
+  function applyOwnerOrVisitorUI() {
+    const u = S.user;
+    if (S.IS_OWNER) {
+      document.getElementById('hdActions').innerHTML =
+        `<button class="hdr-edit-toggle" onclick="toggleHeaderEdit()">✏ Edit profile</button>`;
+      document.getElementById('avatarEditBtn').style.display = '';
+      document.getElementById('otwSection').style.display = '';
+      document.getElementById('skillSearchSection').style.display = '';
+      document.getElementById('saveSkillsBtn').style.display = '';
+      document.getElementById('addExpBtn').style.display = '';
+      document.getElementById('addEduBtn').style.display = '';
+
+      document.getElementById('fullName').value = u.full_name || '';
+      document.getElementById('email').value = u.email || '';
+      document.getElementById('phone').value = u.phone || '';
+      document.getElementById('dob').value = u.dob || '';
+      document.getElementById('location').value = u.location || '';
+      document.getElementById('summary').value = u.summary || '';
+      document.getElementById('industry').value = u.industry || '';
+      document.getElementById('websiteUrl').value = u.website_url || '';
+      document.getElementById('dpPrivacy').value = u.dp_privacy || 'PUBLIC';
+      document.getElementById('openRoles').value = (u.open_to_work_roles || []).join(', ');
+      document.getElementById('openLocations').value = (u.open_to_work_locations || []).join(', ');
+
+      updateCompletion();
+    } else {
+      document.getElementById('visitorActions').style.display = 'flex';
+      document.getElementById('hdActions').innerHTML = '';
+      document.getElementById('headerEditPanel').classList.remove('open');
+      document.getElementById('expForm').classList.remove('open');
+      document.getElementById('eduForm').classList.remove('open');
+    }
+  }
+
+  function toggleHeaderEdit() {
+    document.getElementById('headerEditPanel').classList.toggle('open');
+    updateCompletion();
+  }
+
+  /* ══════════════════════════════════════════════
+     COMPLETION BAR
+  ══════════════════════════════════════════════ */
+  function updateCompletion() {
+    if (!S.IS_OWNER) return;
+    const fields = ['fullName', 'email', 'phone', 'location', 'dob', 'summary', 'industry'];
+    let done = fields.filter(id => document.getElementById(id)?.value?.trim()).length;
+    if (S.userSkills.length > 0) done++;
+    const pct = Math.round((done / 8) * 100);
+    const pctEl = document.getElementById('completionPct');
+    if (pctEl) pctEl.textContent = pct + '%';
+    const barEl = document.getElementById('completionBar');
+    if (barEl) barEl.style.width = pct + '%';
+  }
+
+  /* ══════════════════════════════════════════════
+     SKILLS
+  ══════════════════════════════════════════════ */
+  async function loadSkills() {
+    try {
+      const uid = S.user.user_id;
+      const res = await fetch(`/api/auth/user/${uid}/skills`, { headers: tok() });
+      if (res.ok) { const data = await res.json(); S.userSkills = data.skills || []; }
+      if (S.IS_OWNER) {
+        const aRes = await fetch('/api/jobs/skills/all');
+        if (aRes.ok) { const d = await aRes.json(); S.allSkills = d.data || d.skills || []; }
+      }
+      renderSkillChips();
+      const cnt = S.userSkills.length;
+      document.getElementById('statSkillsBar').textContent = cnt;
+    } catch (e) { console.error('Skills load error:', e); }
+  }
+
+  function renderSkillChips() {
+    const el = document.getElementById('skillChips');
+    if (!S.userSkills.length) { el.innerHTML = '<span class="empty-chip">No skills added yet</span>'; return; }
+    el.innerHTML = S.userSkills.map(sk => `
+    <span class="skill-chip">
+      ${esc(sk.name)}
+      ${S.IS_OWNER ? `<button class="skill-chip-remove" title="Remove" onclick="removeSkill('${sk.skill_id}')">✕</button>` : ''}
+    </span>`).join('');
+  }
+
+  function renderSkillSuggestions() {
+    const q = (document.getElementById('skillSearchInput').value || '').toLowerCase().trim();
+    const dd = document.getElementById('skillDropdown');
+    if (!q) { dd.classList.remove('open'); return; }
+    const list = S.allSkills
+      .filter(s => s.name.toLowerCase().includes(q) && !S.userSkills.some(u => u.skill_id === s.skill_id))
+      .slice(0, 10);
+    if (!list.length) { dd.innerHTML = '<div class="skill-opt" style="color:var(--li-text-ter)">No results</div>'; dd.classList.add('open'); return; }
+    dd.innerHTML = list.map(s => `
+    <div class="skill-opt" onclick="addSkill('${s.skill_id}')">
+      <span>${esc(s.name)}</span>
+      <span class="skill-opt-cat">${esc(s.category || 'General')}</span>
+    </div>`).join('');
+    dd.classList.add('open');
+  }
+
+  function addSkill(id) {
+    const s = S.allSkills.find(x => x.skill_id === id);
+    if (!s || S.userSkills.some(u => u.skill_id === id)) return;
+    S.userSkills.push(s);
+    document.getElementById('skillSearchInput').value = '';
+    document.getElementById('skillDropdown').classList.remove('open');
+    renderSkillChips();
+    const cnt = S.userSkills.length;
+    document.getElementById('statSkillsBar').textContent = cnt;
+    updateCompletion();
+  }
+
+  function removeSkill(id) {
+    S.userSkills = S.userSkills.filter(s => s.skill_id !== id);
+    renderSkillChips();
+    const cnt = S.userSkills.length;
+    document.getElementById('statSkillsBar').textContent = cnt;
+    updateCompletion();
+  }
+
+  async function saveSkillsAndOtw() {
+    try {
+      document.getElementById('saveSkillsBtn').disabled = true;
+      const skillsRes = await fetch(`/api/auth/user/${S.user.user_id}/skills`, {
+        method: 'PUT',
+        headers: { ...tok(), 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          skill_items: S.userSkills.filter(s => s && s.skill_id)
+            .map((s, i) => ({ skill_id: s.skill_id, group_name: s.group_name || 'General', order: i }))
+        })
+      });
+      if (!skillsRes.ok) throw new Error('Skills save failed');
+      await saveOtwPrefs();
+      toast('Skills and work status saved ✓');
+    } catch (e) { toast('Failed to save skills', 'err'); }
+    finally { document.getElementById('saveSkillsBtn').disabled = false; }
+  }
+
+  /* ══════════════════════════════════════════════
+     OTW
+  ══════════════════════════════════════════════ */
+  function toggleOtw() { S.isOtw = !S.isOtw; setOtwUI(); }
+  function setOtwUI() {
+    const tog = document.getElementById('otwToggle');
+    const lbl = document.getElementById('otwLabel');
+    const fields = document.getElementById('otwFields');
+    const badge = document.getElementById('hdOtwBadge');
+    if (!tog) return;
+    tog.className = 'toggle-sw' + (S.isOtw ? ' on' : '');
+    lbl.textContent = S.isOtw ? 'Open to Work (on)' : 'Open to Work';
+    if (fields) fields.className = 'otw-fields' + (S.isOtw ? ' open' : '');
+    if (badge) badge.style.display = S.isOtw ? '' : 'none';
+  }
+  async function saveOtwPrefs() {
+    if (!S.IS_OWNER) return;
+    await fetch('/api/profile/open-to-work', {
+      method: 'PUT', headers: { ...tok(), 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        is_open_to_work: S.isOtw,
+        open_to_work_roles: csv(document.getElementById('openRoles').value),
+        open_to_work_locations: csv(document.getElementById('openLocations').value)
+      })
+    });
+  }
+
+  /* ══════════════════════════════════════════════
+     POSTS
+  ══════════════════════════════════════════════ */
+  async function loadPosts(append = false) {
+    try {
+      const res = await fetch(`/api/posts/search?author=${encodeURIComponent(S.user.user_id)}&limit=${S.postsLimit}&offset=${S.postsOffset}`, { headers: tok() });
+      if (!res.ok) { document.getElementById('postsList').innerHTML = '<div class="posts-empty">Could not load posts.</div>'; return; }
+      const data = await res.json();
+      const posts = data.posts || [];
+      if (!append) S.posts = posts; else S.posts = [...S.posts, ...posts];
+      if (posts.length < S.postsLimit) S.postsEnd = true;
+      document.getElementById('loadMorePostsBtn').style.display = (!S.postsEnd && S.posts.length > 0) ? '' : 'none';
+      renderPosts();
+    } catch (e) {
+      document.getElementById('postsList').innerHTML = '<div class="posts-empty">Could not load posts.</div>';
+    }
+  }
+
+  function loadMorePosts() { S.postsOffset += S.postsLimit; loadPosts(true); }
+
+  function renderPosts() {
+    const el = document.getElementById('postsList');
+    if (!S.posts.length) { el.innerHTML = '<div class="posts-empty">No posts yet.</div>'; return; }
+    el.innerHTML = S.posts.map(p => renderPostCard(p)).join('');
+  }
+
+  function renderPostCard(p) {
+    const imgs = (p.media_urls || []).filter(Boolean);
+    const gridClass = imgs.length >= 3 ? 'grid-3' : imgs.length === 2 ? 'grid-2' : 'grid-1';
+    const mediaHtml = imgs.length ? `
+    <div class="post-media-grid ${gridClass}">
+      ${imgs.map(src => `<img src="${esc(src)}" alt="Post media" loading="lazy" onclick="openImg('${esc(src)}')">`).join('')}
+    </div>` : '';
+    const ownerHtml = S.IS_OWNER ? `
+    <div class="post-owner-actions">
+      <select class="post-vis-select" title="Visibility" onchange="updatePostVisibility('${p.post_id}', this.value)">
+        <option value="public"    ${p.visibility === 'public' ? 'selected' : ''}>Public</option>
+        <option value="private"   ${p.visibility === 'private' ? 'selected' : ''}>Followers Only</option>
+        <option value="archived"  ${p.visibility === 'archived' ? 'selected' : ''}>Archived</option>
+      </select>
+      <button class="btn-icon" title="Delete" onclick="deletePost('${p.post_id}')">🗑</button>
+    </div>` : '';
+    return `
+    <div class="post-card" id="post-${p.post_id}">
+      <div class="post-card-head">
+        <div class="post-meta">${relTime(p.created_at)}</div>
+        ${ownerHtml}
+      </div>
+      <div class="post-content">${esc(p.content)}</div>
+      ${mediaHtml}
+      <div class="post-foot">
+        <span class="post-foot-stat">❤ ${p.likes_count || 0}</span>
+        ${(p.comments_count || 0) > 0 ? `<span class="post-foot-stat">💬 ${p.comments_count}</span>` : ''}
+      </div>
+    </div>`;
+  }
+
+  function openImg(src) { window.open(src, '_blank'); }
+
+  async function deletePost(postId) {
+    if (!confirm('Delete this post?')) return;
+    try {
+      const res = await fetch(`/api/posts/${postId}`, { method: 'DELETE', headers: tok() });
+      if (!res.ok) throw new Error();
+      S.posts = S.posts.filter(p => p.post_id !== postId);
+      renderPosts();
+      toast('Post deleted');
+    } catch { toast('Failed to delete post', 'err'); }
+  }
+
+  async function updatePostVisibility(postId, visibility) {
+    try {
+      const res = await fetch(`/api/posts/${postId}`, {
+        method: 'PATCH', headers: { ...tok(), 'Content-Type': 'application/json' },
+        body: JSON.stringify({ visibility })
+      });
+      if (!res.ok) throw new Error();
+      const p = S.posts.find(x => x.post_id === postId);
+      if (p) p.visibility = visibility;
+      toast('Visibility updated');
+    } catch { toast('Failed to update visibility', 'err'); }
+  }
+
+  /* ══════════════════════════════════════════════
+     EXPERIENCE
+  ══════════════════════════════════════════════ */
+  async function loadExperience() {
+    try {
+      const url = S.IS_OWNER ? '/api/profile/experience' : `/api/profile/experience?user_id=${S.user.user_id}`;
+      const res = await fetch(url, { headers: tok() });
+      if (res.ok) { const d = await res.json(); S.experiences = d.experience || []; }
+      renderExpList();
+    } catch (e) { console.error('Experience load error:', e); }
+  }
+
+  function toggleExpForm(open) {
+    document.getElementById('expForm').className = 'collapsible-form' + (open ? ' open' : '');
+    if (open) document.getElementById('expTitle').focus();
+  }
+  function toggleCurrentExp() {
+    document.getElementById('expEnd').disabled = document.getElementById('expCurrent').checked;
+  }
+
+  async function saveExperience() {
+    const isCurrent = document.getElementById('expCurrent').checked;
+    const body = {
+      title: document.getElementById('expTitle').value.trim(),
+      employment_type: document.getElementById('expEmployment').value || null,
+      company_name: document.getElementById('expCompany').value.trim(),
+      location: document.getElementById('expLocation').value.trim(),
+      location_type: document.getElementById('expLocationType').value || null,
+      is_current: isCurrent,
+      start_date: document.getElementById('expStart').value || null,
+      end_date: isCurrent ? null : (document.getElementById('expEnd').value || null),
+      industry: document.getElementById('expIndustry').value.trim(),
+      description: document.getElementById('expDescription').value.trim(),
+      profile_headline: document.getElementById('expHeadline').value.trim(),
+      skill_ids: csv(document.getElementById('expSkills').value),
+    };
+    if (!body.title) return toast('Job title is required', 'err');
+    if (!body.company_name) return toast('Company name is required', 'err');
+    if (body.start_date && body.end_date && new Date(body.end_date) < new Date(body.start_date))
+      return toast('End date cannot be before start date', 'err');
+    const method = S.editingExpId ? 'PUT' : 'POST';
+    const url = S.editingExpId ? `/api/profile/experience/${S.editingExpId}` : '/api/profile/experience';
+    const res = await fetch(url, { method, headers: { ...tok(), 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
+    if (!res.ok) return toast('Failed to save experience', 'err');
+    toast(S.editingExpId ? 'Experience updated ✓' : 'Experience added ✓');
+    cancelExp();
+    await loadExperience();
+  }
+
+  function cancelExp() {
+    S.editingExpId = null;
+    ['expTitle', 'expEmployment', 'expCompany', 'expLocation', 'expLocationType',
+      'expIndustry', 'expStart', 'expEnd', 'expHeadline', 'expDescription', 'expSkills'].forEach(id => {
+        const el = document.getElementById(id);
+        el.value = ''; el.disabled = false;
+      });
+    document.getElementById('expCurrent').checked = false;
+    document.getElementById('expBtnLabel').textContent = 'Add experience';
+    document.getElementById('expCancelBtn').style.display = 'none';
+    document.getElementById('expEditLabel').textContent = '';
+    toggleExpForm(false);
+  }
+
+  function editExp(e) {
+    S.editingExpId = e.id;
+    document.getElementById('expTitle').value = e.title || '';
+    document.getElementById('expEmployment').value = e.employment_type || '';
+    document.getElementById('expCompany').value = e.company_name || '';
+    document.getElementById('expLocation').value = e.location || '';
+    document.getElementById('expLocationType').value = e.location_type || '';
+    document.getElementById('expIndustry').value = e.industry || '';
+    document.getElementById('expStart').value = e.start_date || '';
+    document.getElementById('expEnd').value = e.end_date || '';
+    document.getElementById('expHeadline').value = e.profile_headline || '';
+    document.getElementById('expDescription').value = e.description || '';
+    document.getElementById('expSkills').value = (e.skill_ids || []).join(', ');
+    document.getElementById('expCurrent').checked = !!e.is_current;
+    toggleCurrentExp();
+    document.getElementById('expBtnLabel').textContent = 'Update experience';
+    document.getElementById('expCancelBtn').style.display = '';
+    document.getElementById('expEditLabel').textContent = `Editing: ${e.title}`;
+    toggleExpForm(true);
+    document.getElementById('expForm').scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+  }
+
+  async function deleteExp(id) {
+    if (!confirm('Remove this experience?')) return;
+    const res = await fetch(`/api/profile/experience/${id}`, { method: 'DELETE', headers: tok() });
+    if (!res.ok) return toast('Failed to delete', 'err');
+    toast('Experience removed');
+    await loadExperience();
+  }
+
+  function renderExpList() {
+    const el = document.getElementById('expList');
+    if (!S.experiences.length) { el.innerHTML = '<div class="posts-empty">No experience added yet.</div>'; return; }
+    el.innerHTML = S.experiences.map(e => {
+      const dateRange = [fmtDate(e.start_date), e.is_current ? 'Present' : fmtDate(e.end_date)].filter(Boolean).join(' – ');
+      const duration = e.start_date ? ' · ' + dur(e.start_date, e.end_date || (e.is_current ? null : e.end_date)) : '';
+      const skills = (e.skill_ids || []).length
+        ? `<div class="tag-chips">${e.skill_ids.map(s => `<span class="tag-chip">${esc(s)}</span>`).join('')}</div>` : '';
+      const actions = S.IS_OWNER ? `
+      <div class="entry-actions">
+        <button class="btn btn-ghost btn-sm" onclick='editExp(${JSON.stringify(e).replace(/'/g, "&#39;")})'>Edit</button>
+        <button class="btn btn-danger btn-sm" onclick="deleteExp(${e.id})">Delete</button>
+      </div>` : '';
+      return `
+      <div class="entry-item">
+        <div class="entry-head">
+          <div class="entry-logo">🏢</div>
+          <div class="entry-content">
+            <div class="entry-title">${esc(e.title || '—')}</div>
+            <div class="entry-sub">${esc([e.company_name, e.employment_type].filter(Boolean).join(' · '))}</div>
+            <div class="entry-dur">${esc(dateRange + duration)}</div>
+            ${e.description ? `<div class="entry-desc">${esc(e.description)}</div>` : ''}
+          </div>
+          ${actions}
+        </div>
+        ${skills}
+      </div>`;
+    }).join('');
+  }
+
+  /* ══════════════════════════════════════════════
+     EDUCATION
+  ══════════════════════════════════════════════ */
+  async function loadEducation() {
+    try {
+      const url = S.IS_OWNER ? '/api/profile/education' : `/api/profile/education?user_id=${S.user.user_id}`;
+      const res = await fetch(url, { headers: tok() });
+      if (res.ok) { const d = await res.json(); S.educations = d.education || []; }
+      renderEduList();
+    } catch (e) { console.error('Education load error:', e); }
+  }
+
+  function toggleEduForm(open) {
+    document.getElementById('eduForm').className = 'collapsible-form' + (open ? ' open' : '');
+    if (open) document.getElementById('eduSchool').focus();
+  }
+
+  async function saveEducation() {
+    const body = {
+      school: document.getElementById('eduSchool').value.trim(),
+      degree: document.getElementById('eduDegree').value.trim(),
+      field_of_study: document.getElementById('eduField').value.trim(),
+      start_date: document.getElementById('eduStart').value || null,
+      end_date: document.getElementById('eduEnd').value || null,
+      grade: document.getElementById('eduGrade').value.trim(),
+      description: document.getElementById('eduDescription').value.trim(),
+      skill_ids: csv(document.getElementById('eduSkills').value),
+    };
+    if (!body.school) return toast('School name is required', 'err');
+    if (body.start_date && body.end_date && new Date(body.end_date) < new Date(body.start_date))
+      return toast('End date cannot be before start date', 'err');
+    const method = S.editingEduId ? 'PUT' : 'POST';
+    const url = S.editingEduId ? `/api/profile/education/${S.editingEduId}` : '/api/profile/education';
+    const res = await fetch(url, { method, headers: { ...tok(), 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
+    if (!res.ok) return toast('Failed to save education', 'err');
+    toast(S.editingEduId ? 'Education updated ✓' : 'Education added ✓');
+    cancelEdu();
+    await loadEducation();
+  }
+
+  function cancelEdu() {
+    S.editingEduId = null;
+    ['eduSchool', 'eduDegree', 'eduField', 'eduStart', 'eduEnd', 'eduGrade', 'eduDescription', 'eduSkills'].forEach(id => {
+      document.getElementById(id).value = '';
+    });
+    document.getElementById('eduBtnLabel').textContent = 'Add education';
+    document.getElementById('eduCancelBtn').style.display = 'none';
+    document.getElementById('eduEditLabel').textContent = '';
+    toggleEduForm(false);
+  }
+
+  function editEdu(e) {
+    S.editingEduId = e.id;
+    document.getElementById('eduSchool').value = e.school || '';
+    document.getElementById('eduDegree').value = e.degree || '';
+    document.getElementById('eduField').value = e.field_of_study || '';
+    document.getElementById('eduStart').value = e.start_date || '';
+    document.getElementById('eduEnd').value = e.end_date || '';
+    document.getElementById('eduGrade').value = e.grade || '';
+    document.getElementById('eduDescription').value = e.description || '';
+    document.getElementById('eduSkills').value = (e.skill_ids || []).join(', ');
+    document.getElementById('eduBtnLabel').textContent = 'Update education';
+    document.getElementById('eduCancelBtn').style.display = '';
+    document.getElementById('eduEditLabel').textContent = `Editing: ${e.school}`;
+    toggleEduForm(true);
+    document.getElementById('eduForm').scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+  }
+
+  async function deleteEdu(id) {
+    if (!confirm('Remove this education entry?')) return;
+    const res = await fetch(`/api/profile/education/${id}`, { method: 'DELETE', headers: tok() });
+    if (!res.ok) return toast('Failed to delete', 'err');
+    toast('Education removed');
+    await loadEducation();
+  }
+
+  function renderEduList() {
+    const el = document.getElementById('eduList');
+    if (!S.educations.length) { el.innerHTML = '<div class="posts-empty">No education added yet.</div>'; return; }
+    el.innerHTML = S.educations.map(e => {
+      const dateRange = [fmtDate(e.start_date), fmtDate(e.end_date)].filter(Boolean).join(' – ');
+      const duration = e.start_date ? ' · ' + dur(e.start_date, e.end_date) : '';
+      const skills = (e.skill_ids || []).length
+        ? `<div class="tag-chips">${e.skill_ids.map(s => `<span class="tag-chip">${esc(s)}</span>`).join('')}</div>` : '';
+      const actions = S.IS_OWNER ? `
+      <div class="entry-actions">
+        <button class="btn btn-ghost btn-sm" onclick='editEdu(${JSON.stringify(e).replace(/'/g, "&#39;")})'>Edit</button>
+        <button class="btn btn-danger btn-sm" onclick="deleteEdu(${e.id})">Delete</button>
+      </div>` : '';
+      return `
+      <div class="entry-item">
+        <div class="entry-head">
+          <div class="entry-logo">🎓</div>
+          <div class="entry-content">
+            <div class="entry-title">${esc(e.school || '—')}</div>
+            <div class="entry-sub">${esc([e.degree, e.field_of_study].filter(Boolean).join(' · '))}</div>
+            <div class="entry-dur">${esc(dateRange + duration)}</div>
+            ${e.grade ? `<div class="entry-sub">Grade: ${esc(e.grade)}</div>` : ''}
+            ${e.description ? `<div class="entry-desc">${esc(e.description)}</div>` : ''}
+          </div>
+          ${actions}
+        </div>
+        ${skills}
+      </div>`;
+    }).join('');
+  }
+
+  /* ══════════════════════════════════════════════
+     SUGGESTIONS
+  ══════════════════════════════════════════════ */
+  async function loadSuggestions() {
+    try {
+      const res = await fetch('/api/discover/suggestions?limit=8', { headers: tok() });
+      if (!res.ok) { document.getElementById('suggestionList').innerHTML = '<div class="posts-empty">Suggestions unavailable.</div>'; return; }
+      const data = await res.json();
+      renderSuggestions(data.suggestions || data.data || []);
+    } catch {
+      document.getElementById('suggestionList').innerHTML = '<div class="posts-empty">Suggestions unavailable.</div>';
+    }
+  }
+
+  function renderSuggestions(list) {
+    const el = document.getElementById('suggestionList');
+    if (!list.length) { el.innerHTML = '<div class="posts-empty">No suggestions at the moment.</div>'; return; }
+    el.innerHTML = list.map(u => {
+      const avatarHtml = u.dp_url
+        ? `<img src="${esc(u.dp_url)}" alt="${esc(u.full_name)}">`
+        : initials(u.full_name);
+      return `
+      <div class="suggestion-item">
+        <div class="sug-avatar" id="sugAvi-${u.user_id}">${avatarHtml}</div>
+        <div class="sug-info">
+          <div class="sug-name">${esc(u.full_name || u.user_id)}</div>
+          <div class="sug-headline">${esc(u.industry || u.tagline || '')}</div>
+          <button class="sug-follow-btn" id="sfBtn-${u.user_id}" onclick="sugFollow('${u.user_id}', this)">Follow</button>
+        </div>
+      </div>`;
+    }).join('');
+  }
+
+  async function sugFollow(userId, btn) {
+    const isFollowing = btn.classList.contains('following');
+    try {
+      const res = await fetch(`/api/relationships/follow/${userId}`, {
+        method: isFollowing ? 'DELETE' : 'POST', headers: tok()
+      });
+      if (res.ok) {
+        btn.classList.toggle('following', !isFollowing);
+        btn.textContent = isFollowing ? 'Follow' : 'Following';
+      } else { toast('Failed to update follow', 'err'); }
+    } catch { toast('Network error', 'err'); }
+  }
+
+  /* ══════════════════════════════════════════════
+     VISITOR ACTIONS
+  ══════════════════════════════════════════════ */
+  async function toggleFollow() {
+    const btn = document.getElementById('followBtn');
+    const isFollowing = btn.classList.contains('following');
+    try {
+      const res = await fetch(`/api/relationships/follow/${S.viewedUserId}`, {
+        method: isFollowing ? 'DELETE' : 'POST', headers: tok()
+      });
+      if (res.ok) {
+        btn.classList.toggle('following', !isFollowing);
+        btn.textContent = isFollowing ? 'Follow' : 'Following';
+      } else { toast('Failed', 'err'); }
+    } catch { toast('Network error', 'err'); }
+  }
+
+  async function sendConnect() {
+    const btn = document.getElementById('connectBtn');
+    btn.disabled = true;
+    try {
+      const res = await fetch(`/api/relationships/connections/request/${S.viewedUserId}`, {
+        method: 'POST', headers: tok()
+      });
+      const data = await res.json();
+      if (res.ok || data.message?.includes('already') || data.error?.includes('already')) {
+        btn.textContent = 'Pending';
+        btn.style.background = 'var(--li-text-ter)';
+        toast('Connection request sent!');
+      } else { toast(data.error || 'Failed to connect', 'err'); btn.disabled = false; }
+    } catch { btn.disabled = false; toast('Network error', 'err'); }
+  }
+
+  /* ══════════════════════════════════════════════
+     SOCIAL MODAL
+  ══════════════════════════════════════════════ */
+  function openSocialModal(type) {
+    const modal = document.getElementById('socialModal');
+    const title = document.getElementById('socialModalTitle');
+    const list = document.getElementById('socialModalList');
+    modal.style.display = 'flex';
+    list.innerHTML = '<div style="padding:24px;text-align:center;color:var(--li-text-secondary);">Loading...</div>';
+
+    const endpoints = {
+      followers: '/api/relationships/followers',
+      following: '/api/relationships/following',
+      connections: '/api/relationships/connections'
+    };
+    const titles = { followers: 'Followers', following: 'Following', connections: 'Connections' };
+    title.textContent = titles[type];
+
+    const urlParams = S.IS_OWNER ? '' : `?user_id=${S.user.user_id}`;
+
+    fetch(endpoints[type] + urlParams, { headers: tok() })
+      .then(r => r.json())
+      .then(data => {
+        const items = data.followers || data.following || data.connections || [];
+        if (!items.length) {
+          list.innerHTML = '<div style="padding:20px;text-align:center;color:var(--li-text-secondary);">No ' + titles[type].toLowerCase() + ' yet.</div>';
+          return;
+        }
+        list.innerHTML = items.map(item => {
+          const user = item.follower || item.followee || item.user || item;
+          const uid = esc(user.user_id || '');
+          const name = esc(user.full_name || user.user_id || 'User');
+          const industry = esc(user.industry || 'ConnectSphere member');
+          const otw = user.is_open_to_work
+            ? '<span style="background:#057642;color:white;font-size:9px;font-weight:700;padding:2px 5px;border-radius:3px;margin-left:6px;">#OpenToWork</span>' : '';
+          let actionBtn = '';
+
+          if (S.IS_OWNER) {
+            if (type === 'followers') {
+              actionBtn = `<button onclick="removeFollower('${uid}')" style="padding:5px 12px;border:1.5px solid #d32f2f;border-radius:16px;background:transparent;color:#d32f2f;font-size:12px;font-weight:600;cursor:pointer;">Remove</button>`;
+            } else if (type === 'following') {
+              actionBtn = `<button onclick="unfollowUser('${uid}')" style="padding:5px 12px;border:1.5px solid var(--li-blue);border-radius:16px;background:transparent;color:var(--li-blue);font-size:12px;font-weight:600;cursor:pointer;">Unfollow</button>`;
+            } else {
+              actionBtn = `<button onclick="removeConnection('${uid}')" style="padding:5px 12px;border:1.5px solid rgba(0,0,0,0.4);border-radius:16px;background:transparent;color:var(--li-text-secondary);font-size:12px;font-weight:600;cursor:pointer;">Remove</button>`;
+            }
+          }
+
+          return `<div style="display:flex;align-items:center;justify-content:space-between;padding:10px 16px;border-bottom:1px solid var(--li-border);">
+              <div style="display:flex;align-items:center;gap:10px;cursor:pointer;" onclick="window.location.href='/user-profile-dashboard.html?user_id=${uid}'">
+                <div style="width:40px;height:40px;border-radius:50%;overflow:hidden;background:#e0e0e0;display:flex;align-items:center;justify-content:center;font-weight:bold;color:#757575;">
+                  ${user.dp_url ? `<img src="${esc(user.dp_url)}" style="width:100%;height:100%;object-fit:cover;">` : initials(name)}
+                </div>
+                <div><div style="font-weight:600;font-size:14px;">${name}${otw}</div><div style="font-size:12px;color:var(--li-text-secondary);">${industry}</div></div>
+              </div>
+              ${actionBtn}
+            </div>`;
+        }).join('');
+      })
+      .catch(() => { list.innerHTML = '<div style="padding:20px;text-align:center;color:#d32f2f;">Failed to load.</div>'; });
+  }
+
+  function closeSocialModal() {
+    document.getElementById('socialModal').style.display = 'none';
+  }
+
+  async function removeFollower(userId) {
+    const res = await fetch(`/api/relationships/followers/${encodeURIComponent(userId)}`, { method: 'DELETE', headers: tok() });
+    if (res.ok) { initializeSocialStats(); openSocialModal('followers'); }
+    else toast('Could not remove follower.', 'err');
+  }
+
+  async function unfollowUser(userId) {
+    const res = await fetch(`/api/relationships/follow/${encodeURIComponent(userId)}`, { method: 'DELETE', headers: tok() });
+    if (res.ok) { initializeSocialStats(); openSocialModal('following'); }
+    else toast('Could not unfollow.', 'err');
+  }
+
+  async function removeConnection(userId) {
+    const res = await fetch(`/api/relationships/connections/user/${encodeURIComponent(userId)}`, { method: 'DELETE', headers: tok() });
+    if (res.ok) { initializeSocialStats(); openSocialModal('connections'); }
+    else toast('Could not remove connection.', 'err');
+  }
+
+  /* ══════════════════════════════════════════════
+     SAVE ALL
+  ══════════════════════════════════════════════ */
+  async function saveAll() {
+    if (!S.IS_OWNER) return;
+    document.getElementById('navSaveBtn').disabled = true;
+    try {
+      if (S.crop.image) {
+        const ok = await uploadCroppedDp(true);
+        if (!ok) { document.getElementById('navSaveBtn').disabled = false; return; }
+      }
+      const profileRes = await fetch('/api/auth/profile', {
+        method: 'PUT', headers: { ...tok(), 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          full_name: document.getElementById('fullName').value.trim(),
+          phone: document.getElementById('phone').value.trim(),
+          dob: document.getElementById('dob').value || null,
+          location: document.getElementById('location').value.trim(),
+          summary: document.getElementById('summary').value.trim(),
+          industry: document.getElementById('industry').value,
+          website_url: document.getElementById('websiteUrl').value.trim(),
+          is_open_to_work: S.isOtw,
+        })
+      });
+      if (!profileRes.ok) throw new Error('Profile save failed');
+      await saveOtwPrefs();
+      const skillsRes = await fetch(`/api/auth/user/${S.user.user_id}/skills`, {
+        method: 'PUT', headers: { ...tok(), 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          skill_items: S.userSkills.filter(s => s && s.skill_id)
+            .map((s, i) => ({ skill_id: s.skill_id, group_name: s.group_name || 'General', order: i }))
+        })
+      });
+      if (!skillsRes.ok) throw new Error('Skills save failed');
+      const data = await profileRes.json();
+      if (data.user) S.user = data.user;
+      renderHeader();
+      updateCompletion();
+      toast('All changes saved ✓');
+    } catch (e) {
+      toast('Failed to save changes', 'err');
+      console.error(e);
+    } finally {
+      document.getElementById('navSaveBtn').disabled = false;
+    }
+  }
+
+  /* ══════════════════════════════════════════════
+     PHOTO CROP & UPLOAD
+  ══════════════════════════════════════════════ */
+  function onDpFileSelect(e) {
+    const file = e.target.files[0]; if (!file) return;
+    const img = new Image();
+    img.onload = () => {
+      S.crop.image = img;
+      document.getElementById('cropPanel').classList.add('open');
+      document.getElementById('zoom').value = 1; S.crop.zoom = 1;
+      document.getElementById('offsetX').value = 0; S.crop.offsetX = 0;
+      drawCrop();
+      toast('Photo selected — click "Apply & save photo"');
+    };
+    img.onerror = () => { toast('Not a valid image file', 'err'); e.target.value = ''; };
+    img.src = URL.createObjectURL(file);
+  }
+
+  function drawCrop() {
+    const canvas = document.getElementById('cropCanvas');
+    const ctx = canvas.getContext('2d');
+    const img = S.crop.image; if (!img) return;
+    const z = S.crop.zoom;
+    const w = img.width / z, h = img.height / z;
+    const sx = Math.max(0, Math.min(img.width - w, (img.width - w) / 2 + S.crop.offsetX));
+    const sy = Math.max(0, (img.height - h) / 2);
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+    ctx.save(); ctx.beginPath(); ctx.arc(160, 160, 160, 0, Math.PI * 2); ctx.clip();
+    ctx.drawImage(img, sx, sy, w, h, 0, 0, canvas.width, canvas.height);
+    ctx.restore();
+  }
+
+  async function canvasToBlob(canvas, quality = 0.9) {
+    const blob = await new Promise(r => canvas.toBlob(r, 'image/jpeg', quality));
+    if (blob) return blob;
+    const dataUrl = canvas.toDataURL('image/jpeg', quality);
+    const b64 = dataUrl.split(',')[1];
+    const bin = atob(b64); const bytes = new Uint8Array(bin.length);
+    for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+    return new Blob([bytes], { type: 'image/jpeg' });
+  }
+
+  function clearDpObjUrl() {
+    if (S.dpPreviewUrl) { URL.revokeObjectURL(S.dpPreviewUrl); S.dpPreviewUrl = null; }
+  }
+
+  async function uploadCroppedDp(silent = false) {
+    if (S.dpUploadInProgress) return false;
+    if (!S.crop.image) { if (!silent) toast('Select a photo first', 'err'); return false; }
+    S.dpUploadInProgress = true;
+    const canvas = document.getElementById('cropCanvas');
+    const blob = await canvasToBlob(canvas);
+    if (!blob) { S.dpUploadInProgress = false; toast('Could not process photo', 'err'); return false; }
+    const fd = new FormData();
+    fd.append('image', blob, 'profile.jpg');
+    fd.append('privacy', document.getElementById('dpPrivacy').value);
+    try {
+      const res = await fetch('/api/media/upload-dp', { method: 'POST', headers: tok(), body: fd });
+      if (!res.ok) {
+        let msg = 'Failed to upload photo';
+        try { const d = await res.json(); if (d?.error) msg = d.error; } catch { }
+        toast(msg, 'err'); return false;
+      }
+      const data = await res.json().catch(() => ({}));
+      if (data?.dp_url) { if (!S.user) S.user = {}; S.user.dp_url = data.dp_url; }
+      document.getElementById('cropPanel').classList.remove('open');
+      S.crop.image = null;
+      document.getElementById('dpInput').value = '';
+      if (!silent) toast('Profile photo updated ✓');
+      await loadProfile();
+      return true;
+    } catch { toast('Upload failed', 'err'); return false; }
+    finally { S.dpUploadInProgress = false; }
+  }
+
+  async function removeDp() {
+    if (!confirm('Remove your profile photo?')) return;
+    const res = await fetch('/api/media/dp', { method: 'DELETE', headers: tok() });
+    if (!res.ok) return toast('Failed to remove photo', 'err');
+    toast('Profile photo removed');
+    S.user.dp_url = null;
+    await loadProfile();
+  }
+
+  async function updateDpPrivacy() {
+    const res = await fetch('/api/media/dp-privacy', {
+      method: 'PUT', headers: { ...tok(), 'Content-Type': 'application/json' },
+      body: JSON.stringify({ privacy: document.getElementById('dpPrivacy').value })
+    });
+    if (!res.ok) return toast('Failed to update visibility', 'err');
+    toast('Photo visibility updated');
+  }
+
+  /* ══════════════════════════════════════════════
+     AUTH
+  ══════════════════════════════════════════════ */
+  function logoutUser() {
+    ['authToken', 'token', 'userId', 'user'].forEach(k => localStorage.removeItem(k));
+    window.location.href = '/login';
+  }
+
+  /* ══════════════════════════════════════════════
+     NAV SEARCH (stub — wire to dropdown like home.html)
+  ══════════════════════════════════════════════ */
+  function debounce(fn, ms) { let t; return (...args) => { clearTimeout(t); t = setTimeout(() => fn(...args), ms); }; }
+  function navSearch() { /* wire to search results dropdown */ }
+
+
+  // --- PORTED NAV JS ---
+  let searchDebounce;
+  function setupGlobalSearch() {
+    const input = document.getElementById('globalSearchInput');
+    const results = document.getElementById('globalSearchResults');
+    if (!input || !results) return;
+
+    input.addEventListener('input', () => {
+      clearTimeout(searchDebounce);
+      searchDebounce = setTimeout(() => runGlobalSearch(input.value), 400);
+    });
+
+    input.addEventListener('focus', () => {
+      if (input.value.trim()) runGlobalSearch(input.value);
+    });
+
+    document.addEventListener('click', (event) => {
+      if (!event.target.closest('.nav-search')) {
+        results.classList.remove('open');
+      }
+    });
+  }
+
+  // The actual search fetch
+  async function runGlobalSearch(query) {
+    const results = document.getElementById('globalSearchResults');
+    const trimmed = query.trim();
+    if (!trimmed) {
+      results.classList.remove('open');
+      results.innerHTML = '';
+      return;
+    }
+
+    try {
+      const [postsRes, usersRes] = await Promise.all([
+        fetch(`/api/posts/search?q=${encodeURIComponent(trimmed)}&limit=5`, { headers: tok() }),
+        fetch(`/api/relationships/users/search?q=${encodeURIComponent(trimmed)}&limit=5`, { headers: tok() })
+      ]);
+
+      const postsData = await postsRes.json();
+      const usersData = await usersRes.json();
+      const posts = postsData.posts || [];
+      const users = usersData.users || [];
+
+      if (!posts.length && !users.length) {
+        results.innerHTML = '<div class="state-msg">No posts or people found.</div>';
+        results.classList.add('open');
+        return;
+      }
+
+      let html = '';
+
+      if (posts.length > 0) {
+        html += posts.map(post => `
+          <div class="search-result-row" style="flex-direction: column; cursor: pointer; padding: 12px;" onclick="document.getElementById('globalSearchInput').value = ''; document.getElementById('globalSearchResults').classList.remove('open'); window.location.href = '/home.html#post-${post.post_id}'">
+            <div style="display: flex; gap: 10px; width: 100%; align-items: flex-start;">
+              <div style="font-weight: 600; font-size: 13px; color: var(--li-text-primary);">${escapeHtml(post.author?.full_name || 'User')}</div>
+            </div>
+            <div style="font-size: 12px; color: var(--li-text-secondary); margin-top: 2px;">${escapeHtml(post.content.substring(0, 120))}</div>
+          </div>
+        `).join('');
+      }
+
+      if (users.length > 0) {
+        if (posts.length > 0) html += '<div style="border-top: 1px solid var(--li-border); padding: 8px 0;"></div>';
+        html += users.map(user => `
+          <div class="search-result-row" onclick="window.location.href='/user-profile-dashboard.html?user_id=${encodeURIComponent(user.user_id)}'">
+            <div style="flex: 1; min-width: 0;">
+              <div class="search-result-name">${escapeHtml(user.full_name || user.user_id)}</div>
+              <div class="search-result-meta">${escapeHtml(user.industry || user.location || user.user_id)}</div>
+            </div>
+          </div>
+        `).join('');
+      }
+
+      results.innerHTML = html;
+      results.classList.add('open');
+    } catch (err) {
+      console.error('Search error:', err);
+      results.innerHTML = '<div class="state-msg" style="color:#d32f2f;">Search failed.</div>';
+      results.classList.add('open');
+    }
+  }
+
+  function toggleDark() {
+    const html = document.documentElement;
+    const isDark = html.getAttribute('data-theme') === 'dark';
+    if (isDark) {
+      html.removeAttribute('data-theme');
+      localStorage.setItem('theme', 'light');
+    } else {
+      html.setAttribute('data-theme', 'dark');
+      localStorage.setItem('theme', 'dark');
+    }
+  }
+
+
+  function renderAvatarHtml(url, name, className = 'post-avi', extraStyle = '', extraAttrs = '') {
+    if (url) {
+      return `<div class="${className}" style="${extraStyle}; padding:0; overflow:hidden;" ${extraAttrs}><img src="${esc(url)}" alt="DP" loading="lazy" decoding="async" style="width:100%;height:100%;object-fit:cover;border-radius:50%;"></div>`;
+    }
+    const init = (name || 'U').charAt(0).toUpperCase();
+    return `<div class="${className}" style="${extraStyle}" ${extraAttrs}>${esc(init)}</div>`;
+  }
+
+  function escapeHtml(value) {
+    return esc(value);
+  }
+
+  // Handle outside clicks for dropdown and search results
+  document.addEventListener('click', (e) => {
+    const results = document.getElementById('globalSearchResults');
+    const input = document.getElementById('globalSearchInput');
+    if (results && !results.contains(e.target) && e.target !== input) {
+      results.classList.remove('open');
+    }
+  });
+
+  // Also setup logout
+  function logout() {
+    localStorage.removeItem('token');
+    localStorage.removeItem('user');
+    window.location.href = '/login.html';
+  }
+
+</script>
+</body>
+
+</html> -->
+
+< !DOCTYPE html>
+  <html lang="en">
+
+  <head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Profile · ConnectSphere</title>
+    <meta name="description"
+      content="View and edit your ConnectSphere professional profile — skills, experience, education, activity and more.">
+    <style>
+      /* ═══════════════════════════════════════
+       RESET
+    ═══════════════════════════════════════ */
+      *,
+      *::before,
+      *::after {
+        box-sizing: border-box;
+        margin: 0;
+        padding: 0;
+      }
+
+      /* ═══════════════════════════════════════
+       LINKEDIN DESIGN TOKENS
+    ═══════════════════════════════════════ */
+      :root {
+        /* Brand */
+        --li-blue: #0a66c2;
+        --li-blue-hover: #004182;
+        --li-blue-pale: #e8f3ff;
+        --li-blue-mid: #0073b1;
+
+        /* Surface */
+        --li-bg: #f3f2ef;
+        --li-card: #ffffff;
+        --li-border: rgba(0, 0, 0, 0.08);
+        --li-border-md: #d0ccc8;
+
+        /* Text */
+        --li-text: rgba(0, 0, 0, 0.9);
+        --li-text-sec: rgba(0, 0, 0, 0.6);
+        --li-text-ter: rgba(0, 0, 0, 0.45);
+
+        /* Status */
+        --li-green: #057642;
+        --li-green-bg: #f0faf5;
+        --li-amber: #915907;
+        --li-red: #cc1016;
+
+        /* Nav */
+        --li-nav-h: 52px;
+
+        /* Geometry */
+        --r-card: 8px;
+        --r-sm: 4px;
+        --r-pill: 24px;
+
+        /* Shadows */
+        --sh-card: 0 0 0 1px rgba(0, 0, 0, 0.08), 0 2px 4px rgba(0, 0, 0, 0.04);
+        --sh-drop: 0 4px 12px rgba(0, 0, 0, 0.15);
+
+        /* Transitions */
+        --t: 0.15s ease;
+
+        /* Font */
+        --font: -apple-system, system-ui, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      }
+
+      /* ═══════════════════════════════════════
+       BASE
+    ═══════════════════════════════════════ */
+      html {
+        font-size: 14px;
+      }
+
+      body {
+        font-family: var(--font);
+        background: var(--li-bg);
+        color: var(--li-text);
+        line-height: 1.5;
+        -webkit-font-smoothing: antialiased;
+        min-height: 100vh;
+      }
+
+      a {
+        color: var(--li-blue);
+        text-decoration: none;
+      }
+
+      a:hover {
+        text-decoration: underline;
+      }
+
+      ::-webkit-scrollbar {
+        width: 6px;
+        height: 6px;
+      }
+
+      ::-webkit-scrollbar-track {
+        background: transparent;
+      }
+
+      ::-webkit-scrollbar-thumb {
+        background: var(--li-border-md);
+        border-radius: 3px;
+      }
+
+      /* ═══════════════════════════════════════
+       TOP NAV
+    ═══════════════════════════════════════ */
+      /* NAVBAR */
+      .nav {
+        position: sticky;
+        top: 0;
+        z-index: 200;
+        background: var(--li-white);
+        border-bottom: 1px solid var(--li-border);
+        height: var(--nav-height);
+      }
+
+      .nav-inner {
+        max-width: 1128px;
+        margin: 0 auto;
+        padding: 0 16px;
+        height: 100%;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+      }
+
+      .nav-logo {
+        flex-shrink: 0;
+        width: 34px;
+        height: 34px;
+        background: var(--li-blue);
+        border-radius: 4px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        margin-right: 4px;
+      }
+
+      .nav-logo svg {
+        width: 22px;
+        height: 22px;
+        fill: white;
+      }
+
+      .nav-search {
+        display: flex;
+        align-items: center;
+        background: #eef3f8;
+        border: 1px solid transparent;
+        border-radius: 4px;
+        padding: 6px 10px;
+        gap: 8px;
+        width: 280px;
+        transition: border-color 0.15s, background 0.15s;
+        cursor: text;
+        position: relative;
+      }
+
+      .nav-search:hover {
+        border-color: var(--li-blue);
+      }
+
+      .nav-search svg {
+        width: 16px;
+        height: 16px;
+        flex-shrink: 0;
+        fill: var(--li-text-secondary);
+      }
+
+      .nav-search input {
+        border: none;
+        background: transparent;
+        font-family: var(--font);
+        font-size: 14px;
+        color: var(--li-text-primary);
+        outline: none;
+        width: 100%;
+      }
+
+      .nav-search input::placeholder {
+        color: var(--li-text-secondary);
+      }
+
+      .search-results {
+        position: absolute;
+        top: calc(100% + 6px);
+        left: 0;
+        right: 0;
+        background: var(--li-white);
+        border: 1px solid var(--li-border);
+        border-radius: 6px;
+        box-shadow: 0 8px 24px rgba(0, 0, 0, 0.14);
+        display: none;
+        max-height: 360px;
+        overflow-y: auto;
+        z-index: 300;
+      }
+
+      .search-results.open {
+        display: block;
+      }
+
+      .search-result-row {
+        display: flex;
+        gap: 10px;
+        padding: 10px;
+        cursor: pointer;
+        border-bottom: 1px solid var(--li-border);
+      }
+
+      .search-result-row:last-child {
+        border-bottom: none;
+      }
+
+      .search-result-row:hover {
+        background: #f7f9fb;
+      }
+
+      .search-result-name {
+        font-weight: 600;
+        color: var(--li-text-primary);
+      }
+
+      .search-result-meta {
+        font-size: 12px;
+        color: var(--li-text-secondary);
+      }
+
+      .person-name-link {
+        border: none;
+        background: transparent;
+        color: var(--li-text-primary);
+        cursor: pointer;
+        font: inherit;
+        font-weight: 600;
+        padding: 0;
+        text-align: left;
+      }
+
+      .person-name-link:hover {
+        color: var(--li-blue);
+        text-decoration: underline;
+      }
+
+      .nav-divider {
+        width: 1px;
+        height: 32px;
+        background: var(--li-border);
+        margin: 0 4px;
+      }
+
+      .nav-items {
+        display: flex;
+        align-items: center;
+        gap: 2px;
+        margin-left: auto;
+      }
+
+      .nav-item {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        padding: 0 12px;
+        height: var(--nav-height);
+        justify-content: center;
+        gap: 3px;
+        color: var(--li-text-secondary);
+        text-decoration: none;
+        font-size: 11px;
+        font-weight: 400;
+        border-bottom: 2px solid transparent;
+        cursor: pointer;
+        transition: color 0.1s, border-color 0.1s;
+        white-space: nowrap;
+        background: none;
+        border-left: none;
+        border-right: none;
+        border-top: none;
+        font-family: var(--font);
+      }
+
+      .nav-item svg {
+        width: 20px;
+        height: 20px;
+        fill: currentColor;
+      }
+
+      .nav-item:hover,
+      .nav-item.active {
+        color: var(--li-text-primary);
+        border-bottom-color: var(--li-text-primary);
+      }
+
+      .nav-item.active {
+        color: var(--li-text-primary);
+        font-weight: 600;
+      }
+
+      .nav-avatar {
+        width: 24px;
+        height: 24px;
+        border-radius: 50%;
+        background: var(--li-blue);
+        color: white;
+        font-size: 11px;
+        font-weight: 700;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-family: var(--font);
+      }
+
+
+      .me-dropdown-container:hover .me-dropdown,
+      .me-dropdown-container:focus-within .me-dropdown {
+        display: block;
+      }
+
+      .me-dropdown {
+        display: none;
+        position: absolute;
+        top: 100%;
+        right: 0;
+        background: white;
+        border: 1px solid var(--li-border);
+        border-radius: 4px;
+        box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+        min-width: 150px;
+        z-index: 1000;
+        padding: 8px 0;
+      }
+
+      .me-dropdown a {
+        display: block;
+        padding: 8px 16px;
+        color: var(--li-text-primary);
+        text-decoration: none;
+        font-size: 14px;
+        text-align: left;
+      }
+
+      .me-dropdown a:hover {
+        background: var(--li-bg);
+      }
+
+      /* PROFILE CARD */
+      .profile-card {
+        position: sticky;
+        top: calc(var(--nav-height) + 16px);
+      }
+
+      .profile-banner {
+        height: 56px;
+        background: linear-gradient(135deg, #1b4f72 0%, #0a66c2 60%, #1a8fd1 100%);
+      }
+
+      .profile-body {
+        padding: 0 16px 16px;
+        position: relative;
+      }
+
+      .profile-avi-wrap {
+        position: relative;
+        margin-top: -28px;
+        margin-bottom: 8px;
+        width: fit-content;
+      }
+
+      .profile-avi {
+        width: 56px;
+        height: 56px;
+        border-radius: 50%;
+        background: var(--li-blue);
+        border: 2px solid var(--li-white);
+        color: white;
+        font-family: var(--font);
+        font-size: 22px;
+        font-weight: 700;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        overflow: hidden;
+      }
+
+      .profile-name {
+        font-size: 16px;
+        font-weight: 600;
+        color: var(--li-text-primary);
+        line-height: 1.3;
+      }
+
+      .profile-headline {
+        font-size: 12px;
+        color: var(--li-text-secondary);
+        margin-top: 2px;
+      }
+
+      .profile-divider {
+        height: 1px;
+        background: var(--li-border);
+        margin: 12px 0;
+      }
+
+      .social-stats-grid {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 10px;
+        margin-top: 10px;
+      }
+
+      .social-stat {
+        background: #f7f9fb;
+        border: 1px solid var(--li-border);
+        border-radius: 6px;
+        text-align: center;
+        padding: 10px 8px;
+        transition: background 0.1s;
+      }
+
+      .social-stat:hover {
+        background: rgba(0, 0, 0, 0.03);
+      }
+
+      .social-stat-num {
+        display: block;
+        font-size: 16px;
+        font-weight: 700;
+        color: var(--li-blue);
+      }
+
+      .social-stat-label {
+        display: block;
+        font-size: 11px;
+        color: var(--li-text-secondary);
+        margin-top: 3px;
+      }
+
+      .profile-edit-cta {
+        width: 100%;
+        margin-top: 12px;
+      }
+
+      .profile-clickable {
+        cursor: pointer;
+      }
+
+      .profile-clickable:hover {
+        color: var(--li-blue);
+      }
+    </style>
+  </head>
+
+  <body>
+    < !-- ═══ TOAST ═══ -->
+      <div class="toast" id="toast"></div>
+      < !-- ═══ TOPNAV ═══ -->
+        < !-- NAV -->
+          <nav class="nav">
+            <div class="nav-inner">
+              < !-- Logo -->
+                <div class="nav-logo"><svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+                    <path
+                      d="M20.447 20.452h-3.554v-5.569c0-1.328-.027-3.037-1.852-3.037-1.853 0-2.136 1.445-2.136 2.939v5.667H9.351V9h3.414v1.561h.046c.477-.9 1.637-1.85 3.37-1.85 3.601 0 4.267 2.37 4.267 5.455v6.286zM5.337 7.433c-1.144 0-2.063-.926-2.063-2.065 0-1.138.92-2.063 2.063-2.063 1.14 0 2.064.925 2.064 2.063 0 1.139-.925 2.065-2.064 2.065zm1.782 13.019H3.555V9h3.564v11.452zM22.225 0H1.771C.792 0 0 .774 0 1.729v20.542C0 23.227.792 24 1.771 24h20.451C23.2 24 24 23.227 24 22.271V1.729C24 .774 23.2 0 22.222 0h.003z" />
+                  </svg></div>
+                < !-- Search Bar -->
+                  <div class="nav-search"><svg viewBox="0 0 24 24">
+                      <path
+                        d="M21.7 20.3l-4.5-4.5c1.2-1.5 2-3.4 2-5.3C19.2 6 15.2 2 10.2 2S1.2 6 1.2 10.5s4 8.5 9 8.5c1.9 0 3.7-.6 5.1-1.7l4.5 4.5c.2.2.4.2.6.2s.4-.1.6-.2c.3-.4.3-.9-.3-1.5zm-11.5-3.8c-3.4 0-6.2-2.8-6.2-6.1s2.8-6.1 6.2-6.1 6.2 2.8 6.2 6.1-2.8 6.1-6.2 6.1z" />
+                    </svg><input id="globalSearchInput" type="text" placeholder="Search ConnectSphere">
+                    <div id="globalSearchResults" class="search-results"></div>
+                  </div>
+                  < !-- Spacer -->
+                    <div style="flex:1"></div>
+                    < !-- Nav Items -->
+                      <div class="nav-items"><button id="navBtnHome" class="nav-item active"
+                          onclick="window.location.href='/home.html'"><svg viewBox="0 0 24 24">
+                            <path d="M23 9.01l-11-9-11 9V10h2v11h7v-5h4v5h7V10h2V9.01z" />
+                          </svg>Home </button><button id="navBtnJobs" class="nav-item"
+                          onclick="window.location.href='/home.html#jobs'"><svg viewBox="0 0 24 24">
+                            <path
+                              d="M20 6h-2.18c.07-.44.18-.88.18-1.36 0-2.57-2.1-4.64-4.67-4.64-2.57 0-4.67 2.07-4.67 4.64C8.66 5.12 8.77 5.56 8.84 6H7C5.9 6 5 6.9 5 8v12c0 1.1.9 2 2 2h12c1.1 0 2-.9 2-2V8c0-1.1-.9-2-2-2zm-6.67-4c1.47 0 2.67 1.19 2.67 2.64 0 .48-.13.93-.35 1.36H11.35c-.22-.43-.35-.88-.35-1.36C11 3.19 12.2 2 13.67 2z" />
+                          </svg>Jobs </button><button id="navBtnNetwork" class="nav-item"
+                          onclick="window.location.href='/home.html#network'"><svg viewBox="0 0 24 24">
+                            <path
+                              d="M16 11c1.66 0 2.99-1.34 2.99-3S17.66 5 16 5c-1.66 0-3 1.34-3 3s1.34 3 3 3zm-8 0c1.66 0 2.99-1.34 2.99-3S9.66 5 8 5C6.34 5 5 6.34 5 8s1.34 3 3 3zm0 2c-2.33 0-7 1.17-7 3.5V19h14v-2.5c0-2.33-4.67-3.5-7-3.5zm8 0c-.29 0-.62.02-.97.05 1.16.84 1.97 1.97 1.97 3.45V19h6v-2.5c0-2.33-4.67-3.5-7-3.5z" />
+                          </svg>My Network </button><button id="navBtnNotifications" class="nav-item"
+                          onclick="window.location.href='/home.html#notifications'" style="position:relative;"><svg
+                            viewBox="0 0 24 24">
+                            <path
+                              d="M12 22c1.1 0 2-.9 2-2h-4c0 1.1.9 2 2 2zm6-6v-5c0-3.07-1.64-5.64-4.5-6.32V4c0-.83-.67-1.5-1.5-1.5s-1.5.67-1.5 1.5v.68C7.63 5.36 6 7.92 6 11v5l-2 2v1h16v-1l-2-2z" />
+                          </svg><span id="notifBadge"
+                            style="display:none; position:absolute; top:6px; right:8px; background:#cc1016; color:#fff; border-radius:50%; width:16px; height:16px; font-size:10px; font-weight:700; text-align:center; line-height:16px;"></span>Notifications
+                        </button><button id="navBtnMessaging" class="nav-item"
+                          onclick="window.location.href='/home.html#messaging'" style="position:relative;"><svg
+                            viewBox="0 0 24 24">
+                            <path d="M20 2H4c-1.1 0-2 .9-2 2v18l4-4h14c1.1 0 2-.9 2-2V4c0-1.1-.9-2-2-2z" />
+                          </svg><span id="msgNavBadge"
+                            style="display:none; position:absolute; top:6px; right:8px; background:#cc1016; color:#fff; border-radius:50%; width:16px; height:16px; font-size:10px; font-weight:700; text-align:center; line-height:16px;"></span>Messaging
+                        </button></div>
+                      < !-- Dark mode toggle --><button id="darkToggle" onclick="toggleDark()" title="Toggle dark mode"
+                          style="background:none; border:none; cursor:pointer; padding:8px; border-radius:50%; color:var(--li-text-secondary); display:flex; align-items:center; justify-content:center; transition:background 0.15s; width:36px; height:36px;"><svg
+                            id="darkIcon" viewBox="0 0 24 24" width="18" height="18" fill="currentColor">
+                            <path
+                              d="M20 8.69V4h-4.69L12 .69 8.69 4H4v4.69L.69 12 4 15.31V20h4.69L12 23.31 15.31 20H20v-4.69L23.31 12 20 8.69zm-2 2.42V18h-3.58L12 20.58 9.58 18H6v-3.58L3.42 12 6 9.58V6h3.58L12 3.42 14.42 6H18v3.58L20.58 12 18 14.42zM12 6.5c-3.04 0-5.5 2.46-5.5 5.5s2.46 5.5 5.5 5.5 5.5-2.46 5.5-5.5-2.46-5.5-5.5-5.5z" />
+                          </svg></button>
+                        < !-- Vertical Divider -->
+                          <div class="nav-divider"></div>
+                          < !-- Avatar Dropdown -->
+                            <div class="nav-item me-dropdown-container" style="position:relative;">
+                              <div id="navAvatar" class="nav-avatar">U</div>
+                              < !-- JS populates navAvatar with DP image --><span>Me â–¾</span>
+                                <div class="me-dropdown">
+                                  <div style="padding:12px 16px 8px; border-bottom:1px solid var(--li-border);">
+                                    <div id="dropdownName"
+                                      style="font-weight:600; font-size:14px; color:var(--li-text-primary);">My Account
+                                    </div>
+                                    <div id="dropdownHeadline"
+                                      style="font-size:12px; color:var(--li-text-secondary); margin-top:2px;">
+                                      Professional</div>
+                                  </div>
+                                  < !-- <a href="/edit-profile.html">Edit Profile</a>--><a
+                                      href="/user-profile-dashboard.html">Your Profile</a><a
+                                      href="/application-tracker-dashboard.html">My Applications</a><a href="#"
+                                      onclick="logout(); return false;"
+                                      style="border-top:1px solid var(--li-border); margin-top:4px;">Sign Out</a>
+                                </div>
+                            </div>
+            </div>
+          </nav>
+          < !-- ═══ PAGE ROOT — 3-COLUMN GRID ═══ -->
+            <div class="page-root">
+              < !-- ════════ CENTER COLUMN ════════ -->
+                <main class="col-center" id="colMain">
+                  < !-- ── CARD 1: PROFILE HEADER ── -->
+                    <div class="card" id="headerCard">
+                      <div class="profile-banner"></div>
+                      <div class="profile-identity">
+                        < !-- Avatar -->
+                          <div class="profile-avatar-wrap" id="avatarWrap">
+                            <div class="avatar-circle" id="avatarCircle">U</div><button class="avatar-edit-btn"
+                              id="avatarEditBtn" style="display:none" title="Change photo"
+                              onclick="document.getElementById('dpInput').click()">✏</button><input id="dpInput"
+                              type="file" accept="image/*" style="display:none">
+                          </div>
+                          < !-- Name / identity row -->
+                            <div class="identity-row">
+                              <div class="identity-info">
+                                <div class="identity-name" id="hdName">Loading…</div>
+                                <div class="identity-headline" id="hdHeadline"></div>
+                                <div class="identity-meta" id="hdMeta"></div>
+                                < !-- OTW badge inline -->
+                                  <div id="hdOtwBadge" style="display:none; margin-top:8px;"><span
+                                      class="open-badge"><span class="dot"></span>Open to Work</span></div>
+                                  <div class="identity-actions" id="hdActions">
+                                    < !-- filled by JS -->
+                                  </div>
+                              </div>
+                              < !-- Visitor-only connect/follow -->
+                                <div class="visitor-actions" id="visitorActions" style="display:none"><button
+                                    class="btn btn-primary btn-sm btn-connect" id="connectBtn"
+                                    onclick="sendConnect()">Connect</button><button
+                                    class="btn btn-outline btn-sm btn-follow" id="followBtn"
+                                    onclick="toggleFollow()">Follow</button></div>
+                            </div>
+                      </div>
+                      < !-- Owner inline edit panel -->
+                        <div class="header-edit-panel" id="headerEditPanel">
+                          <div class="panel-section-label" style="padding:16px 24px 0">Edit Profile</div>
+                          <div style="padding: 0 24px; display:flex; flex-direction:column; gap:14px;">
+                            <div class="form-grid-2">
+                              <div class="form-group"><label>Full Name <span class="req">*</span></label><input
+                                  type="text" id="fullName"></div>
+                              <div class="form-group"><label>Location</label><input type="text" id="location"></div>
+                            </div>
+                            <div class="form-grid-2">
+                              <div class="form-group"><label>Email</label><input type="email" id="email" disabled></div>
+                              <div class="form-group"><label>Phone</label><input type="tel" id="phone"></div>
+                            </div>
+                            <div class="form-grid-2">
+                              <div class="form-group"><label>Date of Birth</label><input type="date" id="dob"></div>
+                              <div class="form-group"><label>Website / Portfolio</label><input type="url"
+                                  id="websiteUrl"></div>
+                            </div>
+                            <div class="form-group"><label>Industry</label><select id="industry">
+                                <option value="">Select industry</option>
+                                <option value="Technology">Technology</option>
+                                <option value="Finance">Finance</option>
+                                <option value="Healthcare">Healthcare</option>
+                                <option value="Education">Education</option>
+                                <option value="Manufacturing">Manufacturing</option>
+                                <option value="Retail">Retail</option>
+                                <option value="Media">Media &amp;
+                                  Entertainment</option>
+                                <option value="Consulting">Consulting</option>
+                                <option value="Other">Other</option>
+                              </select></div>
+                            <div class="form-group"><label>Professional Summary</label><textarea
+                                id="summary"></textarea></div>
+                            < !-- Photo controls (owner only) -->
+                              <div>
+                                <div class="panel-section-label" style="margin-bottom:8px">Profile Photo</div>
+                                <div class="photo-controls"><button class="btn btn-outline btn-sm"
+                                    onclick="document.getElementById('dpInput').click()">Upload photo</button><button
+                                    class="btn btn-danger btn-sm" onclick="removeDp()">Remove photo</button><select
+                                    id="dpPrivacy" onchange="updateDpPrivacy()"
+                                    style="width:auto;font-size:13px;padding:5px 10px;">
+                                    <option value="PUBLIC">Everyone</option>
+                                    <option value="CONNECTIONS">Connections only</option>
+                                    <option value="PRIVATE">Only me</option>
+                                  </select></div>
+                                <div class="crop-panel" id="cropPanel">
+                                  <p style="font-size:12px;color:var(--li-text-sec);text-align:center">Drag to
+                                    reposition · scroll to zoom </p><canvas id="cropCanvas" width="320"
+                                    height="320"></canvas>
+                                  <div class="range-row"><span style="width:50px">Zoom</span><input type="range"
+                                      id="zoom" min="1" max="3" step="0.01" value="1"></div>
+                                  <div class="range-row"><span style="width:50px">Offset</span><input type="range"
+                                      id="offsetX" min="-200" max="200" value="0"></div><button
+                                    class="btn btn-primary btn-sm" onclick="uploadCroppedDp()">Apply &amp;
+                                    save photo</button>
+                                </div>
+                              </div>
+                          </div>
+                          < !-- /padding wrapper -->
+                        </div>
+                        < !-- Stats bar -->
+                          <div class="profile-stats" id="profileStats">
+                            <div class="stat-item">
+                              <div class="stat-num" id="statSkillsBar">0</div>
+                              <div class="stat-lbl">Skills</div>
+                            </div>
+                            <div class="stat-item" onclick="openSocialModal('connections')" style="cursor:pointer;"
+                              title="View Connections">
+                              <div class="stat-num" id="statConnectionsBar">-</div>
+                              <div class="stat-lbl">Connections</div>
+                            </div>
+                          </div>
+                    </div>
+                    < !-- ── CARD 2: SKILLS & WORK STATUS ── -->
+                      <div class="card" id="skillsCard">
+                        <div class="card-header"><span class="card-title">Skills &amp;
+                            Work Status</span><button class="btn btn-ghost btn-sm" id="saveSkillsBtn"
+                            style="display:none" onclick="saveSkillsAndOtw()">Save</button></div>
+                        <div class="card-body">
+                          < !-- OTW toggle (owner only) -->
+                            <div id="otwSection" style="display:none">
+                              <div class="otw-row">
+                                <div class="toggle-wrap">
+                                  <div class="toggle-sw" id="otwToggle" onclick="toggleOtw()"></div><span
+                                    class="toggle-label" id="otwLabel">Open to Work</span>
+                                </div>
+                              </div>
+                              <div class="otw-fields" id="otwFields">
+                                <div class="form-grid-2">
+                                  <div class="form-group"><label>Roles you're open to</label>
+                                    <input id="openRoles"><span class="hint">Comma-separated</span>
+                                  </div>
+                                  <div class="form-group"><label>Preferred locations</label><input
+                                      id="openLocations"><span class="hint">Comma-separated</span></div>
+                                </div>
+                              </div>
+                            </div>
+                            < !-- Skills display -->
+                              <div class="panel-section-label" style="margin:4px 0 10px">Skills</div>
+                              <div class="skill-chips" id="skillChips"><span class="empty-chip">No skills added
+                                  yet</span></div>
+                              < !-- Skill search (owner only) -->
+                                <div id="skillSearchSection" style="display:none; margin-top:4px;">
+                                  <div class="skill-search-wrap"><span class="skill-search-icon">⌕</span><input
+                                      type="text" id="skillSearchInput" autocomplete="off"
+                                      oninput="renderSkillSuggestions()" onfocus="renderSkillSuggestions()">
+                                    <div class="skill-dropdown" id="skillDropdown"></div>
+                                  </div>
+                                </div>
+                        </div>
+                      </div>
+                      < !-- ── CARD 3: ACTIVITY ── -->
+                        <div class="card" id="activityCard">
+                          <div class="card-header"><span class="card-title">Activity</span></div>
+                          <div class="card-body">
+                            <div id="postsList">
+                              <div class="posts-empty">Loading posts…</div>
+                            </div><button class="posts-load-more" id="loadMorePostsBtn" style="display:none"
+                              onclick="loadMorePosts()">Show more activity › </button>
+                          </div>
+                        </div>
+                        < !-- ── CARD 4: EXPERIENCE ── -->
+                          <div class="card" id="experienceCard">
+                            <div class="card-header"><span class="card-title">Experience</span><button
+                                class="btn btn-ghost btn-sm" id="addExpBtn" style="display:none"
+                                onclick="toggleExpForm(true)">+Add experience </button></div>
+                            <div class="card-body">
+                              < !-- Collapsible Add/Edit Form (owner only) -->
+                                <div class="collapsible-form" id="expForm">
+                                  <div class="form-grid-3">
+                                    <div class="form-group"><label>Job Title <span class="req">*</span></label><input
+                                        id="expTitle"></div>
+                                    <div class="form-group"><label>Company <span class="req">*</span></label><input
+                                        id="expCompany"></div>
+                                    <div class="form-group"><label>Employment Type</label><select id="expEmployment">
+                                        <option value="">Select</option>
+                                        <option>Full-time</option>
+                                        <option>Part-time</option>
+                                        <option>Contract</option>
+                                        <option>Internship</option>
+                                        <option>Freelance</option>
+                                        <option>Self-employed</option>
+                                      </select></div>
+                                    <div class="form-group"><label>Location</label><input id="expLocation"></div>
+                                    <div class="form-group"><label>Location Type</label><select id="expLocationType">
+                                        <option value="">Select</option>
+                                        <option>On-site</option>
+                                        <option>Hybrid</option>
+                                        <option>Remote</option>
+                                      </select></div>
+                                    <div class="form-group"><label>Industry</label><input id="expIndustry"></div>
+                                    <div class="form-group"><label>Start Date</label><input type="date" id="expStart">
+                                    </div>
+                                    <div class="form-group"><label>End Date</label><input type="date" id="expEnd"></div>
+                                    <div class="form-group"><label>Profile Headline</label><input id="expHeadline">
+                                    </div>
+                                  </div><label class="check-row"><input type="checkbox" id="expCurrent"
+                                      onchange="toggleCurrentExp()">I'm currently working here
+                                  </label>
+                                  <div class="form-group"><label>Description</label><textarea
+                                      id="expDescription"></textarea></div>
+                                  <div class="form-group"><label>Skills Used</label><input id="expSkills"><span
+                                      class="hint">Comma-separated</span></div>
+                                  <div class="form-footer"><button class="btn btn-primary btn-sm"
+                                      onclick="saveExperience()"><span id="expBtnLabel">Add
+                                        experience</span></button><button class="btn btn-ghost btn-sm" id="expCancelBtn"
+                                      style="display:none" onclick="cancelExp()">Cancel</button><span class="edit-label"
+                                      id="expEditLabel"></span></div>
+                                </div>
+                                < !-- Experience List -->
+                                  <div class="entry-list" id="expList">
+                                    <div class="posts-empty">No experience added yet.</div>
+                                  </div>
+                            </div>
+                          </div>
+                          < !-- ── CARD 5: EDUCATION ── -->
+                            <div class="card" id="educationCard">
+                              <div class="card-header"><span class="card-title">Education</span><button
+                                  class="btn btn-ghost btn-sm" id="addEduBtn" style="display:none"
+                                  onclick="toggleEduForm(true)">+Add education </button></div>
+                              <div class="card-body">
+                                < !-- Collapsible Form (owner only) -->
+                                  <div class="collapsible-form" id="eduForm">
+                                    <div class="form-grid-3">
+                                      <div class="form-group"><label>School / University <span
+                                            class="req">*</span></label><input id="eduSchool"></div>
+                                      <div class="form-group"><label>Degree</label><input id="eduDegree"></div>
+                                      <div class="form-group"><label>Field of Study</label><input id="eduField"></div>
+                                      <div class="form-group"><label>Start Date</label><input type="date" id="eduStart">
+                                      </div>
+                                      <div class="form-group"><label>End Date</label><input type="date" id="eduEnd">
+                                      </div>
+                                      <div class="form-group"><label>Grade / CGPA</label><input id="eduGrade"></div>
+                                    </div>
+                                    <div class="form-group"><label>Description</label><textarea
+                                        id="eduDescription"></textarea></div>
+                                    <div class="form-group"><label>Related Skills</label><input id="eduSkills"><span
+                                        class="hint">Comma-separated</span></div>
+                                    <div class="form-footer"><button class="btn btn-primary btn-sm"
+                                        onclick="saveEducation()"><span id="eduBtnLabel">Add
+                                          education</span></button><button class="btn btn-ghost btn-sm"
+                                        id="eduCancelBtn" style="display:none"
+                                        onclick="cancelEdu()">Cancel</button><span class="edit-label"
+                                        id="eduEditLabel"></span></div>
+                                  </div>
+                                  < !-- Education List -->
+                                    <div class="entry-list" id="eduList">
+                                      <div class="posts-empty">No education added yet.</div>
+                                    </div>
+                              </div>
+                            </div>
+                </main>
+                < !-- ════════ RIGHT COLUMN ════════ -->
+                  <aside class="col-right">
+                    <div class="card profile-card" id="rightProfileCard">
+                      <div class="profile-banner"></div>
+                      <div class="profile-body">
+                        <div class="profile-avi-wrap">
+                          <div class="profile-avi" id="rightProfileAvi">U</div><span id="rightOTWBadge"
+                            style="display:none; position:absolute; bottom:2px; left:50%; transform:translateX(-50%); background:#057642; color:white; font-size:9px; font-weight:700; padding:2px 5px; border-radius:3px; white-space:nowrap;">#OpenToWork</span>
+                        </div>
+                        <div class="profile-name" id="rightProfileName">User Name</div>
+                        <div class="profile-headline" id="rightProfileHeadline">Professional · ConnectSphere</div>
+                        <div class="profile-divider"></div>
+                        <div class="social-stats-grid">
+                          <div class="social-stat" onclick="openSocialModal('followers')" style="cursor:pointer;"
+                            title="View Followers"><span class="social-stat-num" id="followersCount">0</span><span
+                              class="social-stat-label">Followers</span></div>
+                          <div class="social-stat" onclick="openSocialModal('following')" style="cursor:pointer;"
+                            title="View Following"><span class="social-stat-num" id="followingCount">0</span><span
+                              class="social-stat-label">Following</span></div>
+                          <div class="social-stat" onclick="openSocialModal('connections')" style="cursor:pointer;"
+                            title="View Connections"><span class="social-stat-num" id="connectionsCount">0</span><span
+                              class="social-stat-label">Connections</span></div>
+                        </div>
+                      </div>
+                    </div>
+                    < !-- People You May Know -->
+                      <div class="card" style="margin-top:8px;" id="suggestionsCard">
+                        <div style="padding:14px 16px; border-bottom:1px solid var(--li-border);"><span
+                            style="font-size:15px; font-weight:600; color:var(--li-text-primary);">People you may
+                            know</span></div>
+                        <div id="suggestionList" style="padding:8px 0;">
+                          <div class="posts-empty">Loading suggestions…</div>
+                        </div>
+                      </div>
+                  </aside>
+            </div>
+            < !-- .page-root -->
+              < !-- Social Modal -->
+                <div id="socialModal"
+                  style="display:none; position:fixed; inset:0; background:rgba(0,0,0,0.55); z-index:600; align-items:center; justify-content:center;">
+                  <div
+                    style="background:var(--li-bg); width:400px; max-width:90%; border-radius:8px; box-shadow:0 4px 12px rgba(0,0,0,0.15); display:flex; flex-direction:column; max-height:80vh;">
+                    <div
+                      style="display:flex; justify-content:space-between; align-items:center; padding:16px 24px; border-bottom:1px solid var(--li-border);">
+                      <h3 id="socialModalTitle"
+                        style="margin:0; font-size:16px; font-weight:600; color:var(--li-text-primary);">List </h3>
+                      <button onclick="closeSocialModal()"
+                        style="background:none; border:none; font-size:20px; cursor:pointer; color:var(--li-text-secondary);">×</button>
+                    </div>
+                    <div id="socialModalList" style="overflow-y:auto; flex:1;">
+                      < !-- JS populates this -->
+                    </div>
+                  </div>
+                </div>
+                <script>
+
+                  /* ══════════════════════════════════════════════
+                         STATE
+                      ══════════════════════════════════════════════ */
+                  const S = {
+
+                    user: null,
+                    allSkills: [],
+                    userSkills: [],
+                    educations: [],
+                    experiences: [],
+                    posts: [],
+                    postsOffset: 0,
+                    postsLimit: 10,
+                    postsEnd: false,
+                    isOtw: false,
+                    editingEduId: null,
+                    editingExpId: null,
+                    crop: {
+                      image: null, zoom: 1, offsetX: 0
+                    }
+
+                    ,
+                    dpPreviewUrl: null,
+                    dpUploadInProgress: false,
+                    IS_OWNER: false,
+                    viewedUserId: null,
+                  }
+
+                    ;
+
+                  /* ── UTILS ── */
+                  const tok = () => ({
+                    Authorization: `Bearer $ {
+        localStorage.getItem('authToken') || localStorage.getItem('token')
+    }
+
+    `
+                  });
+                  const csv = v => (v || '').split(',').map(x => x.trim()).filter(Boolean);
+
+                  function dur(start, end) {
+                    if (!start) return '';
+                    const s = new Date(start),
+                      e = end ? new Date(end) : new Date();
+                    const mo = (e.getFullYear() - s.getFullYear()) * 12 + (e.getMonth() - s.getMonth());
+                    if (mo < 0) return '';
+                    const y = Math.floor(mo / 12),
+                      m = mo % 12;
+
+                    return `$ {
+        y ? y+' yr'+(y > 1 ? 's' : ''): ''
+    }
+
+    $ {
+        y && m ? ' · ': ''
+    }
+
+    $ {
+        m ? m+' mo'+(m > 1 ? 's' : ''): ''
+    }
+
+    ` || '< 1 month';
+                  }
+
+                  function fmtDate(d) {
+                    if (!d) return '';
+
+                    return new Date(d).toLocaleDateString('en-US', {
+                      month: 'short', year: 'numeric'
+                    });
+                  }
+
+                  function relTime(iso) {
+                    const diff = Date.now() - new Date(iso);
+                    const s = diff / 1000;
+                    if (s < 60) return 'just now';
+                    if (s < 3600) return Math.floor(s / 60) + 'm ago';
+                    if (s < 86400) return Math.floor(s / 3600) + 'h ago';
+                    return Math.floor(s / 86400) + 'd ago';
+                  }
+
+                  function esc(str) {
+                    return String(str || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+
+                  }
+
+                  function initials(name) {
+                    return (name || 'U').split(' ').slice(0, 2).map(w => w[0] || '').join('').toUpperCase() || 'U';
+                  }
+
+                  function truncate(s, n) {
+                    return s.length > n ? s.slice(0, n) + '…' : s;
+                  }
+
+                  /* ── TOAST ── */
+                  let toastTimer;
+
+                  function toast(msg, type = 'ok') {
+                    const el = document.getElementById('toast');
+
+                    el.textContent = msg; el.className = `toast $ {
+            type
+        }
+
+        show`;
+                    clearTimeout(toastTimer);
+                    toastTimer = setTimeout(() => el.className = 'toast', 3400);
+                  }
+
+                  /* ══════════════════════════════════════════════
+                     INIT
+                  ══════════════════════════════════════════════ */
+                  document.addEventListener('DOMContentLoaded', async () => {
+                    const token = localStorage.getItem('authToken') || localStorage.getItem('token');
+                    if (!token) return (window.location.href = '/login');
+
+                    const params = new URLSearchParams(window.location.search);
+                    S.viewedUserId = params.get('user_id') || null;
+                    const storedUser = JSON.parse(localStorage.getItem('user') || 'null');
+                    S.IS_OWNER = !S.viewedUserId || S.viewedUserId === storedUser?.user_id;
+
+                    if (S.IS_OWNER) document.getElementById('navSaveBtn').style.display = '';
+
+                    try {
+                      await loadProfile();
+                      await Promise.all([loadSkills(),
+                      loadEducation(),
+                      loadExperience(),
+                      loadPosts(),
+                      loadSuggestions()]);
+                    }
+
+                    catch (e) {
+                      toast('Failed to load profile data', 'err');
+                      console.error(e);
+                    }
+
+                    document.addEventListener('click', e => {
+                      if (!e.target.closest('.skill-search-wrap')) {
+                        document.getElementById('skillDropdown').classList.remove('open');
+                      }
+                    });
+
+                    document.getElementById('zoom').addEventListener('input', e => {
+                      S.crop.zoom = Number(e.target.value); drawCrop();
+                    });
+
+                    document.getElementById('offsetX').addEventListener('input', e => {
+                      S.crop.offsetX = Number(e.target.value); drawCrop();
+                    });
+                    document.getElementById('dpInput').addEventListener('change', onDpFileSelect);
+                    window.addEventListener('beforeunload', clearDpObjUrl);
+                    document.getElementById('navSearchInput').addEventListener('input', debounce(navSearch, 300));
+                  });
+
+                  /* ══════════════════════════════════════════════
+                     PROFILE LOAD
+                  ══════════════════════════════════════════════ */
+                  async function loadProfile() {
+                    const url = S.IS_OWNER ? '/api/auth/profile' : `/api/auth/user/$ {
+            encodeURIComponent(S.viewedUserId)
+        }
+
+        `;
+
+                    const res = await fetch(url, {
+                      headers: tok()
+                    });
+
+                    if (!res.ok) {
+                      if (res.status === 401) window.location.href = '/login'; throw new Error('Profile load failed');
+                    }
+
+                    const data = await res.json();
+                    S.user = data.user || data;
+                    renderHeader();
+                    applyOwnerOrVisitorUI();
+                  }
+
+                  function renderHeader() {
+                    const u = S.user;
+
+                    document.title = `$ {
+        u.full_name || 'Profile'
+    }
+
+    · ConnectSphere`;
+
+                    const ini = initials(u.full_name);
+
+                    // Nav avatar
+                    setAvatarEl(document.getElementById('navAvatar'), u, 12);
+                    // Main avatar
+                    setAvatarEl(document.getElementById('avatarCircle'), u, 42);
+
+                    document.getElementById('hdName').textContent = u.full_name || u.user_id || 'Unknown';
+                    document.getElementById('hdHeadline').textContent = u.industry || '';
+
+                    document.getElementById('hdMeta').innerHTML = u.location ? `$ {
+        esc(u.location)
+    }
+
+    $ {
+        u.connections_count ? ` · <span>$ {
+                      u.connections_count
+                    }
+
+                      connections</span>` : ''
+    }
+
+    ` : '';
+                    document.getElementById('hdOtwBadge').style.display = u.is_open_to_work ? '' : 'none';
+
+                    // Stats
+                    document.getElementById('statConnectionsBar').textContent = u.connections_count ?? '–';
+
+                    S.isOtw = ! !u.is_open_to_work;
+                    setOtwUI();
+
+                    // Right Profile Card
+                    const displayName = u.full_name || u.user_id || 'User';
+                    const displayHeadline = (u.industry || 'Professional') + ' · ConnectSphere';
+                    document.getElementById('rightProfileName').textContent = displayName;
+                    document.getElementById('rightProfileHeadline').textContent = displayHeadline;
+                    setAvatarEl(document.getElementById('rightProfileAvi'), u, 16);
+                    document.getElementById('rightOTWBadge').style.display = S.isOtw ? 'inline-block' : 'none';
+
+                    initializeSocialStats();
+                  }
+
+                  function initializeSocialStats() {
+                    const followersEl = document.getElementById('followersCount');
+                    const followingEl = document.getElementById('followingCount');
+                    const connectionsEl = document.getElementById('connectionsCount');
+
+                    const urlParams = S.IS_OWNER ? '' : `?user_id=$ {
+        S.user.user_id
+    }
+
+    `;
+
+                    Promise.all([fetch(`/api/relationships/followers$ {
+                urlParams
+            }
+
+            `, {
+                      headers: tok()
+
+                    }).then(r => r.ok ? r.json() : {}),
+                    fetch(`/api/relationships/following$ {
+            urlParams
+        }
+
+        `, {
+                      headers: tok()
+
+                    }).then(r => r.ok ? r.json() : {}),
+                    fetch(`/api/relationships/connections$ {
+        urlParams
+    }
+
+    `, {
+                      headers: tok()
+
+                    }).then(r => r.ok ? r.json() : {})]).then(([followers, following, connections]) => {
+                      const getCount = (d, keys) => {
+                        for (const k of keys) if (typeof d[k] === 'number') return d[k];
+                        for (const k of keys) if (Array.isArray(d[k])) return d[k].length;
+                        return 0;
+                      }
+
+                        ;
+                      if (followersEl) followersEl.textContent = getCount(followers, ['count', 'total', 'followers']);
+                      if (followingEl) followingEl.textContent = getCount(following, ['count', 'total', 'following']);
+                      if (connectionsEl) connectionsEl.textContent = getCount(connections, ['count', 'total', 'connections']);
+                      const statConnectionsBar = document.getElementById('statConnectionsBar');
+                      if (statConnectionsBar) statConnectionsBar.textContent = getCount(connections, ['count', 'total', 'connections']);
+
+                    }).catch(() => {
+                      if (followersEl) followersEl.textContent = '0';
+                      if (followingEl) followingEl.textContent = '0';
+                      if (connectionsEl) connectionsEl.textContent = '0';
+                      const statConnectionsBar = document.getElementById('statConnectionsBar');
+                      if (statConnectionsBar) statConnectionsBar.textContent = '0';
+                    });
+                  }
+
+                  function setAvatarEl(el, u, fontSize) {
+                    if (!el) return;
+
+                    if (u.dp_url) {
+                      fetchWithAuth(u.dp_url).then(blob => {
+                        if (!blob) {
+                          el.innerHTML = ''; el.textContent = initials(u.full_name); el.style.fontSize = fontSize + 'px'; return;
+                        }
+
+                        const url = URL.createObjectURL(blob);
+                        el.innerHTML = `<img src="${url}" alt="${esc(u.full_name)}" style="width:100%;height:100%;object-fit:cover;border-radius:50%;" >`;
+
+                      }).catch(() => {
+                        el.textContent = initials(u.full_name); el.style.fontSize = fontSize + 'px';
+                      });
+                    }
+
+                    else {
+                      el.innerHTML = '';
+                      el.textContent = initials(u.full_name);
+                      el.style.fontSize = fontSize + 'px';
+                    }
+                  }
+
+                  async function fetchWithAuth(url) {
+                    if (!url) return null;
+
+                    try {
+                      const res = await fetch(url, {
+                        headers: tok()
+                      });
+                      return res.ok ? await res.blob() : null;
+                    }
+
+                    catch {
+                      return null;
+                    }
+                  }
+
+                  /* ══════════════════════════════════════════════
+                         OWNER vs VISITOR UI
+                      ══════════════════════════════════════════════ */
+                  function applyOwnerOrVisitorUI() {
+                    const u = S.user;
+
+                    if (S.IS_OWNER) {
+                      document.getElementById('hdActions').innerHTML = `<button class="hdr-edit-toggle" onclick="toggleHeaderEdit()" >✏ Edit profile</button>`;
+                      document.getElementById('avatarEditBtn').style.display = '';
+                      document.getElementById('otwSection').style.display = '';
+                      document.getElementById('skillSearchSection').style.display = '';
+                      document.getElementById('saveSkillsBtn').style.display = '';
+                      document.getElementById('addExpBtn').style.display = '';
+                      document.getElementById('addEduBtn').style.display = '';
+
+                      document.getElementById('fullName').value = u.full_name || '';
+                      document.getElementById('email').value = u.email || '';
+                      document.getElementById('phone').value = u.phone || '';
+                      document.getElementById('dob').value = u.dob || '';
+                      document.getElementById('location').value = u.location || '';
+                      document.getElementById('summary').value = u.summary || '';
+                      document.getElementById('industry').value = u.industry || '';
+                      document.getElementById('websiteUrl').value = u.website_url || '';
+                      document.getElementById('dpPrivacy').value = u.dp_privacy || 'PUBLIC';
+                      document.getElementById('openRoles').value = (u.open_to_work_roles || []).join(', ');
+                      document.getElementById('openLocations').value = (u.open_to_work_locations || []).join(', ');
+
+                      updateCompletion();
+                    }
+
+                    else {
+                      document.getElementById('visitorActions').style.display = 'flex';
+                      document.getElementById('hdActions').innerHTML = '';
+                      document.getElementById('headerEditPanel').classList.remove('open');
+                      document.getElementById('expForm').classList.remove('open');
+                      document.getElementById('eduForm').classList.remove('open');
+                    }
+                  }
+
+                  function toggleHeaderEdit() {
+                    document.getElementById('headerEditPanel').classList.toggle('open');
+                    updateCompletion();
+                  }
+
+                  /* ══════════════════════════════════════════════
+                         COMPLETION BAR
+                      ══════════════════════════════════════════════ */
+                  function updateCompletion() {
+                    if (!S.IS_OWNER) return;
+                    const fields = ['fullName', 'email', 'phone', 'location', 'dob', 'summary', 'industry'];
+                    let done = fields.filter(id => document.getElementById(id)?.value?.trim()).length;
+                    if (S.userSkills.length > 0) done++;
+                    const pct = Math.round((done / 8) * 100);
+                    const pctEl = document.getElementById('completionPct');
+                    if (pctEl) pctEl.textContent = pct + '%';
+                    const barEl = document.getElementById('completionBar');
+                    if (barEl) barEl.style.width = pct + '%';
+                  }
+
+                  /* ══════════════════════════════════════════════
+                         SKILLS
+                      ══════════════════════════════════════════════ */
+                  async function loadSkills() {
+                    try {
+                      const uid = S.user.user_id;
+
+                      const res = await fetch(`/api/auth/user/$ {
+                uid
+            }
+
+            /skills`, {
+                        headers: tok()
+                      });
+
+                      if (res.ok) {
+                        const data = await res.json(); S.userSkills = data.skills || [];
+                      }
+
+                      if (S.IS_OWNER) {
+                        const aRes = await fetch('/api/jobs/skills/all');
+
+                        if (aRes.ok) {
+                          const d = await aRes.json(); S.allSkills = d.data || d.skills || [];
+                        }
+                      }
+
+                      renderSkillChips();
+                      const cnt = S.userSkills.length;
+                      document.getElementById('statSkillsBar').textContent = cnt;
+                    }
+
+                    catch (e) {
+                      console.error('Skills load error:', e);
+                    }
+                  }
+
+                  function renderSkillChips() {
+                    const el = document.getElementById('skillChips');
+
+                    if (!S.userSkills.length) {
+                      el.innerHTML = '<span class="empty-chip">No skills added yet</span>'; return;
+                    }
+
+                    el.innerHTML = S.userSkills.map(sk => ` <span class="skill-chip" > $ {
+            esc(sk.name)
+        }
+
+        $ {
+            S.IS_OWNER ? `< button class= "skill-chip-remove" title = "Remove" onclick = "removeSkill('${sk.skill_id}')" >✕</button > ` : ''
+        }
+
+        </span>`).join('');
+                  }
+
+                  function renderSkillSuggestions() {
+                    const q = (document.getElementById('skillSearchInput').value || '').toLowerCase().trim();
+                    const dd = document.getElementById('skillDropdown');
+
+                    if (!q) {
+                      dd.classList.remove('open'); return;
+                    }
+
+                    const list = S.allSkills.filter(s => s.name.toLowerCase().includes(q) && !S.userSkills.some(u => u.skill_id === s.skill_id)).slice(0, 10);
+
+                    if (!list.length) {
+                      dd.innerHTML = '<div class="skill-opt" style="color:var(--li-text-ter)">No results</div>'; dd.classList.add('open'); return;
+                    }
+
+                    dd.innerHTML = list.map(s => ` <div class="skill-opt" onclick="addSkill('${s.skill_id}')" > <span>$ {
+            esc(s.name)
+        }
+
+        </span> <span class="skill-opt-cat" >$ {
+            esc(s.category || 'General')
+        }
+
+        </span> </div>`).join('');
+                    dd.classList.add('open');
+                  }
+
+                  function addSkill(id) {
+                    const s = S.allSkills.find(x => x.skill_id === id);
+                    if (!s || S.userSkills.some(u => u.skill_id === id)) return;
+                    S.userSkills.push(s);
+                    document.getElementById('skillSearchInput').value = '';
+                    document.getElementById('skillDropdown').classList.remove('open');
+                    renderSkillChips();
+                    const cnt = S.userSkills.length;
+                    document.getElementById('statSkillsBar').textContent = cnt;
+                    updateCompletion();
+                  }
+
+                  function removeSkill(id) {
+                    S.userSkills = S.userSkills.filter(s => s.skill_id !== id);
+                    renderSkillChips();
+                    const cnt = S.userSkills.length;
+                    document.getElementById('statSkillsBar').textContent = cnt;
+                    updateCompletion();
+                  }
+
+                  async function saveSkillsAndOtw() {
+                    try {
+                      document.getElementById('saveSkillsBtn').disabled = true;
+
+                      const skillsRes = await fetch(`/api/auth/user/$ {
+                S.user.user_id
+            }
+
+            /skills`, {
+                        method: 'PUT',
+                        headers: {
+                          ...tok(), 'Content-Type': 'application/json'
+                        }
+
+                        ,
+                        body: JSON.stringify({
+                          skill_items: S.userSkills.filter(s => s && s.skill_id).map((s, i) => ({
+                            skill_id: s.skill_id, group_name: s.group_name || 'General', order: i
+                          }))
+                        })
+                      });
+                      if (!skillsRes.ok) throw new Error('Skills save failed');
+                      await saveOtwPrefs();
+                      toast('Skills and work status saved ✓');
+                    }
+
+                    catch (e) {
+                      toast('Failed to save skills', 'err');
+                    }
+
+                    finally {
+                      document.getElementById('saveSkillsBtn').disabled = false;
+                    }
+                  }
+
+                  /* ══════════════════════════════════════════════
+                         OTW
+                      ══════════════════════════════════════════════ */
+                  function toggleOtw() {
+                    S.isOtw = !S.isOtw; setOtwUI();
+                  }
+
+                  function setOtwUI() {
+                    const tog = document.getElementById('otwToggle');
+                    const lbl = document.getElementById('otwLabel');
+                    const fields = document.getElementById('otwFields');
+                    const badge = document.getElementById('hdOtwBadge');
+                    if (!tog) return;
+                    tog.className = 'toggle-sw' + (S.isOtw ? ' on' : '');
+                    lbl.textContent = S.isOtw ? 'Open to Work (on)' : 'Open to Work';
+                    if (fields) fields.className = 'otw-fields' + (S.isOtw ? ' open' : '');
+                    if (badge) badge.style.display = S.isOtw ? '' : 'none';
+                  }
+
+                  async function saveOtwPrefs() {
+                    if (!S.IS_OWNER) return;
+
+                    await fetch('/api/profile/open-to-work', {
+                      method: 'PUT', headers: {
+                        ...tok(), 'Content-Type': 'application/json'
+                      }
+
+                      ,
+                      body: JSON.stringify({
+                        is_open_to_work: S.isOtw,
+                        open_to_work_roles: csv(document.getElementById('openRoles').value),
+                        open_to_work_locations: csv(document.getElementById('openLocations').value)
+                      })
+                    });
+                  }
+
+                  /* ══════════════════════════════════════════════
+                         POSTS
+                      ══════════════════════════════════════════════ */
+                  async function loadPosts(append = false) {
+                    try {
+                      const res = await fetch(`/api/posts/search?author=$ {
+                encodeURIComponent(S.user.user_id)
+            }
+
+            &limit=$ {
+                S.postsLimit
+            }
+
+            &offset=$ {
+                S.postsOffset
+            }
+
+            `, {
+                        headers: tok()
+                      });
+
+                      if (!res.ok) {
+                        document.getElementById('postsList').innerHTML = '<div class="posts-empty">Could not load posts.</div>'; return;
+                      }
+
+                      const data = await res.json();
+                      const posts = data.posts || [];
+                      if (!append) S.posts = posts; else S.posts = [...S.posts, ...posts];
+                      if (posts.length < S.postsLimit) S.postsEnd = true;
+                      document.getElementById('loadMorePostsBtn').style.display = (!S.postsEnd && S.posts.length > 0) ? '' : 'none';
+                      renderPosts();
+                    }
+
+                    catch (e) {
+                      document.getElementById('postsList').innerHTML = '<div class="posts-empty">Could not load posts.</div>';
+                    }
+                  }
+
+                  function loadMorePosts() {
+                    S.postsOffset += S.postsLimit; loadPosts(true);
+                  }
+
+                  function renderPosts() {
+                    const el = document.getElementById('postsList');
+
+                    if (!S.posts.length) {
+                      el.innerHTML = '<div class="posts-empty">No posts yet.</div>'; return;
+                    }
+
+                    el.innerHTML = S.posts.map(p => renderPostCard(p)).join('');
+                  }
+
+                  function renderPostCard(p) {
+                    const imgs = (p.media_urls || []).filter(Boolean);
+                    const gridClass = imgs.length >= 3 ? 'grid-3' : imgs.length === 2 ? 'grid-2' : 'grid-1';
+
+                    const mediaHtml = imgs.length ? ` <div class="post-media-grid ${gridClass}" > $ {
+        imgs.map(src=> `< img src = "${esc(src)}" alt = "Post media" loading = "lazy" onclick = "openImg('${esc(src)}')" > `).join('')
+    }
+
+    </div>` : '';
+
+                    const ownerHtml = S.IS_OWNER ? ` <div class="post-owner-actions" > <select class="post-vis-select" title="Visibility" onchange="updatePostVisibility('${p.post_id}', this.value)" > <option value="public"$ {
+        p.visibility==='public' ? 'selected' : ''
+    }
+
+    >Public</option> <option value="private"$ {
+        p.visibility==='private' ? 'selected' : ''
+    }
+
+    >Followers Only</option> <option value="archived"$ {
+        p.visibility==='archived' ? 'selected' : ''
+    }
+
+    >Archived</option> </select> <button class="btn-icon" title="Delete" onclick="deletePost('${p.post_id}')" >🗑</button> </div>` : '';
+
+                    return ` <div class="post-card" id="post-${p.post_id}" > <div class="post-card-head" > <div class="post-meta" >$ {
+        relTime(p.created_at)
+    }
+
+    </div> $ {
+        ownerHtml
+    }
+
+    </div> <div class="post-content" >$ {
+        esc(p.content)
+    }
+
+    </div> $ {
+        mediaHtml
+    }
+
+    <div class="post-foot" > <span class="post-foot-stat" >❤ $ {
+        p.likes_count || 0
+    }
+
+    </span> $ {
+        (p.comments_count || 0) > 0 ? `< span class="post-foot-stat" >💬 $ {
+                      p.comments_count
+                    }
+
+        </span > ` : ''
+    }
+
+    </div> </div>`;
+                  }
+
+                  function openImg(src) {
+                    window.open(src, '_blank');
+                  }
+
+                  async function deletePost(postId) {
+                    if (!confirm('Delete this post?')) return;
+
+                    try {
+                      const res = await fetch(`/api/posts/$ {
+                postId
+            }
+
+            `, {
+                        method: 'DELETE', headers: tok()
+                      });
+                      if (!res.ok) throw new Error();
+                      S.posts = S.posts.filter(p => p.post_id !== postId);
+                      renderPosts();
+                      toast('Post deleted');
+                    }
+
+                    catch {
+                      toast('Failed to delete post', 'err');
+                    }
+                  }
+
+                  async function updatePostVisibility(postId, visibility) {
+                    try {
+                      const res = await fetch(`/api/posts/$ {
+                postId
+            }
+
+            `, {
+                        method: 'PATCH', headers: {
+                          ...tok(), 'Content-Type': 'application/json'
+                        }
+
+                        ,
+                        body: JSON.stringify({
+                          visibility
+                        })
+                      });
+                      if (!res.ok) throw new Error();
+                      const p = S.posts.find(x => x.post_id === postId);
+                      if (p) p.visibility = visibility;
+                      toast('Visibility updated');
+                    }
+
+                    catch {
+                      toast('Failed to update visibility', 'err');
+                    }
+                  }
+
+                  /* ══════════════════════════════════════════════
+                         EXPERIENCE
+                      ══════════════════════════════════════════════ */
+                  async function loadExperience() {
+                    try {
+                      const url = S.IS_OWNER ? '/api/profile/experience' : `/api/profile/experience?user_id=$ {
+            S.user.user_id
+        }
+
+        `;
+
+                      const res = await fetch(url, {
+                        headers: tok()
+                      });
+
+                      if (res.ok) {
+                        const d = await res.json(); S.experiences = d.experience || [];
+                      }
+
+                      renderExpList();
+                    }
+
+                    catch (e) {
+                      console.error('Experience load error:', e);
+                    }
+                  }
+
+                  function toggleExpForm(open) {
+                    document.getElementById('expForm').className = 'collapsible-form' + (open ? ' open' : '');
+                    if (open) document.getElementById('expTitle').focus();
+                  }
+
+                  function toggleCurrentExp() {
+                    document.getElementById('expEnd').disabled = document.getElementById('expCurrent').checked;
+                  }
+
+                  async function saveExperience() {
+                    const isCurrent = document.getElementById('expCurrent').checked;
+
+                    const body = {
+                      title: document.getElementById('expTitle').value.trim(),
+                      employment_type: document.getElementById('expEmployment').value || null,
+                      company_name: document.getElementById('expCompany').value.trim(),
+                      location: document.getElementById('expLocation').value.trim(),
+                      location_type: document.getElementById('expLocationType').value || null,
+                      is_current: isCurrent,
+                      start_date: document.getElementById('expStart').value || null,
+                      end_date: isCurrent ? null : (document.getElementById('expEnd').value || null),
+                      industry: document.getElementById('expIndustry').value.trim(),
+                      description: document.getElementById('expDescription').value.trim(),
+                      profile_headline: document.getElementById('expHeadline').value.trim(),
+                      skill_ids: csv(document.getElementById('expSkills').value),
+                    }
+
+                      ;
+                    if (!body.title) return toast('Job title is required', 'err');
+                    if (!body.company_name) return toast('Company name is required', 'err');
+                    if (body.start_date && body.end_date && new Date(body.end_date) < new Date(body.start_date)) return toast('End date cannot be before start date', 'err');
+                    const method = S.editingExpId ? 'PUT' : 'POST';
+
+                    const url = S.editingExpId ? `/api/profile/experience/$ {
+        S.editingExpId
+    }
+
+    ` : '/api/profile/experience';
+
+                    const res = await fetch(url, {
+                      method, headers: {
+                        ...tok(), 'Content-Type': 'application/json'
+                      }
+
+                      , body: JSON.stringify(body)
+                    });
+                    if (!res.ok) return toast('Failed to save experience', 'err');
+                    toast(S.editingExpId ? 'Experience updated ✓' : 'Experience added ✓');
+                    cancelExp();
+                    await loadExperience();
+                  }
+
+                  function cancelExp() {
+                    S.editingExpId = null;
+
+                    ['expTitle', 'expEmployment', 'expCompany', 'expLocation', 'expLocationType',
+                      'expIndustry', 'expStart', 'expEnd', 'expHeadline', 'expDescription', 'expSkills'].forEach(id => {
+                        const el = document.getElementById(id);
+                        el.value = ''; el.disabled = false;
+                      });
+                    document.getElementById('expCurrent').checked = false;
+                    document.getElementById('expBtnLabel').textContent = 'Add experience';
+                    document.getElementById('expCancelBtn').style.display = 'none';
+                    document.getElementById('expEditLabel').textContent = '';
+                    toggleExpForm(false);
+                  }
+
+                  function editExp(e) {
+                    S.editingExpId = e.id;
+                    document.getElementById('expTitle').value = e.title || '';
+                    document.getElementById('expEmployment').value = e.employment_type || '';
+                    document.getElementById('expCompany').value = e.company_name || '';
+                    document.getElementById('expLocation').value = e.location || '';
+                    document.getElementById('expLocationType').value = e.location_type || '';
+                    document.getElementById('expIndustry').value = e.industry || '';
+                    document.getElementById('expStart').value = e.start_date || '';
+                    document.getElementById('expEnd').value = e.end_date || '';
+                    document.getElementById('expHeadline').value = e.profile_headline || '';
+                    document.getElementById('expDescription').value = e.description || '';
+                    document.getElementById('expSkills').value = (e.skill_ids || []).join(', ');
+                    document.getElementById('expCurrent').checked = ! !e.is_current;
+                    toggleCurrentExp();
+                    document.getElementById('expBtnLabel').textContent = 'Update experience';
+                    document.getElementById('expCancelBtn').style.display = '';
+
+                    document.getElementById('expEditLabel').textContent = `Editing: $ {
+        e.title
+    }
+
+    `;
+                    toggleExpForm(true);
+
+                    document.getElementById('expForm').scrollIntoView({
+                      behavior: 'smooth', block: 'nearest'
+                    });
+                  }
+
+                  async function deleteExp(id) {
+                    if (!confirm('Remove this experience?')) return;
+
+                    const res = await fetch(`/api/profile/experience/$ {
+            id
+        }
+
+        `, {
+                      method: 'DELETE', headers: tok()
+                    });
+                    if (!res.ok) return toast('Failed to delete', 'err');
+                    toast('Experience removed');
+                    await loadExperience();
+                  }
+
+                  function renderExpList() {
+                    const el = document.getElementById('expList');
+
+                    if (!S.experiences.length) {
+                      el.innerHTML = '<div class="posts-empty">No experience added yet.</div>'; return;
+                    }
+
+                    el.innerHTML = S.experiences.map(e => {
+                      const dateRange = [fmtDate(e.start_date), e.is_current ? 'Present' : fmtDate(e.end_date)].filter(Boolean).join(' – ');
+                      const duration = e.start_date ? ' · ' + dur(e.start_date, e.end_date || (e.is_current ? null : e.end_date)) : '';
+
+                      const skills = (e.skill_ids || []).length ? `<div class="tag-chips" >$ {
+                e.skill_ids.map(s=> `< span class="tag-chip" > $ {
+                        esc(s)
+                      }
+
+                    </span > `).join('')
+            }
+
+            </div>` : '';
+                      const actions = S.IS_OWNER ? ` <div class="entry-actions" > <button class="btn btn-ghost btn-sm" onclick='editExp(${JSON.stringify(e).replace(/' /g, "&#39;")
+                        })'>Edit</button>
+ <button class="btn btn-danger btn-sm" onclick="deleteExp(${e.id})">Delete</button></div>` : '';
+
+                      return ` <div class="entry-item"><div class="entry-head"><div class="entry-logo">🏢</div><div class="entry-content"><div class="entry-title">$ {
+    esc(e.title || '—')
+}
+
+</div><div class="entry-sub">$ {
+    esc([e.company_name, e.employment_type].filter(Boolean).join(' · '))
+}
+
+</div><div class="entry-dur">$ {
+    esc(dateRange + duration)
+}
+
+</div>$ {
+    e.description ? `< div class="entry-desc" > $ {
+                        esc(e.description)
+                      }
+
+    </div > ` : ''
+}
+
+</div>$ {
+    actions
+}
+
+</div>$ {
+    skills
+}
+
+</div>`;
+                    }).join('');
+                  }
+
+                  /* ══════════════════════════════════════════════
+                         EDUCATION
+                      ══════════════════════════════════════════════ */
+                  async function loadEducation() {
+                    try {
+                      const url = S.IS_OWNER ? '/api/profile/education' : `/api/profile/education?user_id=$ {
+            S.user.user_id
+        }
+
+        `;
+
+                      const res = await fetch(url, {
+                        headers: tok()
+                      });
+
+                      if (res.ok) {
+                        const d = await res.json();
+                        S.educations = d.education || [];
+                      }
+
+                      renderEduList();
+                    }
+
+                    catch (e) {
+                      console.error('Education load error:', e);
+                    }
+                  }
+
+                  function toggleEduForm(open) {
+                    document.getElementById('eduForm').className = 'collapsible-form' + (open ? ' open' : '');
+                    if (open) document.getElementById('eduSchool').focus();
+                  }
+
+                  async function saveEducation() {
+                    const body = {
+                      school: document.getElementById('eduSchool').value.trim(),
+                      degree: document.getElementById('eduDegree').value.trim(),
+                      field_of_study: document.getElementById('eduField').value.trim(),
+                      start_date: document.getElementById('eduStart').value || null,
+                      end_date: document.getElementById('eduEnd').value || null,
+                      grade: document.getElementById('eduGrade').value.trim(),
+                      description: document.getElementById('eduDescription').value.trim(),
+                      skill_ids: csv(document.getElementById('eduSkills').value),
+                    }
+
+                      ;
+                    if (!body.school) return toast('School name is required', 'err');
+                    if (body.start_date && body.end_date && new Date(body.end_date) < new Date(body.start_date)) return toast('End date cannot be before start date', 'err');
+                    const method = S.editingEduId ? 'PUT' : 'POST';
+
+                    const url = S.editingEduId ? `/api/profile/education/$ {
+        S.editingEduId
+    }
+
+    ` : '/api/profile/education';
+
+                    const res = await fetch(url, {
+                      method, headers: {
+                        ...tok(), 'Content-Type': 'application/json'
+                      }
+
+                      , body: JSON.stringify(body)
+                    });
+                    if (!res.ok) return toast('Failed to save education', 'err');
+                    toast(S.editingEduId ? 'Education updated ✓' : 'Education added ✓');
+                    cancelEdu();
+                    await loadEducation();
+                  }
+
+                  function cancelEdu() {
+                    S.editingEduId = null;
+
+                    ['eduSchool',
+                      'eduDegree',
+                      'eduField',
+                      'eduStart',
+                      'eduEnd',
+                      'eduGrade',
+                      'eduDescription',
+                      'eduSkills'].forEach(id => {
+                        document.getElementById(id).value = '';
+                      });
+                    document.getElementById('eduBtnLabel').textContent = 'Add education';
+                    document.getElementById('eduCancelBtn').style.display = 'none';
+                    document.getElementById('eduEditLabel').textContent = '';
+                    toggleEduForm(false);
+                  }
+
+                  function editEdu(e) {
+                    S.editingEduId = e.id;
+                    document.getElementById('eduSchool').value = e.school || '';
+                    document.getElementById('eduDegree').value = e.degree || '';
+                    document.getElementById('eduField').value = e.field_of_study || '';
+                    document.getElementById('eduStart').value = e.start_date || '';
+                    document.getElementById('eduEnd').value = e.end_date || '';
+                    document.getElementById('eduGrade').value = e.grade || '';
+                    document.getElementById('eduDescription').value = e.description || '';
+                    document.getElementById('eduSkills').value = (e.skill_ids || []).join(', ');
+                    document.getElementById('eduBtnLabel').textContent = 'Update education';
+                    document.getElementById('eduCancelBtn').style.display = '';
+
+                    document.getElementById('eduEditLabel').textContent = `Editing: $ {
+        e.school
+    }
+
+    `;
+                    toggleEduForm(true);
+
+                    document.getElementById('eduForm').scrollIntoView({
+                      behavior: 'smooth', block: 'nearest'
+                    });
+                  }
+
+                  async function deleteEdu(id) {
+                    if (!confirm('Remove this education entry?')) return;
+
+                    const res = await fetch(`/api/profile/education/$ {
+            id
+        }
+
+        `, {
+                      method: 'DELETE', headers: tok()
+                    });
+                    if (!res.ok) return toast('Failed to delete', 'err');
+                    toast('Education removed');
+                    await loadEducation();
+                  }
+
+                  function renderEduList() {
+                    const el = document.getElementById('eduList');
+
+                    if (!S.educations.length) {
+                      el.innerHTML = '<div class="posts-empty">No education added yet.</div>';
+                      return;
+                    }
+
+                    el.innerHTML = S.educations.map(e => {
+                      const dateRange = [fmtDate(e.start_date), fmtDate(e.end_date)].filter(Boolean).join(' – ');
+                      const duration = e.start_date ? ' · ' + dur(e.start_date, e.end_date) : '';
+
+                      const skills = (e.skill_ids || []).length ? `<div class="tag-chips" >$ {
+                e.skill_ids.map(s=> `< span class="tag-chip" > $ {
+                        esc(s)
+                      }
+
+                    </span > `).join('')
+            }
+
+            </div>` : '';
+                      const actions = S.IS_OWNER ? ` <div class="entry-actions" > <button class="btn btn-ghost btn-sm" onclick='editEdu(${JSON.stringify(e).replace(/' /g, "&#39;")
+                        })'>Edit</button>
+ <button class="btn btn-danger btn-sm" onclick="deleteEdu(${e.id})">Delete</button></div>` : '';
+
+                      return ` <div class="entry-item"><div class="entry-head"><div class="entry-logo">🎓</div><div class="entry-content"><div class="entry-title">$ {
+        esc(e.school || '—')
+    }
+
+    </div><div class="entry-sub">$ {
+        esc([e.degree, e.field_of_study].filter(Boolean).join(' · '))
+    }
+
+    </div><div class="entry-dur">$ {
+        esc(dateRange + duration)
+    }
+
+    </div>$ {
+        e.grade ? `< div class="entry-sub" > Grade: $ {
+                        esc(e.grade)
+                      }
+
+        </div > ` : ''
+    }
+
+    $ {
+        e.description ? `< div class="entry-desc" > $ {
+                        esc(e.description)
+                      }
+
+        </div > ` : ''
+    }
+
+    </div>$ {
+        actions
+    }
+
+    </div>$ {
+        skills
+    }
+
+    </div>`;
+                    }).join('');
+                  }
+
+                  /* ══════════════════════════════════════════════
+                         SUGGESTIONS
+                      ══════════════════════════════════════════════ */
+                  async function loadSuggestions() {
+                    try {
+                      const res = await fetch('/api/discover/suggestions?limit=8', {
+                        headers: tok()
+                      });
+
+                      if (!res.ok) {
+                        document.getElementById('suggestionList').innerHTML = '<div class="posts-empty">Suggestions unavailable.</div>';
+                        return;
+                      }
+
+                      const data = await res.json();
+                      renderSuggestions(data.suggestions || data.data || []);
+                    }
+
+                    catch {
+                      document.getElementById('suggestionList').innerHTML = '<div class="posts-empty">Suggestions unavailable.</div>';
+                    }
+                  }
+
+                  function renderSuggestions(list) {
+                    const el = document.getElementById('suggestionList');
+
+                    if (!list.length) {
+                      el.innerHTML = '<div class="posts-empty">No suggestions at the moment.</div>';
+                      return;
+                    }
+
+                    el.innerHTML = list.map(u => {
+                      const avatarHtml = u.dp_url ? `<img src="${esc(u.dp_url)}" alt="${esc(u.full_name)}" >` : initials(u.full_name);
+
+                      return ` <div class="suggestion-item" > <div class="sug-avatar" id="sugAvi-${u.user_id}" >$ {
+                avatarHtml
+            }
+
+            </div> <div class="sug-info" > <div class="sug-name" >$ {
+                esc(u.full_name || u.user_id)
+            }
+
+            </div> <div class="sug-headline" >$ {
+                esc(u.industry || u.tagline || '')
+            }
+
+            </div> <button class="sug-follow-btn" id="sfBtn-${u.user_id}" onclick="sugFollow('${u.user_id}', this)" >Follow</button> </div> </div>`;
+                    }).join('');
+                  }
+
+                  async function sugFollow(userId, btn) {
+                    const isFollowing = btn.classList.contains('following');
+
+                    try {
+                      const res = await fetch(`/api/relationships/follow/$ {
+                userId
+            }
+
+            `, {
+                        method: isFollowing ? 'DELETE' : 'POST', headers: tok()
+                      });
+
+                      if (res.ok) {
+                        btn.classList.toggle('following', !isFollowing);
+                        btn.textContent = isFollowing ? 'Follow' : 'Following';
+                      }
+
+                      else {
+                        toast('Failed to update follow', 'err');
+                      }
+                    }
+
+                    catch {
+                      toast('Network error', 'err');
+                    }
+                  }
+
+                  /* ══════════════════════════════════════════════
+                         VISITOR ACTIONS
+                      ══════════════════════════════════════════════ */
+                  async function toggleFollow() {
+                    const btn = document.getElementById('followBtn');
+                    const isFollowing = btn.classList.contains('following');
+
+                    try {
+                      const res = await fetch(`/api/relationships/follow/$ {
+                S.viewedUserId
+            }
+
+            `, {
+                        method: isFollowing ? 'DELETE' : 'POST', headers: tok()
+                      });
+
+                      if (res.ok) {
+                        btn.classList.toggle('following', !isFollowing);
+                        btn.textContent = isFollowing ? 'Follow' : 'Following';
+                      }
+
+                      else {
+                        toast('Failed', 'err');
+                      }
+                    }
+
+                    catch {
+                      toast('Network error', 'err');
+                    }
+                  }
+
+                  async function sendConnect() {
+                    const btn = document.getElementById('connectBtn');
+                    btn.disabled = true;
+
+                    try {
+                      const res = await fetch(`/api/relationships/connections/request/$ {
+                S.viewedUserId
+            }
+
+            `, {
+                        method: 'POST', headers: tok()
+                      });
+                      const data = await res.json();
+
+                      if (res.ok || data.message?.includes('already') || data.error?.includes('already')) {
+                        btn.textContent = 'Pending';
+                        btn.style.background = 'var(--li-text-ter)';
+                        toast('Connection request sent!');
+                      }
+
+                      else {
+                        toast(data.error || 'Failed to connect', 'err');
+                        btn.disabled = false;
+                      }
+                    }
+
+                    catch {
+                      btn.disabled = false;
+                      toast('Network error', 'err');
+                    }
+                  }
+
+                  /* ══════════════════════════════════════════════
+                         SOCIAL MODAL
+                      ══════════════════════════════════════════════ */
+                  function openSocialModal(type) {
+                    const modal = document.getElementById('socialModal');
+                    const title = document.getElementById('socialModalTitle');
+                    const list = document.getElementById('socialModalList');
+                    modal.style.display = 'flex';
+                    list.innerHTML = '<div style="padding:24px;text-align:center;color:var(--li-text-secondary);">Loading...</div>';
+
+                    const endpoints = {
+                      followers: '/api/relationships/followers',
+                      following: '/api/relationships/following',
+                      connections: '/api/relationships/connections'
+                    }
+
+                      ;
+
+                    const titles = {
+                      followers: 'Followers', following: 'Following', connections: 'Connections'
+                    }
+
+                      ;
+                    title.textContent = titles[type];
+
+                    const urlParams = S.IS_OWNER ? '' : `?user_id=$ {
+        S.user.user_id
+    }
+
+    `;
+
+                    fetch(endpoints[type] + urlParams, {
+                      headers: tok()
+
+                    }).then(r => r.json()).then(data => {
+                      const items = data.followers || data.following || data.connections || [];
+
+                      if (!items.length) {
+                        list.innerHTML = '<div style="padding:20px;text-align:center;color:var(--li-text-secondary);">No ' + titles[type].toLowerCase() + ' yet.</div>';
+                        return;
+                      }
+
+                      list.innerHTML = items.map(item => {
+                        const user = item.follower || item.followee || item.user || item;
+                        const uid = esc(user.user_id || '');
+                        const name = esc(user.full_name || user.user_id || 'User');
+                        const industry = esc(user.industry || 'ConnectSphere member');
+                        const otw = user.is_open_to_work ? '<span style="background:#057642;color:white;font-size:9px;font-weight:700;padding:2px 5px;border-radius:3px;margin-left:6px;">#OpenToWork</span>' : '';
+                        let actionBtn = '';
+
+                        if (S.IS_OWNER) {
+                          if (type === 'followers') {
+                            actionBtn = `<button onclick="removeFollower('${uid}')" style="padding:5px 12px;border:1.5px solid #d32f2f;border-radius:16px;background:transparent;color:#d32f2f;font-size:12px;font-weight:600;cursor:pointer;" >Remove</button>`;
+                          }
+
+                          else if (type === 'following') {
+                            actionBtn = `<button onclick="unfollowUser('${uid}')" style="padding:5px 12px;border:1.5px solid var(--li-blue);border-radius:16px;background:transparent;color:var(--li-blue);font-size:12px;font-weight:600;cursor:pointer;" >Unfollow</button>`;
+                          }
+
+                          else {
+                            actionBtn = `<button onclick="removeConnection('${uid}')" style="padding:5px 12px;border:1.5px solid rgba(0,0,0,0.4);border-radius:16px;background:transparent;color:var(--li-text-secondary);font-size:12px;font-weight:600;cursor:pointer;" >Remove</button>`;
+                          }
+                        }
+
+                        return `<div style="display:flex;align-items:center;justify-content:space-between;padding:10px 16px;border-bottom:1px solid var(--li-border);" > <div style="display:flex;align-items:center;gap:10px;cursor:pointer;" onclick="window.location.href='/user-profile-dashboard.html?user_id=${uid}'" > <div style="width:40px;height:40px;border-radius:50%;overflow:hidden;background:#e0e0e0;display:flex;align-items:center;justify-content:center;font-weight:bold;color:#757575;" > $ {
+                    user.dp_url ? `< img src = "${esc(user.dp_url)}" style = "width:100%;height:100%;object-fit:cover;" > ` : initials(name)
+                }
+
+                </div> <div><div style="font-weight:600;font-size:14px;" >$ {
+                    name
+                }
+
+                $ {
+                    otw
+                }
+
+                </div><div style="font-size:12px;color:var(--li-text-secondary);" >$ {
+                    industry
+                }
+
+                </div></div> </div> $ {
+                    actionBtn
+                }
+
+                </div>`;
+                      }).join('');
+
+                    }).catch(() => {
+                      list.innerHTML = '<div style="padding:20px;text-align:center;color:#d32f2f;">Failed to load.</div>';
+                    });
+                  }
+
+                  function closeSocialModal() {
+                    document.getElementById('socialModal').style.display = 'none';
+                  }
+
+                  async function removeFollower(userId) {
+                    const res = await fetch(`/api/relationships/followers/$ {
+            encodeURIComponent(userId)
+        }
+
+        `, {
+                      method: 'DELETE', headers: tok()
+                    });
+
+                    if (res.ok) {
+                      initializeSocialStats();
+                      openSocialModal('followers');
+                    }
+
+                    else toast('Could not remove follower.', 'err');
+                  }
+
+                  async function unfollowUser(userId) {
+                    const res = await fetch(`/api/relationships/follow/$ {
+            encodeURIComponent(userId)
+        }
+
+        `, {
+                      method: 'DELETE', headers: tok()
+                    });
+
+                    if (res.ok) {
+                      initializeSocialStats();
+                      openSocialModal('following');
+                    }
+
+                    else toast('Could not unfollow.', 'err');
+                  }
+
+                  async function removeConnection(userId) {
+                    const res = await fetch(`/api/relationships/connections/user/$ {
+            encodeURIComponent(userId)
+        }
+
+        `, {
+                      method: 'DELETE', headers: tok()
+                    });
+
+                    if (res.ok) {
+                      initializeSocialStats();
+                      openSocialModal('connections');
+                    }
+
+                    else toast('Could not remove connection.', 'err');
+                  }
+
+                  /* ══════════════════════════════════════════════
+                         SAVE ALL
+                      ══════════════════════════════════════════════ */
+                  async function saveAll() {
+                    if (!S.IS_OWNER) return;
+                    document.getElementById('navSaveBtn').disabled = true;
+
+                    try {
+                      if (S.crop.image) {
+                        const ok = await uploadCroppedDp(true);
+
+                        if (!ok) {
+                          document.getElementById('navSaveBtn').disabled = false;
+                          return;
+                        }
+                      }
+
+                      const profileRes = await fetch('/api/auth/profile', {
+                        method: 'PUT', headers: {
+                          ...tok(), 'Content-Type': 'application/json'
+                        }
+
+                        ,
+                        body: JSON.stringify({
+                          full_name: document.getElementById('fullName').value.trim(),
+                          phone: document.getElementById('phone').value.trim(),
+                          dob: document.getElementById('dob').value || null,
+                          location: document.getElementById('location').value.trim(),
+                          summary: document.getElementById('summary').value.trim(),
+                          industry: document.getElementById('industry').value,
+                          website_url: document.getElementById('websiteUrl').value.trim(),
+                          is_open_to_work: S.isOtw,
+                        })
+                      });
+                      if (!profileRes.ok) throw new Error('Profile save failed');
+                      await saveOtwPrefs();
+
+                      const skillsRes = await fetch(`/api/auth/user/$ {
+        S.user.user_id
+    }
+
+    /skills`, {
+                        method: 'PUT', headers: {
+                          ...tok(), 'Content-Type': 'application/json'
+                        }
+
+                        ,
+                        body: JSON.stringify({
+                          skill_items: S.userSkills.filter(s => s && s.skill_id).map((s, i) => ({
+                            skill_id: s.skill_id, group_name: s.group_name || 'General', order: i
+                          }))
+                        })
+                      });
+                      if (!skillsRes.ok) throw new Error('Skills save failed');
+                      const data = await profileRes.json();
+                      if (data.user) S.user = data.user;
+                      renderHeader();
+                      updateCompletion();
+                      toast('All changes saved ✓');
+                    }
+
+                    catch (e) {
+                      toast('Failed to save changes', 'err');
+                      console.error(e);
+                    }
+
+                    finally {
+                      document.getElementById('navSaveBtn').disabled = false;
+                    }
+                  }
+
+                  /* ══════════════════════════════════════════════
+                         PHOTO CROP & UPLOAD
+                      ══════════════════════════════════════════════ */
+                  function onDpFileSelect(e) {
+                    const file = e.target.files[0];
+                    if (!file) return;
+                    const img = new Image();
+
+                    img.onload = () => {
+                      S.crop.image = img;
+                      document.getElementById('cropPanel').classList.add('open');
+                      document.getElementById('zoom').value = 1;
+                      S.crop.zoom = 1;
+                      document.getElementById('offsetX').value = 0;
+                      S.crop.offsetX = 0;
+                      drawCrop();
+                      toast('Photo selected — click "Apply & save photo"');
+                    }
+
+                      ;
+
+                    img.onerror = () => {
+                      toast('Not a valid image file', 'err');
+                      e.target.value = '';
+                    }
+
+                      ;
+                    img.src = URL.createObjectURL(file);
+                  }
+
+                  function drawCrop() {
+                    const canvas = document.getElementById('cropCanvas');
+                    const ctx = canvas.getContext('2d');
+                    const img = S.crop.image;
+                    if (!img) return;
+                    const z = S.crop.zoom;
+                    const w = img.width / z,
+                      h = img.height / z;
+                    const sx = Math.max(0, Math.min(img.width - w, (img.width - w) / 2 + S.crop.offsetX));
+                    const sy = Math.max(0, (img.height - h) / 2);
+                    ctx.clearRect(0, 0, canvas.width, canvas.height);
+                    ctx.save();
+                    ctx.beginPath();
+                    ctx.arc(160, 160, 160, 0, Math.PI * 2);
+                    ctx.clip();
+                    ctx.drawImage(img, sx, sy, w, h, 0, 0, canvas.width, canvas.height);
+                    ctx.restore();
+                  }
+
+                  async function canvasToBlob(canvas, quality = 0.9) {
+                    const blob = await new Promise(r => canvas.toBlob(r, 'image/jpeg', quality));
+                    if (blob) return blob;
+                    const dataUrl = canvas.toDataURL('image/jpeg', quality);
+                    const b64 = dataUrl.split(',')[1];
+                    const bin = atob(b64);
+                    const bytes = new Uint8Array(bin.length);
+                    for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+
+                    return new Blob([bytes], {
+                      type: 'image/jpeg'
+                    });
+                  }
+
+                  function clearDpObjUrl() {
+                    if (S.dpPreviewUrl) {
+                      URL.revokeObjectURL(S.dpPreviewUrl);
+                      S.dpPreviewUrl = null;
+                    }
+                  }
+
+                  async function uploadCroppedDp(silent = false) {
+                    if (S.dpUploadInProgress) return false;
+
+                    if (!S.crop.image) {
+                      if (!silent) toast('Select a photo first', 'err');
+                      return false;
+                    }
+
+                    S.dpUploadInProgress = true;
+                    const canvas = document.getElementById('cropCanvas');
+                    const blob = await canvasToBlob(canvas);
+
+                    if (!blob) {
+                      S.dpUploadInProgress = false;
+                      toast('Could not process photo', 'err');
+                      return false;
+                    }
+
+                    const fd = new FormData();
+                    fd.append('image', blob, 'profile.jpg');
+                    fd.append('privacy', document.getElementById('dpPrivacy').value);
+
+                    try {
+                      const res = await fetch('/api/media/upload-dp', {
+                        method: 'POST', headers: tok(), body: fd
+                      });
+
+                      if (!res.ok) {
+                        let msg = 'Failed to upload photo';
+
+                        try {
+                          const d = await res.json();
+                          if (d?.error) msg = d.error;
+                        }
+
+                        catch { }
+
+                        toast(msg, 'err');
+                        return false;
+                      }
+
+                      const data = await res.json().catch(() => ({}));
+
+                      if (data?.dp_url) {
+                        if (!S.user) S.user = {}
+
+                          ;
+                        S.user.dp_url = data.dp_url;
+                      }
+
+                      document.getElementById('cropPanel').classList.remove('open');
+                      S.crop.image = null;
+                      document.getElementById('dpInput').value = '';
+                      if (!silent) toast('Profile photo updated ✓');
+                      await loadProfile();
+                      return true;
+                    }
+
+                    catch {
+                      toast('Upload failed', 'err');
+                      return false;
+                    }
+
+                    finally {
+                      S.dpUploadInProgress = false;
+                    }
+                  }
+
+                  async function removeDp() {
+                    if (!confirm('Remove your profile photo?')) return;
+
+                    const res = await fetch('/api/media/dp', {
+                      method: 'DELETE', headers: tok()
+                    });
+                    if (!res.ok) return toast('Failed to remove photo', 'err');
+                    toast('Profile photo removed');
+                    S.user.dp_url = null;
+                    await loadProfile();
+                  }
+
+                  async function updateDpPrivacy() {
+                    const res = await fetch('/api/media/dp-privacy', {
+                      method: 'PUT', headers: {
+                        ...tok(), 'Content-Type': 'application/json'
+                      }
+
+                      ,
+                      body: JSON.stringify({
+                        privacy: document.getElementById('dpPrivacy').value
+                      })
+                    });
+                    if (!res.ok) return toast('Failed to update visibility', 'err');
+                    toast('Photo visibility updated');
+                  }
+
+                  /* ══════════════════════════════════════════════
+                         AUTH
+                      ══════════════════════════════════════════════ */
+                  function logoutUser() {
+                    ['authToken',
+                      'token',
+                      'userId',
+                      'user'].forEach(k => localStorage.removeItem(k));
+                    window.location.href = '/login';
+                  }
+
+                  /* ══════════════════════════════════════════════
+                         NAV SEARCH (stub — wire to dropdown like home.html)
+                      ══════════════════════════════════════════════ */
+                  function debounce(fn, ms) {
+                    let t;
+
+                    return (...args) => {
+                      clearTimeout(t);
+                      t = setTimeout(() => fn(...args), ms);
+                    }
+
+                      ;
+                  }
+
+                  function navSearch() {
+                    /* wire to search results dropdown */
+                  }
+
+                </script>
+  </body>
+
+  </html>
